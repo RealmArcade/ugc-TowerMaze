@@ -188,13 +188,10 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 - **The only failure state is overflow:** more live creeps in your zone than your limit allows. No
   base health, no lives counter, no attacking buildings.
-- **The limit is a small multiple of the wave arriving in your zone** — Probably 2.5x the current spawn count (tunable) with a minimum threshold of ~ 25 (tunable) to prevent early loss.
-  Meaning overflow happens through **accumulation**. Count is done by the creeps currently in your zone. For team-based your numbers are counted cumulative.
-- **Consequence for upgrades and items:** they may change *what* a building sends, never *how many*.
-- **No second chances.** No forgiveness window that changes the rules, no difficulty change by stage
-  of the match, no restarts. Every round follows the same rules for everybody. (A short scramble back
-  under the limit is a different thing from a second chance)
-- **Warning:** Approaching the limit should warn you in color-coded text. Yellow for 50% overrun, Orange for 75% overrun, Red for 90% overrun. 100% is instant loss.
+- **The limit is calculated by comparing the unkilled creeps in your team's zones against the average per team ** —
+  Meaning overflow happens through **accumulation**.
+- **Warning:** Approaching the limit should warn you in color-coded text. Yellow for 40% higher than average, Orange for 60% higher, Red for 80% overrun. 100% is instant loss.
+Overrun cannot occur until after the 1st boss at round 5, and no warning is shown during those early rounds.
 
 ---
 
