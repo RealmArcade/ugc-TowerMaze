@@ -45,6 +45,10 @@ them is the "correct" way to play.
   so an enemy cannot starve you by building small or inflate you by building big.
 - **Streak** A bonus gold bounty each round for being leak free, multiplied by the length of the streak (resets if you leak a creep)
 - **Interest** A bonus % periodic bounty for unspent resources (gold and wood, not food)
+- **Spend or save is a standing decision, and it is where a comeback lives.** Banking earns interest, but
+  banking is only safe while your board sits comfortably below the average. A player in danger has to turn
+  savings into power right now, and that burst can re-order the whole table in one round — which in turn makes
+  everyone else decide whether to spend or watch their lead shrink. Neither answer is always correct.
 - **Allies have separate wallets and cannot share resources or bounties** 
 
 ## Neutral Encounters
@@ -71,9 +75,10 @@ them is the "correct" way to play.
 
 ## Creeps and affinity
 
-- **Every creep is tagged by its spawn owner and designated enemy.** Players attack-left and defend-right, skipping allied (no friendly fire) or empty zones (or eliminated players).
-	That tag is fixed for the creeps whole life. Kill bounty goes to defending player even if ally landed the killing blow.
-- **Eliminated players have their zone cleared (towers and creeps) and no longer spawn attacking creeps** This changes the assigned attacker and defender designations.
+- **Every creep is tagged by its spawn owner and designated enemy.** Players attack-left and defend-right, skipping allies (no friendly fire) and eliminated zones.
+	That tag is fixed for the creep's whole life. Kill bounty goes to the defending player even if an ally landed the killing blow. The owner tag exists only so leak bounty has somebody to pay.
+- **Elimination empties a zone, it does not remove that player's creeps from the board.** Everything standing in the eliminated player's zone — towers and creeps alike — is cleared, and that player sends nothing more. Creeps they had already sent out are still walking other people's mazes: whoever's zone they are in still has to kill them, and still collects the kill bounty. Nobody collects leak bounty on them any more, because their owner is gone.
+- **Target selection is re-run when somebody is eliminated.** Newly spawned creeps skip the empty zone entirely, so no creep is ever queued against a road with nobody defending it.
 - **A creep repeats the circuit until killed** It spawns at the start of the maze, walks the entire path, teleports, and continues the circuit infinitely until death.
 	In FFA, the teleport is back to the start of the maze. In team-based, it teleports to the start of the next ally's maze.
 - **All creeps in a match come from players' buildings.** The game does not spawn authored waves and
@@ -85,7 +90,7 @@ them is the "correct" way to play.
 
 ## Food spend (Buildings and Creeps: one purchase, two jobs)
 
-- **Every food spent is both defence and offence.** Towers defense your maze, spawned creeps walk an enemy's maze
+- **Every food spent is both defence and offence.** Towers defend your maze, spawned creeps walk an enemy's maze
 - **There is a 1:1 mapping between towers and creeps**
 - **There is no separate "send" system.** The creeps spawned by your towers are the waves your enemy needs to clear.
 - **Many build paths must exist.** A building may be a bruiser that fights and soaks, a dedicated
@@ -108,8 +113,8 @@ them is the "correct" way to play.
 - **A building can switch on several partners at once.** One well-chosen building could satisfy the
   conditions of several others simultaneously, which is part of the planning puzzle.
 - **Duplicates prevented per player** You cannot build 2 copies of one tower. Purchasing a 2nd copy merges into the existing tower and increases its star level. The food is not consumed by purchasing the duplicate, so your open building slot stays available.
-- **Items are the scaling factor.** Each building can be equipped with one item maximum, and the item is cloned onto its spawned creeps.
-	Items are purchased with a separate resource (Gold).
+- **Items are how a tower becomes a carry.** Each building holds one item maximum and the item is cloned onto its spawned creeps. Items are purchased with a separate resource (Gold).
+	There are deliberately far fewer items than towers — roughly seven by round 30 against roughly fifteen towers — and that shortage is the point: it forces the choice of which towers get fed and which have to be worth their slot without one. Bounties let a leading player afford a few more, which is part of what makes a lead compound.
 - **No selling** - A placed tower and chosen upgrade is permanent. No refunds, no undo. A choice is a commitment. Purchased items can be moved between towers.
 - **Star Levels** - Finding a duplicate tower that you already own increases the star level of that tower (max 3) which determines the quantity of creeps spawned each wave by that tower
 - **Hero levels** - Increased by spending a separate resource (Wood) (shown as a floating # indicator above the head by the health bar).
@@ -186,19 +191,28 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 ## Losing: too many creeps alive
 
-- **The only failure state is overflow:** more live creeps in your zone than your limit allows. No
-  base health, no lives counter, no attacking buildings.
-- **The limit is calculated by comparing the unkilled creeps in your team's zones against the average per team ** —
-  Meaning overflow happens through **accumulation**.
+- **The only failure state is overflow:** too many live creeps in your zone. No base health, no lives
+  counter, no attacking buildings.
+- **The limit is relative, never a fixed number.** Each round your team's count of live creeps is compared with
+  the average across the other teams still in the match, and the team furthest above that average is the outlier.
+  It only actually loses once it sits a full 100% above that average but gives warnings as it approaches that measurement.
+  What eliminates you is killing creeps significantly slower than the rest of the table.
+- **The outlier rule is deliberate.** It behaves like removing statistical outliers: the worst board is the
+  one that gets cut, not everybody who is having a bad round.
+- **Eliminated players leave the average.** Two badly leaking teams partly protect each other, because
+  together they drag the average up; it takes an extreme gap to lose two teams at once. Take one out and
+  the average is recalculated without it, so the next worst team is now the outlier and the pressure on
+  them goes up immediately.
+- **Overrun happens through accumulation**, and cannot occur before the 1st boss at round 5. No warnings are
+  shown during those early rounds.
 - **Warning:** Approaching the limit should warn you in color-coded text. Yellow for 40% higher than average, Orange for 60% higher, Red for 80% overrun. 100% is instant loss.
-Overrun cannot occur until after the 1st boss at round 5, and no warning is shown during those early rounds.
 
 ---
 
 ## Teams: you win or die together
 
-- **A team is one player for the purposes of losing.** Their total living creeps is compared against their total overflow threshold and they are eliminated as a whole team.
-- **Losing removes all buildings that team owns and stops future spawns:** previously spawned creeps keep walking the circuit until killed.
+- **A team counts as one player for the purposes of losing.** Their live creeps are pooled into a single number and compared with the average as a single number, and the team is eliminated as a whole.
+- **Losing clears every zone that team owns and stops its future spawns:** creeps the team had already sent keep walking the circuit until somebody kills them. The eliminated team drops out of the average, so the survivors re-average against each other.
 - **Last team standing wins.** Teams are ranked as a team, in reverse order of elimination.
 
 ---
@@ -207,6 +221,8 @@ Overrun cannot occur until after the 1st boss at round 5, and no warning is show
 
 - **A leak is a creep leaving your zone alive.** It does not cost you health or points directly.
 - **The creep's owner gets a small bonus gold bounty when it leaks**
+- **An unkillable creep keeps paying on every lap.** This is intentional: leak bounty is unbounded, so a creep
+  your maze cannot kill is a permanent income leak to its owner and a permanent stain on your streak.
 
 ---
 
@@ -250,6 +266,4 @@ Overrun cannot occur until after the 1st boss at round 5, and no warning is show
 | Build spots per zone | ~20–25 |
 | Abilities per building | 4 — one passive, three combos |
 | Creeps per wave, per player, wave 30 | ~50 |
-| Live creeps when everyone is overrun | ~500 total, ~125 per zone at the limit |
-| Ceiling if everything unlocked | 4 kinds per building, ~60 kinds at 15 buildings |
-| Overflow limit | a small multiple of the incoming wave, ~ 2.5x |
+| Live creeps near the end | ~250 total across all zones — the number the tuning aims at, not a cap |
