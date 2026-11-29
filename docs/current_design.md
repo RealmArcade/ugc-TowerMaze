@@ -50,10 +50,13 @@ them is the "correct" way to play.
   savings into power right now, and that burst can re-order the whole table in one round — which in turn makes
   everyone else decide whether to spend or watch their lead shrink. Neither answer is always correct.
 - **Allies have separate wallets and cannot share resources or bounties** 
+- **Every number here is a starting point.** Rates, costs and thresholds are expected to move in playtesting.
+  What is meant to hold is the structure
 
 ## Neutral Encounters
 - **Triggered on a repeated timer as a modulus of wave counts** Every 5 waves (tunable). Next boss is always known (start of game & re-randomized after each boss terminates).
 - **Bounty** Non-killable DPS calculator, copy of same boss sent to all zones simultaneously and only takes 1 trip around circuit (no leak or teleport). Chosen randomly from a list of possible bosses so stats are well-known to players in advance (strengths/weaknesses) - Essentially chosen from list of all possible creeps but with all its abilities active, no items, and its level matching the wave number. Towers focus-fire boss 1st (before other low-health enemies). Total available bounty of 150 wood per player and each reward is split based on each player's damage % of the total.
+- **A boss round is only the boss.** No standard creeps spawn while a boss is walking, so a boss round is a deliberate pause in the pressure, and the only other creeps on the road are leftovers from earlier rounds.
 
 ## The map and placement
 
@@ -229,9 +232,12 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 ## The shrine
 
 - **A player-owned shrine exists**, in the style of Enfo's spell shrine: a fixed set of useful spells, each
-  for a different situation. Each player has their own shrine, with the same abilities, but different current mana based on their previous spell casts. Spells can be cast globally onto any zone.
+  for a different situation. Each player has their own shrine, with the same abilities, but different current mana
+  based on their previous spell casts. Spells can only target your assigned opponent and defense (your allied towers, your allied creeps, the incoming creeps your allied towers are killing).
 - **Spells cost mana and have cooldowns**, so the skill is demonstrated by when and how you use them. Mana gained slowly over time based on the shrine's Mana regen stat.
-- **Open:** the spell list, what they can target
+- **No kingmaking.** Because you can only target the same FFA designations (attack-left defend-right), you can't affect players you're not assigned to interact with.
+- **Timing a spell is a small comeback lever.** Held for the round that matters, a spell can save your zone from leak or
+  overflow, or make the wave you are sending more likely to leak.
 
 ---
 
