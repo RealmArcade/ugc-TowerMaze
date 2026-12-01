@@ -76,7 +76,7 @@ them is the "correct" way to play.
 - **Fewer spots than a player could fill.** Around twenty to twenty-five per zone (tunable) against a
   board of about fifteen towers, so placing them is a choice and the map is not a wall of towers.
 - **Patch sizes vary.** Some clusters are tight enough that auras overlap; some are strung along a long
-  stretch for coverage. That is what makes proximity matter at all.
+  stretch for coverage. That is what makes proximity matter at all. Aura sizes (creeps or towers) are typically a 2 unit radius.
 - **Placement is second-order for now.** Proximity matters only through things the player can see, such as
   auras. A player who ignores placement and builds centrally should still be able to win; a player who reads
   it should be rewarded.
@@ -127,7 +127,7 @@ them is the "correct" way to play.
 - The Tower has 1 static ability that's part of its metadata which is de-activated by default and must be unlocked via a specific recipe.
 - Because creeps don't have an activatable ability, to avoid them feeling like a stat stick, they have a 'passive' ability that represents their core identity without needing a recipe to be activated. The abilities can scale from RPG stats (which are acquired from 'Hero Level')
 	Example Creep 'passive' abilities: '1x Resurrection per wave', Aura (armor, health, movespeed), timed invulnerability, timed shield.
-- Each recipe requires a specific count of Factions to activate. All entities owned by the player are grouped by trait and aggregated to show a count per trait summary to the player via a collapsible leaderboard API. In addition, a summary of additional counts per trait required to unlock the remaining drafted abilities is shown via a collapsible leaderboard API. Any value equal to or surpassing the recipe unlocks the ability. Recipe complexity can be asymmetric, some can be easier to unlock than others. A recipe could require multiple of a single trait, or single of multiple traits, and it could require only factions or only elements or both, it could use the same trait it provides or it could use completely unrelated traits.
+- Each recipe requires a specific count of Factions to activate. All drafted choices permanently contribute their traits to the player and a grouped aggregate count per trait is shown as a summary to the player via a collapsible leaderboard API. In addition, a summary of additional counts per trait required to unlock the remaining drafted abilities is shown via a collapsible leaderboard API. Any value equal to or surpassing the recipe tier unlocks that tier version of the ability. Recipe complexity can be asymmetric, some can be easier to unlock than others. A recipe could require multiple of a single trait, or single of multiple traits, it could use the same trait it provides or it could use completely unrelated traits.
 - The recipe complexity should be aligned with the power granted by the ability, however the entire unit should be considered while balancing winrate (a simple recipe would normally unlock a weak ability whereas a complex recipe would normally unlock a strong ability however if the weak ability had strong base stats the weak ability may need a more complex recipe to maintain balance).
 - Recipes are typically tiered so that the tower unlocks 'level 1' with a basic recipe and 'level 2' with a progressively harder recipe. The tiers are always additional components to the previous tier rather than new recipes, but they don't have to follow an exact progression pattern. Example: Tier 1 = 1x Human, Tier 2 = 2x Human vs Tier 1 = 1x Human, Tier 2 = 1x Human + 1x Orc
 
@@ -136,7 +136,7 @@ them is the "correct" way to play.
 - Because creep+tower combinations are drafted dynamically, balance is not done on the combination but only on the entity. Each Creep winrate needs to be balanced compared to other creeps and each tower winrate needs to be balanced compared to other towers. Unbalanced winrates in the combo are expected and a player can gain a strategic advantage by finding powerful combinations.
 
 - **A tag can switch on several partners at once.** One well-chosen draft could satisfy the conditions of several others simultaneously, which is part of the planning puzzle.
-- **Duplicates allowed** Finding a duplicate creep with a different tower or a duplicate tower with a different creep can be advantageous because the same recipe would unlock the ability for both copies. The duplicates would not be truly identical because their soulbound item would be different.
+- **Duplicates allowed** Finding a duplicate creep with a different tower or a duplicate tower with a different creep can be advantageous because the same recipe would unlock the ability for both copies. The duplicates would usually not be truly identical because their soulbound item would typically be different.
 - **No selling** - A placed tower and chosen upgrade is permanent. No refunds, no undo. A choice is a commitment.
 
 - **Tower and Creep Design** - Determined by the creativity of the designer, but would commonly fit specific roles with corresponding recipes. Examples: A 'carry' may have low base stats and a complex recipe but high scaling values that allow it to outperform late-game if fed sufficient resources. A 'support' may have high base stats but poor scaling and an ability that benefits other units via an aura.
@@ -146,7 +146,7 @@ The role should be specified in the tooltip as a hint to the player. Hybrid enti
 - **Fixed resource costs per draft** There is a cost to increase your food count, which unlocks your next draft. The draft itself is free so no choice is more expensive than another. Rerolls have a resource cost (tunable).
 
 - **Star Levels** - Purchased via Wood (max 3 per tower) each star increases the wave spawn quantity of creeps from that tower by 1.
-- **Hero levels** - XP is gained by each killing blow last hit by that tower. (shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower.
+- **Hero levels** - XP is gained at the rate of 100 per minute to all towers, this means towers drafted earlier will have more XP. Tower XP per-level requirements formulas can be different for each tomer (some towers could gain levels more quickly than others). (Level is shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower.
 	The base RPG stats all have per-level scaling which have different formulas per unit and per ability, which in turn makes a higher level entity better at its role. Examples: Creeps could gain health or resistance or movement speed. Towers could gain attack speed or penetration or mana or mana regen. Aura abilities could gain a larger multiplier. Slow abilities could gain an increased duration.
 - **Damage Targeting** - Tower attacks and abilities have a deterministic targeting formula which filters for targetable units in range and sorts by highest hero level targets 1st (bosses and carries) and then lowest current health points (not percentage). Activateable friendly abilities would have custom scripted targeting.
 - **Abilities are auto-cast** - Units don't accept orders. No ability to micro-manage individual units or towers.
@@ -172,7 +172,7 @@ In general, the goal should be for approximately the same quantity of entities p
 - A patch with additional entities should typically contain 1 entity of each trait and typically contain recipes that maintain similar required counts per trait.
 - Traits could be designed thematically to break the traditional balance. For example: A 'goliath' faction that only has 1 entity which is extremely strong and whose recipe requires 1 of each possible trait (incredibly high risk reward and only 1 so that players don't encounter it too often and pick it by mistake).
 - Patches should rarely if ever modified the produced traits of an existing entity, because their 3d model design & ability description should thematically match the trait they produce.
-- Recipes are relatively abstract so they can be modified for rebalancing as needed. An ability recipe doesn't necessarily require a recipe for the trait the entity grants, example: An 'orc' creep can have a 'Shield' ability that unlocks with 2x Fire towers (could be thematically called 'Fire Shield').
+- Recipes are relatively abstract so they can be modified for rebalancing as needed.
 - Adding a new trait needs to be done carefully because balancing could require re-doing all existing recipes. Because recipes are relatively arbitrary it's not an impossible task, but should be avoided where possible especially because it forces players to re-learn recipes.
 
 - Recipes should typically require 2 components to ensure that each draft decision opens up multiple build paths, but 1 component and 3 component recipes can be possible but rare.
@@ -198,7 +198,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 - **Clicking a unit opens its card.** The card shows the ability tooltip and its recipe activation status. The card shows a stacked number on the soulbound equipped creep item to represent its star level.
 - **The build menu is randomized.** It gives 3 random choices with a reroll button (costing Gold). Player picks 1 to build.
 	Reroll adds more choices to your current draft list so you can still pick the previous options if you don't like any of the new reroll options.
-	Reroll never adds a duplicate you already have in your draft list.
+	Reroll never adds a duplicate you already have in your currently available draft list [2 identical choices is really only 1 choice] (it can include duplicates you already own).
 	Tooltip must show the provided trait and the recipe
 - **full vision** - Scouting is free, the strategy elements must work without hiding information
 
@@ -212,7 +212,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 - **A new round starts on a fixed clock**, roughly a minute (tunable). The round does not wait for the previous one to be cleared.
 - **The spawn happens continuously until unspawned creeps that round are exhausted**
-- **There is no build phase and no pause.** You build, upgrade and re-equip whenever you like,
+- **There is no build phase and no pause.** You build and upgrade whenever you like,
   including in the middle of a fight. Whether you are actively fighting depends on how fast you
   cleared the last wave, not on a phase timer.
 
@@ -261,7 +261,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
   for a different situation. Each player has their own shrine, with the same abilities, but different current mana
   based on their previous spell casts. Spells can only target your assigned opponent and defense (your allied towers, your allied creeps, the incoming creeps your allied towers are killing).
 - **Spells cost mana and have cooldowns**, so the skill is demonstrated by when and how you use them. Mana gained slowly over time based on the shrine's Mana regen stat.
-- **No kingmaking.** Because you can only target the same FFA designations (attack-left defend-right), you can't affect players you're not assigned to interact with.
+- **Kingmaking avoidance** Because you can only target the same FFA designations (attack-left defend-right), you can't affect players you're not assigned to interact with. You could still choose to not pressure your assigned opponent allowing them to get streak bounties and save resources for interest bounties, but since defense and offense are strongly correlated, you'd likely be eliminated if you chose to build nothing or build poorly. Since gold is granted per round based on a percentage of units killed rather than a total, choosing not to swarm your enemy doesn't restrict their income.
 - **Timing a spell is a small comeback lever.** Held for the round that matters, a spell can save your zone from leak or
   overflow, or make the wave you are sending more likely to leak.
 
