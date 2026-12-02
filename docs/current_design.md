@@ -7,7 +7,7 @@ Plain language, no formulas, no lore.
 ## Elevator pitch
 
 Tower defense with pre-defined static Maze. Each decision simultaneously defines the creeps to spawn against your enemies
-and the towers to defend you. Tower and Creep upgrades are pre-defined and unlocked by owning both sides of a 'named' synergy.
+and the towers to defend you. Towers and Creeps have various upgrade paths and ability unlocks via asymmetric recipe via named synergies.
 Each player controls one of four zones, which can be set up as FFA or 2v2. Leaked creeps move on to your ally's maze and back to
 you in an endless circuit until killed. Loss occurs for the team as a whole if total count of living creeps within allied zones overruns a threshold.
 Entities can have equipped items which grant RPG stats. All unit (tower and creep) stats and abilities scale from formulas using these RPG stats as coefficients.
@@ -58,12 +58,13 @@ them is the "correct" way to play.
   What is meant to hold is the structure
 
 ## Neutral Encounters
-- **Triggered on a repeated timer as a modulus of wave counts** Every 5 waves (tunable). Next boss is always known (start of game & re-randomized after each boss terminates).
-- **Bounty** Non-killable DPS calculator, copy of same boss sent to all zones simultaneously and only takes 1 trip around circuit (no leak or teleport). Chosen randomly from a list of possible bosses so stats are well-known to players in advance (strengths/weaknesses) - Essentially chosen from list of all possible creeps but with all its abilities active, no items, and its level matching the wave number. Towers focus-fire boss 1st (before other low-health enemies). Total available bounty of 150 wood per player and each reward is split based on each player's damage % of the total.
-- **A boss round is only the boss.** No standard creeps spawn while a boss is walking, so a boss round is a deliberate pause in the pressure, and the only other creeps on the road are leftovers from earlier rounds.
-- **TBD** **The boss is a weak comeback lever.** It is announced before it arrives, so everyone can plan for it, and the
-  usual result is the whole table drifting toward the same boss-killing build. Its randomness only really pays
-  off for a board that already happened to answer it, which can price the boss and its opponents at the same time.
+- **Triggered on a repeated timer as a modulus of wave counts** Every 5 waves (tunable).
+- **A boss is spawned along with the standard creep waves that spawn each round**
+- **Auto-Generated** A random creep is selected from all players spawnable creeps (so that the boss changes each spawn but doesn't need to be coded as a separate unit). It is spawned as a clone of that creep under a separate neutral player which is an enemy to all seated players. It keeps the hero-level & soulbound tower item of the cloned creep. If the cloned creep has a 'star level' instead of making additional boss clones, it multiplies the boss hero-level by that amount. Its 3d model is set to 4x standard size to make it an obvious boss. Its starting health is calculated by aggregating the sum total max health of all spawning creeps that round.
+- **Movement** A copy of same boss is sent to all zones simultaneously and continues leaking and teleporting following standard creep pathing rules, so it will teleport to allied zones.
+- **Kill Mechanic** All copies of the same boss share the same global health pool, damage from any local boss from that zone's towers contributes to damage across the global pool and the correct global health is shown on each local boss health bar. The first boss to die erases the other boss copies, granting the bounty to the killer's team as a split bounty. Each player has a 'smite' ability as a last-hit execution skill shot. The 'smite' does zero damage if it's not an execute so allied players get no benefit from timing their smites simultaneously.
+- **Bounty** Total bounty is 100 Gold, 100 Wood, and 100 flat XP to each owned tower. Bounty is split between allies.
+- **The boss is a comeback lever.** All teams are competing for the last-hit, it is a mix of luck and skill, and only 1 team receives a bounty. Although the strongest team has a statistical advantage, any team can claim the prize.
 
 ## The map and placement
 
@@ -73,16 +74,19 @@ them is the "correct" way to play.
 - **Build spots are fixed and placed along the road.** A spot's value is what stretch of road it can
   see: a spot that sees a long stretch, or sees the same stretch twice, is better than one that catches
   a corner briefly. No random spot bonuses, no spot upgrades.
-- **Fewer spots than a player could fill.** Around twenty to twenty-five per zone (tunable) against a
+- **Fewer spots than a player could fill.** Around 25 per zone (tunable) against a
   board of about fifteen towers, so placing them is a choice and the map is not a wall of towers.
 - **Patch sizes vary.** Some clusters are tight enough that auras overlap; some are strung along a long
   stretch for coverage. That is what makes proximity matter at all. Aura sizes (creeps or towers) are typically a 2 unit radius.
-- **Placement is second-order for now.** Proximity matters only through things the player can see, such as
-  auras. A player who ignores placement and builds centrally should still be able to win; a player who reads
-  it should be rewarded.
-- **TBD** how far that goes. When tower and ability design starts, placement may want to become a
-  first-order decision. The condition is that spot value has to read as obvious rather than as a hidden dice
-  roll, which mostly means abilities whose reach is visible on the ground.
+- **Tower Placement** There are 9 pre-defined static buildable platforms that are the same every game. They're sized differently (1 - 4 tower locations) so that some platforms have room for more towers for aura sharing than others. Platforms are generally not close enough to share auras across to other platforms.
+
+---
+
+## Creep Wave Spawning
+
+- **spawn happens continuously there is no clock**
+- **There is no build phase and no pause.** You build and upgrade whenever you like.
+- **Spawn Order** The platforms are indexed, and the spots within each platform are indexed. Spawning occurs at a set cadence iterating over the build indexes and spawning the associated creep into the targeted enemy maze start and sending the creep on an scripted move command through the maze waypoints until the end (causing leak and teleport). Outer loop iterates over each platform with a 1 second delay (tunable) between each platform. Inner loop iterates over each slot index within the platform with a 500ms delay (tunable) between each.
 
 ---
 
@@ -146,9 +150,9 @@ The role should be specified in the tooltip as a hint to the player. Hybrid enti
 - **Fixed resource costs per draft** There is a cost to increase your food count, which unlocks your next draft. The draft itself is free so no choice is more expensive than another. Rerolls have a resource cost (tunable).
 
 - **Star Levels** - Purchased via Wood (max 3 per tower) each star increases the wave spawn quantity of creeps from that tower by 1.
-- **Hero levels** - XP is gained at the rate of 100 per minute to all towers, this means towers drafted earlier will have more XP. Tower XP per-level requirements formulas can be different for each tomer (some towers could gain levels more quickly than others). (Level is shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower.
+- **Hero levels** - XP is gained at the rate of 100 per minute to all placed towers, this means towers drafted earlier will have more XP. Tower XP per-level requirements formulas can be different for each tomer (some towers could gain levels more quickly than others). (Level is shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower (which means the same creep could scale levels quicker or slower based on the tower it's paired with).
 	The base RPG stats all have per-level scaling which have different formulas per unit and per ability, which in turn makes a higher level entity better at its role. Examples: Creeps could gain health or resistance or movement speed. Towers could gain attack speed or penetration or mana or mana regen. Aura abilities could gain a larger multiplier. Slow abilities could gain an increased duration.
-- **Damage Targeting** - Tower attacks and abilities have a deterministic targeting formula which filters for targetable units in range and sorts by highest hero level targets 1st (bosses and carries) and then lowest current health points (not percentage). Activateable friendly abilities would have custom scripted targeting.
+- **Damage Targeting** - Tower attacks and abilities have a simple deterministic targeting formula which filters for closest targetable unit in range, then continues attacking that same unit until it is no longer in range, then picks a new target using the same selection criteria. The same targeting is done for combat abilities and regular attacks. Activateable friendly abilities do the same to closest allied tower in range. Abilities can have custom scripted targeting as determined by the designer during implementation.
 - **Abilities are auto-cast** - Units don't accept orders. No ability to micro-manage individual units or towers.
 
 **The six stats, as the engine actually defines them** (from `CombatTuning.cs`):
@@ -205,16 +209,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 ---
 
 ## Game Start
-- **Game Start** - You start with 1 chosen draft (tower and creep combo) built in the center of your maze. You have enough resources (food) to
-	build one more tower. You start by fighting the spawned creeps created by your enemy's starting tower.
-
-## The round
-
-- **A new round starts on a fixed clock**, roughly a minute (tunable). The round does not wait for the previous one to be cleared.
-- **The spawn happens continuously until unspawned creeps that round are exhausted**
-- **There is no build phase and no pause.** You build and upgrade whenever you like,
-  including in the middle of a fight. Whether you are actively fighting depends on how fast you
-  cleared the last wave, not on a phase timer.
+- **Game Start** - A random starting build spot is chosen which is the same for all players (since the mazes are identical). Each player start with 1 chosen draft (tower and creep combo) built in that location (different randomized draft per player). You have enough resources (food) to build one more tower. You start by fighting the spawned creeps created by your enemy's starting tower.
 
 ---
 
@@ -222,10 +217,10 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 - **The only failure state is overflow:** too many live creeps in your zone. No base health, no lives
   counter, no destroying towers.
-- **The limit is relative, never a fixed number.** Each round your team's count of live creeps is compared with
+- **The limit is relative, never a fixed number.** On a 1 second timer your team's count of live creeps is compared with
   the average across the other teams still in the match, and the team furthest above that average is the outlier.
-  It only actually loses once it sits a full 100% above that average but gives warnings as it approaches that measurement.
-  What eliminates you is killing creeps significantly slower than the rest of the table.
+  It only actually loses once it sits a full 100% above that average for 60 seconds but gives warnings as it approaches that measurement.
+  What eliminates you is killing creeps significantly slower than the rest of the table. (This makes the skill level automatically adjust to the players and game state and game patches rather than having a fixed creep count per round, because although an unskilled player may have more creeps, as long as they're competing against other unskilled players they will be safe but paired against a skilled player they will be eliminated)
 - **The outlier rule is deliberate.** It behaves like removing statistical outliers: the worst board is the
   one that gets cut, not everybody who is having a bad round.
 - **Eliminated players leave the average.** Two badly leaking teams partly protect each other, because
@@ -234,7 +229,8 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
   them goes up immediately.
 - **Overrun happens through accumulation**, and cannot occur before the 1st boss at round 5. No warnings are
   shown during those early rounds.
-- **Warning:** Approaching the limit should warn you in color-coded text. Yellow for 40% higher than average, Orange for 60% higher, Red for 80% overrun. 100% is instant loss.
+- **Warning:** The 60 seconds countdown timer starts as soon as a team coresses the treshold of 100% or higher count compared to the average. It continues to countdown every second they remain above the threshold. If at any point they drop below the threshold, the countdown resets back to 60. The warning does not show until they've been above the threshold for 15 seconds. At that point an overrun countdown is shown in color-coded text. Yellow for 45 seconds left, Orange for 30 seconds left, Red for 15 seconds left. At 0 seconds left the team is eliminated.
+- **TBD** **Risk** If all players are constantly leaking and unable to kill, the game FPS will become unplayable due to too many creeps but no player will ever be eliminated since overrun is equally balanced.
 
 ---
 
@@ -260,10 +256,19 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 - **A player-owned shrine exists**, in the style of Enfo's spell shrine: a fixed set of useful spells, each
   for a different situation. Each player has their own shrine, with the same abilities, but different current mana
   based on their previous spell casts. Spells can only target your assigned opponent and defense (your allied towers, your allied creeps, the incoming creeps your allied towers are killing).
+  Shrine is not a separate clickable building, it's simply a 'spell book' icon on your 'Builder Avatar' unit.  
 - **Spells cost mana and have cooldowns**, so the skill is demonstrated by when and how you use them. Mana gained slowly over time based on the shrine's Mana regen stat.
 - **Kingmaking avoidance** Because you can only target the same FFA designations (attack-left defend-right), you can't affect players you're not assigned to interact with. You could still choose to not pressure your assigned opponent allowing them to get streak bounties and save resources for interest bounties, but since defense and offense are strongly correlated, you'd likely be eliminated if you chose to build nothing or build poorly. Since gold is granted per round based on a percentage of units killed rather than a total, choosing not to swarm your enemy doesn't restrict their income.
 - **Timing a spell is a small comeback lever.** Held for the round that matters, a spell can save your zone from leak or
   overflow, or make the wave you are sending more likely to leak.
+- **Boss Smite Ability** Does massive execute damage, no mana cost, resets cooldown when Boss is spawned, can only be used to target bosses. Does zero damage if it's not a killing blow.
+
+---
+
+## Builder Avatar Command-Grid HUD
+
+- **The Unit you send 'construction' orders from to create towers**
+- **The 'spell book' (shrine)**
 
 ---
 
@@ -279,18 +284,8 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 ## Winning, and ending a match
 
-- **Last team standing wins.** Everyone else is ranked by reverse order of elimination: the last team
-  to overflow finishes highest. That ordering is the whole result.
-- **A match must not run long past about thirty minutes.** A decided ending should arrive shortly after that
-  mark rather than a stalemate. Forcing it is the last thing that needs solving, not the first.
-- **The current valve is escalation, and it runs on variety.** After round 30 every creep gains +1 HeroLevel
-  per round. Units scale differently per stat, so escalation widens the gap between the best and the worst
-  board instead of squeezing everyone equally, and a widening gap is what eventually produces an outlier.
-  The failure case is two boards whose scalings happen to match: escalation is then a rounding error and the
-  match drags. Random drafts make identical boards unlikely, but not impossible.
-- **TBD** the valve, and it can stay open through playtesting. The obvious lever is tightening the loss
-  threshold as the match ages — a 75%, then 50%, then 25% outlier is enough to lose — which forces an ending
-  out of numbers that already exist instead of adding a system.
+- **Last team standing wins.** Everyone else is ranked by reverse order of elimination.
+- **Average game time** Goal is 30 minutes. Tuning will be done during playtesting to try to achieve that goal. If stalemates frequently occur we'll brainstorm ways to force a wider spread or to create some type of sudden death buff.
 
 ---
 
@@ -300,7 +295,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 |---|---|
 | Match length | ~30 min target |
 | Spawn speed | ~500ms per unit |
-| Creep walk time until leak | ~60 s |
+| Creep walk time until leak | ~60 s (can adjust average movespeed to match road length) |
 | Towers per player at the end | ~15 |
 | Build spots per zone | ~25 |
 | Abilities per entity | 1 — activatable via combo trait |
