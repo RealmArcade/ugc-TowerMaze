@@ -51,7 +51,7 @@ them is the "correct" way to play.
 - **Streak** A bonus gold bounty each round for being leak free, multiplied by the length of the streak (resets if you leak a creep)
 - **Interest** A bonus % periodic bounty for unspent resources (1% bonus added at the end of each wave for total unspent gold and wood, no interest for unspent food)
 - **Spend or save is a standing decision, and is one source of comeback.** Banking earns interest, but
-  banking is only safe while your board sits comfortably below the average. A player in danger has to turn
+  banking is only safe while your board isn't leaking. A player in danger has to turn
   savings into power right now, and that burst can re-order the whole table in one round — which in turn makes
   everyone else decide whether to spend or watch their lead shrink. Neither answer is always correct.
 - **Every draft is meant to move the whole board.** Well chosen pieces will unlock abilities, poorly chosen will remain unactivated. Different scaling conditions makes some upgrades more impactful than others.
@@ -222,14 +222,14 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 ## Losing: too many leaked creeps
 
-- **The only failure state is overflow:** A lives counter is tracked per team, starting at 50 max (tunable). Each leak decrements your lives by 1. The same creep can leak and decrement the lives multiple times if it continues circulating the maze without being killed, each subsequent leak doubles the lives lost. Each time you kill a creep you regain 1 life, but it can't go above the max.
+- **The only failure state is overflow:** A lives counter is tracked per team, starting at 50 max (tunable). Each leak decrements your lives by 1. The same creep can leak and decrement the lives multiple times if it continues circulating the maze without being killed, each subsequent leak doubles the lives lost. Every minute you last without leaking a creep you regain 25% of your max lives.
 - **Warning:** The lives counter changes color as a warning threshold. Default color is White. Yellow for 75%, Orange for 50%, Red for 25%. At 0 lives left the team is eliminated. No tie-breaker rule is necessary if both teams are eliminated at the same tick, it can be non-deterministic and it's not important which team is selected as the winner.
 
 ---
 
 ## Teams: you win or die together
 
-- **A team counts as one player for the purposes of losing.** Their live creeps are pooled into a single number and compared with the average as a single number, and the team is eliminated as a whole.
+- **A team counts as one player for the purposes of losing.** Their live creeps are pooled into a single number, and the team is eliminated as a whole.
 - **Losing clears every zone that team owns and stops its future spawns:** creeps the team had already sent keep walking the circuit until somebody kills them.
 - **Last team standing wins.** Teams are ranked as a team, in reverse order of elimination.
 
@@ -237,7 +237,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 ## Leaks
 
-- **A leak is a creep leaving your zone alive.** It does not cost you health or points directly.
+- **A leak is a creep leaving your zone alive.**
 - **The creep's owner gets a small bonus bounty when it leaks**
 - **An unkillable creep keeps paying on every lap.** This is intentional: leak bounty is unbounded, so a creep
   your maze cannot kill is a permanent income leak to its owner and a permanent stain on your streak.
@@ -255,6 +255,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 - **Timing a spell is a small comeback lever.** Held for the round that matters, a spell can save your zone from leak or
   overflow, or make the wave you are sending more likely to leak.
 - **Boss Smite Ability** Does massive execute damage, no mana cost, resets cooldown when Boss is spawned, can only be used to target bosses. Does zero damage if it's not a killing blow.
+- **The ten placeholder spells are defined at the end of this document**, under *Example unit design: ten shrine abilities*. The rules above say the shrine is a fixed set; that list is the first version of it.
 
 ---
 
@@ -294,3 +295,202 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 | Abilities per entity | 1 — activatable via combo trait |
 | Creeps per wave, per player, wave 30 | ~30 |
 | Live creeps near the end | ~150 total across all zones — the number the tuning aims at, not a cap |
+
+---
+
+## Example unit design (placeholders)
+
+Thirty creeps and thirty towers, written out only as far as a finished entity is ever written down
+before a balance pass. The **name, the faction trait and the recipe shape are the load-bearing part** —
+those are what the draft, the trait counter and the winrate pass actually operate on. The bodies are
+described by direction of lean ("high armour, almost no health"), not by number. The first tuning pass
+sets the numbers, and it will move them.
+
+These are not the launch set. They are placeholders chosen to cover the design space evenly, so that
+every role, every body archetype and every recipe shape has several members before anything is cut.
+30 of each is also the working floor for the decks: a four-player game drafts far more than one copy of
+each, and deck exhaustion must stay impossible.
+
+### How a design row becomes metadata.json
+
+The engine fields each column is allowed to lean on, so a row can be filled in without inventing anything:
+
+| What the row says | Where it lives in `metadata.json` |
+|---|---|
+| Body and stat lean | `MaxHp`, `Armor`, `MagicResistance`, `Speed`, `HpRegen`, `CollisionCircle`, `PushPriority`, and the six attributes `Strength` / `Agility` / `Vitality` / `Intelligence` / `Wisdom` / `Fortune` |
+| Ground or flying | `MovementType` and `PathingType` on the creep; the tower's `Targets` decides whether it can answer it at all |
+| Scaling per hero level | `LevelGrowth` (a per-level gain for each attribute plus `BountyMultiplierPerLevel`), `MaxLevel`, `ExperiencePerLevel` on the tower |
+| Tower attack | the unit's `Damage` / `Range` / `AttackCooldown`, or a `Weapons` template when the attack needs its own projectile (`ProjectileSpeed`, `TrajectoryType`, `ProjectileModelPath`, impact effect) |
+| Splash | `SplashType` plus the three `Splash…Radius` fields and the three `Splash…Ratio` fields |
+| Control | an ability template with `AreaOfEffectRadius`, `Cooldown`, `TargetRange` and `Effects` |
+| Economy | `GoldBounty`, `XpBounty`, `CostGold` / `CostWood`, `PopCost` |
+| Passive and ability | `Abilities` (each entry an `AbilityMetadata`: cost, cooldown, range, effects, auto-cast) |
+| Card and tooltip | `Name`, `Description`, `IconPath`, `PortraitModelPath` |
+| Look | `ModelPath`, `Scale`, `Tint`, `Brightness`, `IgnorePlayerColor`, `DespillPlayerColor` |
+
+**Trait and recipe have no engine field.** They live in two places the designer already edits: the
+soulbound item's `Description` (which is what the player reads on the card) and the map script's unit
+table, which counts traits and switches abilities on. That is deliberate — recipes are the thing most
+likely to be rebalanced, so they must not be baked into a template the editor validates.
+
+### Rules these thirty follow
+
+- **Eight Orc creeps, eight Human, seven Elf, seven Demons.** The doc's fairness rule is that each trait
+  is produced by roughly the same number of entities; 30 does not divide by four, so the split is 8/8/7/7
+  and a later patch evens it out.
+- **A creep is one problem, and every problem has an answer.** Wall, speed, evasion, flying, resurrector,
+  splitter, damage sink, late-scaling carry. None is good at two things, and the "answered by" column is
+  the opponent's side of the same design — it is written down at the same time as the strength.
+- **Creeps never deal damage.** Creeps take no actions and towers are invulnerable, so every creep passive
+  is one of three things: self-defence, an aura that helps other creeps, or an on-death effect. One passive
+  reaches into the tower's side (the Griffin Scout's range aura) and even that is an aura, never an attack.
+- **Every creep passive names the attribute it scales from.** That is what makes hero level (the tower's
+  soulbound stack) change how a creep plays out rather than just how long it lives. A few hybrids name a
+  second attribute; that is the creep side of the doc's hybrid role, and it is the exception, not the rule.
+- **Every tower attacks, even the support ones.** A support tower carries a token attack so that an
+  unactivated tower is a weak tower, not an empty placement.
+- **Support towers buff towers.** Nothing else in a zone is worth buffing: friendly creeps are already
+  walking somebody else's maze, and towers cannot be damaged. Auras use the doc's ~2 m radius.
+- **Recipes are tiered and additive.** Tier 1 is one or two components; tier 2 always contains tier 1's
+  components plus at least one more. Several towers intentionally share a recipe — one well-chosen draft
+  switching on two abilities is the planning fantasy, not a bug.
+- **The bodies come in four archetypes** so the rows stay comparable: fodder (dies to one splash), line
+  (the default body), tank (only the right damage type answers it) and carry (weak now, a problem later).
+- **Star level is an offence knob, not a tower-power knob.** It raises how many copies of that tower's
+  paired creep spawn each wave, so the stars go on the tower whose creep you want to send as a wave. The
+  carry you are feeding stays at star 1 unless its creep is also your wave.
+
+### Thirty creeps
+
+| Creep | Faction | Role | Body and stat lean | Passive (scales from) | Answered by |
+|---|---|---|---|---|---|
+| Grunt Shieldwall | Orc | Wall | High armour, low health, slow, ground; Strength | **Shield Wall:** takes much less damage while standing beside another Shieldwall, loses it when alone (Strength) | Kill one of the pair; the survivor is a plain body |
+| Boar Rider | Orc | Speed | Medium health, no armour, fastest ground body; Agility | **Stampede:** speed aura for creeps near it, strongest on itself (Agility) | Slows and snares, so it never reaches the exit it was sent to reach |
+| Ogre Brute | Orc | Tank | Highest health of the early bodies, almost no armour, very slow; Vitality | **Second Wind:** heals to half once per wave the first time it drops low (Vitality) | Burst that ends it before the heal, or damage based on maximum health |
+| Shaman Drummer | Orc | Support | Low health, normal speed; Intelligence | **War Drum:** creeps near it regenerate health continuously (Intelligence) | Focus the drummer before the wall; it is the entire reason the wall holds |
+| Wind Wyvern | Orc | Flying | Medium health, medium speed, flying; Agility | **Skin Shed:** briefly untargetable on a fixed cycle that shortens with level (Agility) | Anti-air that can kill through the gap; a ground splash does nothing at all |
+| Warhounder | Orc | Fodder | Very low health, very fast, ground; Fortune | **Pack Speed:** gains speed for each other Warhounder nearby, capped (Fortune) | Splash; single-target towers spend one shot per body |
+| Siege Ogre | Orc | Tank | Very high health, high magic resistance, slow; Vitality, Wisdom | **Plating:** flat reduction on every hit it takes (Wisdom) | Few heavy hits and maximum-health damage; many small hits and spells do nearly nothing |
+| Bonesetter | Orc | Support | Low health, medium speed; Wisdom | **Grave Ward:** itself and nearby creeps rise once per wave after dying (Wisdom) | Kill it first, then burst; a ward makes every kill in the pile need two kills |
+| Footman Line | Human | Line | Balanced health and armour, ground; Strength, Vitality | **Shield Discipline:** takes less damage from the first hit of each new attacker (Strength) | One heavy attacker; a crowd of small ones is exactly what it is built for |
+| Longbow Skirmisher | Human | Evasion | Low health, fast; Fortune | **Light Feet:** evasion rises as its health falls (Fortune) | Damage that cannot miss, or a kill from full health in one blow |
+| Militia Mob | Human | Swarm | Low health, slow, very cheap; Vitality | **Numbers:** takes less damage for each identical creep within the aura (Vitality) | Splash the cluster at once; chipping at it one body at a time is the losing line |
+| Cleric | Human | Support | Small health, medium speed; Intelligence, Wisdom | **Sanctuary:** heals every creep near it, constantly (Intelligence, Wisdom) | Damage spikes that delete a body outright; slow damage is undone |
+| Knight Gallant | Human | Carry-tank | High armour, medium health; Strength | **Oath:** gains armour every second it stays alive, uncapped inside a wave (Strength) | Kill it in the opening seconds, or slow it so its ramp-up is spent standing still |
+| Griffin Scout | Human | Flying | Low health, fast, flying; Agility | **Spotter:** a passive aura that shortens the range of towers near it (Agility) | Anti-air, killed before it crosses the aura; it never fights, it only denies |
+| Mage Apprentice | Human | Anti-magic | Medium health, high magic resistance; Intelligence | **Spellshield:** absorbs magic damage up to a pool that refills after a pause (Intelligence) | Physical damage; the shield is worthless against arrows |
+| Standard Bearer | Human | Support | Medium health, slow; Vitality | **Banner:** raises the maximum health of creeps near it (Vitality) | Kill the banner first; it is worth more than the body it was standing beside |
+| Nightblade | Elf | Evasion | Low health, fast, ground; Agility, Fortune | **Fade:** untargetable for a moment every few seconds (Fortune shortens the cycle) | Damage that does not re-target: auras, splash and chain still land |
+| Thornbark | Elf | Tank | High health, very slow; Vitality | **Bark Skin:** a flat block per hit that grows as it is hit, and resets after a few seconds without damage (Vitality) | Constant pressure from several towers keeps the growth up; one big tower alone lets it reset |
+| Skycaller | Elf | Flying support | Medium health, flying; Agility | **Tailwind:** speed aura for creeps near it, strongest on itself (Agility) | Anti-air plus a slow; a fast body with a speed aura is the leak engine |
+| Moonpriestess | Elf | Support | Low health, medium speed; Intelligence, Wisdom | **Moonwell:** on death, heals every creep near it to full (Wisdom) | Kill it last, or kill it where nothing else stands |
+| Glade Sentinel | Elf | Evasion tank | High health, high evasion, slow; Fortune, Vitality | **Camouflage:** keeps a floor of evasion that attacking it can never wear away (Fortune) | Burn and other damage over time, which never rolls to hit |
+| Starfall Drifter | Elf | Flying fodder | Very low health, fastest flying body; Agility | **Nova:** on death, speeds up every creep near it for a short window (Agility) | Splash that removes the group, or slows so nothing gets the window |
+| Rootbinder | Elf | Splitter | Medium health, very slow; Vitality | **Regrowth:** splits into two smaller Rootbinders once when it dies (Vitality sets the size of each half) | Splash; two halves are two more bodies for a single-target tower |
+| Imp Swarm | Demons | Fodder | Tiny health, very fast; Fortune | **Fission:** splits into two smaller imps once when it dies (Fortune) | Splash; a single-target tower kills one imp per shot and loses the race |
+| Hellhound | Demons | Speed | Medium health, fast; Agility, Strength | **Bloodscent:** gains speed each time it is hit (Agility) | One blow that removes it, or a slow strong enough to outrun the ramp |
+| Bone Titan | Demons | Tank | Highest health in the set, no armour, slow; Vitality | **Gravemind:** on death, heals nearby creeps heavily (Vitality) | Kill it away from the pile, or accept the heal and clear the pile afterwards |
+| Shadow Fiend | Demons | Flying scaling | Medium health, flying; Fortune | **Soul Harvest:** gains maximum health for each creep that dies near it, until it dies (Fortune) | Kill it early; it is the body that turns a long wave into a runaway |
+| Void Caller | Demons | Carry | Low health and slow at spawn; Intelligence | **Attunement:** gains health, armour and magic resistance every second it stays alive, uncapped inside a wave (Intelligence) | Burst it in the first seconds; after that its defence outpaces single-target damage |
+| Flesh Sculptor | Demons | Damage sink | High health, medium speed; Vitality, Wisdom | **Mend Others:** takes a share of the damage dealt to creeps near it, then heals that share back slowly (Vitality, Wisdom) | Focus it first so the share stops; splash spreads its work too thin to matter |
+| Warlock of the Gate | Demons | Anti-magic support | High magic resistance, medium health, slow; Wisdom, Vitality | **Gate Aura:** creeps near it gain magic resistance (Wisdom) | Physical damage; against a magic-heavy board this one body is worth several towers |
+
+### Thirty towers
+
+| Tower | Role | Body and stat lean | Ability (tier 1 → tier 2) | Recipe (tier 1 / tier 2) |
+|---|---|---|---|---|
+| Watchtower | Baseline single target | Medium range, medium damage, physical; Strength, Agility | **Marked:** each hit on the same target adds a small damage bonus, lost on a new target → the mark stacks higher and survives switching target | 1 Human + 1 Orc / 2 Human + 1 Orc |
+| Crossbow Nest | Fast single target | Short range, low damage, very fast; Agility | **Volley:** fires a second bolt at a nearby target → a third bolt | 1 Human + 1 Elf / 2 Human + 1 Elf |
+| Arbalest Roost | Heavy single target | Long range, high damage, slow; Strength | **Pierce:** ignores a share of armour → every third shot ignores all armour | 2 Human / 2 Human + 1 Orc |
+| Sniper's Roost | Carry | Very long range, very low base damage, the steepest per-level growth of the Human towers; Agility, Fortune | **Long Shot:** shots cannot be evaded and gain damage for each hero level the tower has → the gain is larger and shots also pierce a share of armour | 2 Human + 1 Elf / 2 Human + 2 Elf |
+| Flintlock Battery | Ramping attacker | Short range, low damage, fast; Agility | **Drill:** attack speed rises while it keeps firing, reset by a pause → the ramp no longer resets | 1 Human + 1 Demon / 1 Human + 2 Demon |
+| Glaive Launcher | Multi-target | Medium range, medium damage, bouncing projectile; Fortune | **Ricochet:** the glaive bounces to one more target → it bounces twice and loses less damage per bounce | 1 Elf + 1 Human / 1 Elf + 1 Human + 1 Demon |
+| Stormrod | Chain | Medium range, magic damage; Intelligence | **Arc:** chains to one extra target → chains to two more and each link keeps more of the damage | 1 Elf + 1 Demon / 2 Elf + 1 Demon |
+| Mortar Pit | Splash, ground only | Long range, slow, big splash, cannot hit flying; Strength, Vitality | **Deeper Crater:** larger inner splash → wider again and the outer ring no longer loses damage | 1 Orc + 1 Human / 2 Orc + 1 Human |
+| Grenadier Post | Swarm clear | Very short range, high rate, small splash; Agility | **Cluster:** three charges land around the target → five charges | 1 Orc / 2 Orc + 1 Human |
+| Siege Ballista | Anti-tank | Long range, very high damage, very slow, flat armour penetration; Strength | **Sunder:** each hit strips a stacking flat chunk of armour → stacks higher and hits nearby creeps too | 1 Orc + 1 Demon / 1 Orc + 2 Demon |
+| Skull Battery | Anti-swarm ramp | Medium range, magic damage, splash; Intelligence | **Bone Tide:** splash radius grows with each creep in range → damage grows as well, capped | 1 Demon + 1 Orc / 2 Demon + 1 Orc |
+| Frost Spire | Control | Medium range, low damage, magic splash; Intelligence, Wisdom | **Chill:** hits stack a slow that also dulls attacks → stacks up to a brief freeze | 1 Elf + 1 Human / 2 Elf + 1 Human |
+| Warden's Crossbow | Control | Long range, low damage, single target; Fortune | **Snare:** every few shots roots for a moment → roots more often and for longer | 1 Human + 1 Orc / 1 Human + 1 Orc + 1 Elf |
+| Tidecaller | Control and amplify | Medium range, magic damage, small splash; Intelligence | **Undertow:** already-slowed creeps take bonus damage → the bonus also covers rooted and frozen, and the splash widens | 1 Elf + 1 Demon / 1 Elf + 2 Demon |
+| Flame Caster | Damage over time | Medium range, magic, single target; Intelligence | **Ignite:** burns for damage over a few seconds and refreshes → a burning creep that dies spreads the burn to its neighbours | 1 Demon + 1 Elf / 2 Demon + 1 Elf |
+| Poisoner's Lodge | Armour-ignoring damage | Short range, physical, low per hit; Agility | **Venom:** stacking poison that ignores armour → the stack cap is higher and the poison slows slightly | 1 Demon + 1 Human / 1 Demon + 2 Human |
+| Hex Totem | Crit identity | Medium range, low damage, high crit chance; Fortune | **Hex:** crits apply a short "takes more damage" mark → crits splash that mark onto nearby creeps | 1 Demon + 1 Orc / 1 Demon + 1 Orc + 1 Elf |
+| Ivory Prism | Crit damage | Long range, high damage, slow, high crit multiplier; Fortune, Wisdom | **Prism:** crits strike a second target → crits strike two more and split the splash between them | 1 Orc + 1 Human / 1 Orc + 1 Human + 1 Elf |
+| Chrono Spire | Attack-speed ramp | Medium range, low damage, very fast; Agility | **Tempo:** fires faster with each consecutive shot on one target → keeps the tempo when it switches target | 1 Orc + 1 Elf / 2 Orc + 1 Elf |
+| Void Cannon | Heavy magic splash | Long range, very high damage, very slow; Intelligence | **Collapse:** everything hit takes more damage for a moment → the mark is stronger and lasts longer | 1 Demon + 1 Elf / 1 Demon + 2 Elf |
+| Spellbreaker Spire | Anti-magic-resistance | Medium range, magic damage; Wisdom, Intelligence | **Shatter:** ignores a share of magic resistance → also strips magic resistance from everything it hits | 1 Demon + 1 Human / 2 Demon + 1 Human |
+| Writ of Punishment | Anti-tank | Long range, low base damage, slow, magic; Wisdom | **Sentence:** adds a share of the target's maximum health as damage every few seconds → the share is higher and cannot be evaded | 1 Demon + 1 Orc / 1 Demon + 1 Orc + 1 Human |
+| Beacon of Judgement | Carry finisher | Very long range, huge damage, very slow, ignores healthy creeps and fires only at wounded ones in range; Fortune | **Verdict:** bonus damage against wounded targets → executes outright below a health threshold that grows with Fortune | 1 Human + 2 Elf / 1 Human + 2 Elf + 1 Demon |
+| Banner Tower | Support aura | Token attack, long range; Vitality | **Standard:** allied towers in the aura deal more damage → the aura is wider and stronger | 1 Human + 1 Elf / 2 Human + 1 Elf |
+| War Drum Tower | Support aura | Token attack, medium range; Agility | **Cadence:** allied towers in the aura attack faster → the aura is wider and stronger | 1 Orc + 1 Elf / 2 Orc + 1 Elf |
+| Shrine of Warding | Support aura | Token attack, medium range; Intelligence | **Ward:** allied towers in the aura gain magic penetration → the aura also grants a little armour penetration | 1 Human + 1 Demon / 1 Human + 2 Demon |
+| Ash Sentinel | Support aura | Token attack, short range; Wisdom | **Cinder Mark:** creeps in the aura lose armour → the mark is stronger and lingers on creeps that leave the aura | 1 Demon + 1 Elf / 1 Demon + 1 Elf + 1 Orc |
+| Frenzy Totem | Trade-off aura | Token attack, short range; Fortune | **Frenzy:** allied towers in the aura attack much faster but lose range → more speed, and the range loss shrinks | 1 Orc + 1 Human / 2 Orc + 1 Human |
+| Bounty Ledger | Economy | Weak attack, long range; Fortune | **Tithe:** gold for each creep it lands the killing blow on → also pays a share of the gold from kills by towers in its aura | 1 Human + 1 Orc / 2 Human + 1 Orc |
+| Twin Spire | Multi-target | Medium range, medium damage; Agility | **Split:** fires at two targets at once for reduced damage → three targets and less reduction | 1 Elf + 1 Human / 2 Elf + 1 Human |
+
+### Per-entity authoring checklist
+
+Every row above becomes the same short list of work, which is why the set is written as placeholders: the
+rows are cheap to author and the list below is the same for all sixty.
+
+- One ability template for the creep's passive and one for the tower's ability, each with its own
+  `Description` carrying the role line and the recipe, because that text is what the player reads on the
+  card and there is nowhere else for it to live.
+- One soulbound item each: the creep icon on the tower's item, the tower icon on the creep's item, and on
+  the creep's item the RPG stat bonus that the tower grants when it spawns it.
+- Icon, model, portrait, projectile model where the attack needs one, cast and impact effects, and sounds.
+- A `LevelGrowth` per-level spread that matches the stat the passive scales from, and an XP curve per
+  tower, so a tower that gains levels quickly and a tower that gains them slowly are different decisions.
+- Placeholder numbers left deliberately blank in this document. What is fixed here is the direction of
+  each lean and the answer it demands; the numbers come from the first winrate pass, not from this page.
+
+### Ten shrine abilities
+
+The shrine rules say there is a fixed set of spells, one for each situation. This is that set as a
+placeholder. The load-bearing part is the **situation each spell owns** — no two are cast for the same
+reason — and the shared mana bar that decides which of them you can actually afford in a match.
+
+| Spell | Side | Scales from | What it does | The moment you cast it | Weight |
+|---|---|---|---|---|---|
+| Emberfall | Defence | Intelligence | Fire falls on a stretch of road for a few seconds, damaging everything walking it | The fodder wave the board cannot chew through fast enough | Twice a wave |
+| Graveweight | Defence | Intelligence | A large area of road turns heavy, and everything in it walks much slower | The fast wave — Boar Riders, Hellhounds, Warhounders — that would otherwise reach the exit | Twice a wave |
+| Sunder | Defence | Wisdom | Creeps in an area lose armour and magic resistance and take more damage while the mark lasts | The tank wave, or anything built on Plating, Bark Skin or Oath | Once a wave |
+| Fervor | Defence | Agility | Every tower in a large area attacks much faster for a few seconds | The wave is inside the kill zone and the kill is one burst short | Once a wave |
+| Spur | Offence | Agility | Your creeps in the enemy's zone move faster and take less damage for a window | Your wave is near their exit and needs one push to leak | Once a wave |
+| Chains of the Deep | Defence | Strength | Pins a small group in place | One elite — a Void Caller, a Siege Ogre, a boss escort — must not reach the exit | Every other wave |
+| Unmake | Defence | Wisdom | Strips the buffs and shields a creep carries and ends its untargetable windows | The wave built on support bodies: Spellshield, Grave Ward, Banner, Skin Shed | Every other wave |
+| Lengthen the Road | Defence | Wisdom | Pushes every creep in your zone back down the road | The group that is about to leak. The panic button | A few times a match |
+| Veil | Offence | Fortune | Your creeps in the enemy's zone cannot be targeted for a few seconds | Their whole board is one carry tower and the wave is dying to it | A few times a match |
+| Hold the Gate | Defence | Vitality | For a few seconds, creeps that reach the exit are stopped at it and cannot leak | Lives are at the warning line and the wave is spilling | Once a match |
+
+**One bar, ten spells.** All ten draw on the same mana pool, refilled only by the shrine's mana
+regeneration. The bar, not the cooldowns, is what makes the choice real: a player who spends Emberfall and
+Graveweight every single wave cannot also be holding Lengthen the Road for the moment it is needed. The
+weight column is the placeholder for exactly that ratio, and it is the first dial to turn.
+
+**Each spell owns one moment.** That is the test a new spell has to pass as well — it has to name the one
+it competes with — and it is also how a cut gets made. Eight spells act on your own side of the field and
+two act on theirs; the killing is still the board's job, which is why no spell is worth more than a tower
+over the length of a wave.
+
+**Reach is the anti-kingmaking rule, not a new one.** Eight spells are cast inside your own zone, and in a
+team may also be aimed into an ally's zone, because the shrine section already calls allied towers and
+allied creeps valid targets. The two offence spells reach your assigned opponent's zone and nowhere else.
+No spell can touch a player you are not matched against, so nothing here can be used to kingmake.
+
+**Smite is not one of the ten.** It sits beside them on the same card, costs no mana, and only works on a
+boss.
+
+**Where each one lives.** All ten are `AbilityMetadata` templates on the Builder Avatar, using fields the
+engine already carries: `ManaCost`, `Cooldown`, `TargetRange`, `AreaOfEffectRadius`, `AbilityType`,
+`Effects` (damage, buffs through `Modifiers`, slows, summons) and a fixed `GridX` / `GridY`. Three need more
+than data, and are named here so nobody authors them as pure templates:
+
+- **Lengthen the Road** moves creeps with the displace effect kind rather than a buff.
+- **Unmake** removes buffs other templates applied; the engine can put a buff on, so taking one off is
+  scripted.
+- **Hold the Gate** has no field anywhere. "A creep may not leak" is a rule the map script enforces for
+  the duration, and it is the one spell whose cost is really a promise about the loss condition.
+
