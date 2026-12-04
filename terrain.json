@@ -1,15 +1,96 @@
 {
   "Width": 192,
-  "Depth": 160,
+  "Depth": 224,
   "Units": [],
   "Props": [],
-  "Decals": [],
+  "Decals": [
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": -71.89186,
+      "PosY": 2,
+      "PosZ": -39.91337,
+      "RotationX": 0,
+      "RotationY": 90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": -39.95503,
+      "PosY": 2,
+      "PosZ": -39.948105,
+      "RotationX": 0,
+      "RotationY": 90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": -71.89186,
+      "PosY": 2,
+      "PosZ": 39.91337,
+      "RotationX": 0,
+      "RotationY": 270,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 39.95503,
+      "PosY": 2,
+      "PosZ": -39.948105,
+      "RotationX": 0,
+      "RotationY": 90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": -39.95503,
+      "PosY": 2,
+      "PosZ": 39.948105,
+      "RotationX": 0,
+      "RotationY": 270,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 71.89186,
+      "PosY": 2,
+      "PosZ": -39.91337,
+      "RotationX": 0,
+      "RotationY": 90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 39.95503,
+      "PosY": 2,
+      "PosZ": 39.948105,
+      "RotationX": 0,
+      "RotationY": -90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 71.89186,
+      "PosY": 2,
+      "PosZ": 39.91337,
+      "RotationX": 0,
+      "RotationY": -90,
+      "RotationZ": 0,
+      "Scale": 1
+    }
+  ],
   "Items": [],
   "Vfx": [],
   "CameraBoundsLeft": -159,
   "CameraBoundsRight": 159,
-  "CameraBoundsTop": -127,
-  "CameraBoundsBottom": 157,
+  "CameraBoundsTop": -177.79999,
+  "CameraBoundsBottom": 219.79999,
   "SkyboxPath": "",
   "Coordinates": [],
   "SpawnAnchors": [

@@ -84,7 +84,9 @@
       "warrior_soldier.rmesh": "13a06f0d28a3e837d2e422751be4bd9fc1e8cbaa8235b08ddcee6ae2d19e4bd2",
       "winged_demon_warrior.rmesh": "96777463cf619b89e88211ba28a1ee724a146aef472ba59b6a0522300c290e82"
     },
-    "Decal": {},
+    "Decal": {
+      "mythic_glyph.rtex": "4398232821bcf9b05143939aa541428135d8246be18f15cc5a76f85db5c81f78"
+    },
     "Icon": {
       "ancient_archmage.rtex": "cdd53d9c20cc59c9cd123b563015e86185a5a61db493767b2c9d2dc756dfaf07",
       "ancient_mana_altar.rtex": "987a81ddaae56bb7d50fb52f0a93b381d8ad1cadd655813657572dd5beda073b",
