@@ -6,9 +6,9 @@
   "Decals": [
     {
       "TemplateId": "mythic_glyph",
-      "PosX": -71.89186,
+      "PosX": -73.06638,
       "PosY": 2,
-      "PosZ": -39.91337,
+      "PosZ": -40.008392,
       "RotationX": 0,
       "RotationY": 90,
       "RotationZ": 0,
@@ -16,9 +16,9 @@
     },
     {
       "TemplateId": "mythic_glyph",
-      "PosX": -39.95503,
+      "PosX": -38.961273,
       "PosY": 2,
-      "PosZ": -39.948105,
+      "PosZ": -39.769653,
       "RotationX": 0,
       "RotationY": 90,
       "RotationZ": 0,
@@ -26,19 +26,9 @@
     },
     {
       "TemplateId": "mythic_glyph",
-      "PosX": -71.89186,
+      "PosX": 38.961273,
       "PosY": 2,
-      "PosZ": 39.91337,
-      "RotationX": 0,
-      "RotationY": 270,
-      "RotationZ": 0,
-      "Scale": 1
-    },
-    {
-      "TemplateId": "mythic_glyph",
-      "PosX": 39.95503,
-      "PosY": 2,
-      "PosZ": -39.948105,
+      "PosZ": -39.769653,
       "RotationX": 0,
       "RotationY": 90,
       "RotationZ": 0,
@@ -46,29 +36,9 @@
     },
     {
       "TemplateId": "mythic_glyph",
-      "PosX": -39.95503,
+      "PosX": -73.06638,
       "PosY": 2,
-      "PosZ": 39.948105,
-      "RotationX": 0,
-      "RotationY": 270,
-      "RotationZ": 0,
-      "Scale": 1
-    },
-    {
-      "TemplateId": "mythic_glyph",
-      "PosX": 71.89186,
-      "PosY": 2,
-      "PosZ": -39.91337,
-      "RotationX": 0,
-      "RotationY": 90,
-      "RotationZ": 0,
-      "Scale": 1
-    },
-    {
-      "TemplateId": "mythic_glyph",
-      "PosX": 39.95503,
-      "PosY": 2,
-      "PosZ": 39.948105,
+      "PosZ": 40.008392,
       "RotationX": 0,
       "RotationY": -90,
       "RotationZ": 0,
@@ -76,11 +46,41 @@
     },
     {
       "TemplateId": "mythic_glyph",
-      "PosX": 71.89186,
+      "PosX": -38.961273,
       "PosY": 2,
-      "PosZ": 39.91337,
+      "PosZ": 39.769653,
       "RotationX": 0,
       "RotationY": -90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 73.06638,
+      "PosY": 2,
+      "PosZ": -40.008392,
+      "RotationX": 0,
+      "RotationY": 90,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 38.961273,
+      "PosY": 2,
+      "PosZ": 39.769653,
+      "RotationX": 0,
+      "RotationY": 270,
+      "RotationZ": 0,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "mythic_glyph",
+      "PosX": 73.06638,
+      "PosY": 2,
+      "PosZ": 40.008392,
+      "RotationX": 0,
+      "RotationY": 270,
       "RotationZ": 0,
       "Scale": 1
     }
