@@ -123,7 +123,7 @@ them is the "correct" way to play.
 **Every draft decision is a combined decision of a tower and a creep**
 	- The tower is drafted first from the player's builder, but the building doesn't become active until a creep item is equipped to it, which is a 2nd draft decision from within the disabled tower.
 **Towers are invulnerable and only attack**
-- 1 soulbound equipped item with the drafted creep's icon. Mostly visual ceremony (but includes a tooltip of the creep info), causes that creep to spawn each wave but not scripted into the item since the effect is identical for all towers.
+- 1 soulbound equipped item with the drafted creep's icon. Mostly visual ceremony (but includes a tooltip of the creep info), causes that creep to spawn each wave (not scripted per item since the effect is identical for all towers, can be a global reusable script elsewhere).
 **Creeps are damage sponges, perform no actions, and infinitely walk the maze**
 - 1 soulbound equipped item with the spawning tower's icon. Has a pre-defined RPG stat bonus that's granted by the tower onto the creep when it's spawned and stacked by the 'hero level' of the tower (cumulative bonus).
 
@@ -429,6 +429,90 @@ likely to be rebalanced, so they must not be baked into a template the editor va
 | Frenzy Totem | Trade-off aura | Token attack, short range; Fortune | **Frenzy:** allied towers in the aura attack much faster but lose range → more speed, and the range loss shrinks | 1 Orc + 1 Human / 2 Orc + 1 Human |
 | Bounty Ledger | Economy | Weak attack, long range; Fortune | **Tithe:** gold for each creep it lands the killing blow on → also pays a share of the gold from kills by towers in its aura | 1 Human + 1 Orc / 2 Human + 1 Orc |
 | Twin Spire | Multi-target | Medium range, medium damage; Agility | **Split:** fires at two targets at once for reduced damage → three targets and less reduction | 1 Elf + 1 Human / 2 Elf + 1 Human |
+
+### Soulbound item bonuses
+
+Every tower grants one item to the creep it spawns. The item carries the tower's icon, sits in the creep's
+inventory, and is worth one attribute of the tower's choosing, one stack per tower hero level. That single
+attribute is the whole definition — the item has no other effect — which is what makes it readable at a
+glance: the icon says which tower sent this creep, and the attribute says what the tower wanted it to be.
+
+- **One attribute, the same amount for all thirty.** The draft is free, so the item is free too: no tower's
+  item is numerically better than another's, only differently shaped. The per-stack amount is one number
+  tuned for the whole set, and it is the first dial to turn if the shrine's or the boss's numbers outgrow it.
+- **It stacks with hero level.** One stack per tower hero level, cumulative, so a level 12 tower sends a creep
+  carrying twelve copies' worth. This is the rule that makes the same creep a different problem depending on
+  the tower it was paired with, and it is why drafting a tower early is a real investment rather than a
+  tie-breaker.
+- **A creep uses only part of an attribute**, because a creep never attacks, never casts and has no crit. The
+  usable half is the table below, and it is why some attributes are worth far more on a wave than others.
+
+| Attribute | What it gives a creep | What it cannot give one |
+|---|---|---|
+| Strength | armour, and tenacity against slows | attack damage — a creep never swings |
+| Agility | movement speed | attack speed and cooldown reduction — no attacks, no abilities |
+| Vitality | health | life steal — a creep has nothing to steal from |
+| Intelligence | magic resistance | spell damage and mana regeneration — a creep casts nothing |
+| Wisdom | health regeneration, and the healing a support creep passes on | magic penetration and critical damage |
+| Fortune | evasion | critical chance and proc rate — and its bounty term is a cost, see below |
+
+- **Fortune is the only item that pays the enemy.** The Fortune stat multiplies what a killer is paid for the
+  body it kills, so a Fortune creep is worth more gold when it dies. That is a real trade — evasion now for
+  the enemy's income later — and it is why only three towers carry one, and why "Bounty Ledger + Fortune" is
+  a deliberate pairing rather than the default.
+- **The spread is uneven on purpose:** seven Vitality, six Agility, six Strength, five Intelligence, three
+  Wisdom, three Fortune. The six are not equally useful on a body that only walks, and pretending otherwise
+  would make the third of the list nobody wants. This is the same fairness idea as the trait counts, applied
+  with the opposite conclusion: traits are balanced to equal counts, attributes are balanced to equal value.
+- **Each item points at the same weakness its tower answers.** The player meets both halves of the pairing, so
+  a tower whose ability shreds armour sends the wave that does not care about armour.
+
+| Tower | Grants | The wave it sends, and why |
+|---|---|---|
+| Watchtower | Vitality | The plain wave should be a little harder to remove than the plain tower is to justify |
+| Crossbow Nest | Agility | A fast tower sends a fast wave: the same impatience, pointed the other way |
+| Arbalest Roost | Strength | Its wave has to walk through a physical board, and armour is what physical boards struggle with |
+| Sniper's Roost | Agility | A carry's wave has to arrive before the enemy's board finishes scaling; speed is arrival |
+| Flintlock Battery | Agility | A ramping tower sends a wave that ramps its way down the road |
+| Glaive Launcher | Vitality | Bounce damage punishes bodies packed together, so its wave is packed and fat |
+| Stormrod | Intelligence | The mirror of a chain of spells is a body that shrugs spells off |
+| Mortar Pit | Vitality | Splash is answered by more health per body, not by more armour |
+| Grenadier Post | Strength | The anti-swarm tower sends the wave that punishes pure swarm clearance |
+| Siege Ballista | Strength | Armour beats the many small hits it is built to make; its own wave makes that point |
+| Skull Battery | Wisdom | A tower that grinds a swarm down sends a wave that regenerates faster than it is ground |
+| Frost Spire | Strength | Tenacity is the direct counter to a slow, so this tower's wave resists the exact thing the tower does itself |
+| Warden's Crossbow | Strength | A root is beaten by tenacity for the same reason; the control pair share their answer |
+| Tidecaller | Intelligence | Damage amplification is answered by resisting the damage type it amplifies |
+| Flame Caster | Intelligence | A burn is a magic trick, so the wave that walks through it is magic resistant |
+| Poisoner's Lodge | Wisdom | Poison is a trickle; the wave that answers it regenerates faster than the trickle |
+| Hex Totem | Fortune | A luck tower's wave is a gamble in return: it dodges, and it pays the enemy more when it falls |
+| Ivory Prism | Fortune | A crit tower's wave answers crit by not being hit: evasion, paid for with the bigger bounty |
+| Chrono Spire | Agility | Speed against speed: the ramp is wasted on a target that leaves the range first |
+| Void Cannon | Intelligence | The biggest magic hit in the set sends the wave that cares least about magic |
+| Spellbreaker Spire | Vitality | It strips magic resistance, so the answer to it is raw health rather than resistance |
+| Writ of Punishment | Agility | Damage based on maximum health cannot be out-toughened, only outrun |
+| Beacon of Judgement | Vitality | Its execute only cares about the pool in front of it, so its wave brings a bigger one |
+| Banner Tower | Vitality | A support tower's contribution is measured in someone else's health |
+| War Drum Tower | Strength | It makes other towers hit faster, and armour is what fast small hits are worst against |
+| Shrine of Warding | Intelligence | The tower that shreds magic resistance sends the wave that has plenty of it |
+| Ash Sentinel | Vitality | Its shred is a physical answer, so the wave it sends skips armour for health |
+| Frenzy Totem | Agility | Its trade is speed for range; its wave makes the same trade, health for speed |
+| Bounty Ledger | Fortune | A tower paid per kill sends the wave that is worth more per kill |
+| Twin Spire | Wisdom | Multi-target damage is a trickle to a body that regenerates |
+
+**Where it lives in the engine.** Each is one `ItemMetadata`: the tower's `IconPath`, `ItemClass` set to an
+equipment item, `SlotGroup` fixed so a creep can only ever hold one soulbound item, `MaxPerUnit` 1,
+`ClearsSlot` false, and a `Description` naming the tower and the per-level line, because that text is all
+the card has. The bonus is a `PassiveStatusEffects` entry — the carrier keeps it for as long as it holds the
+item — whose modifiers are a single `StatModifierDefinition` with `StatKey` set to the attribute and `Type`
+`Flat`. The per-hero-level growth is script: `MaxStacks` is a shop rule and the engine has no notion of a
+tower's level inside an item, so the map script is what re-applies one more stack per level the tower has
+gained.
+
+**The other direction stays ceremony.** The item with the *creep's* icon sits on the tower and only says
+"this tower spawns that creep"; it deliberately grants no stats. All of the item's power flows one way, from
+the tower that armed the creep to the creep it sends, so a creep's numbers are always explainable by the
+tower above it.
 
 ### Per-entity authoring checklist
 
