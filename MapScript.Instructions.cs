@@ -12,14 +12,15 @@ public partial class MapScript
             + "The only way to lose is to let too many creeps leave your maze alive.");
 
         api.AddInstructionsSection("Drafting",
-            "Pick a tower on a free pedestal, then pick the creep that tower will send. A tower that has not "
-            + "picked its creep is disabled and does nothing. Your current tower options are listed in chat, "
-            + "numbered to match the three draft buttons on the pedestal.");
+            "Use the build command to raise a blueprint anywhere the ground allows one. Selecting the blueprint "
+            + "offers three towers on its card, each drawn from your remaining deck, and picking one raises that "
+            + "tower where the blueprint stood. The tower then drafts the creep it will send, and a tower that has "
+            + "not picked its creep is disabled and does nothing.");
 
         api.AddInstructionsSection("Food, wood, gold",
-            "Food is spent to place towers: one is granted free on a timer, and more can be bought with wood. "
-            + "Wood also buys star levels (a star makes the tower send one more creep each wave). Gold buys "
-            + "experience for the selected tower and rerolls.");
+            "Food is the supply in your header: every tower holds one of it, you start with two, and the cap "
+            + "grows on a timer or with wood. Wood also buys star levels (a star makes the tower send one more "
+            + "creep each wave). Gold buys experience for the selected tower and rerolls.");
 
         api.AddInstructionsSection("Traits and recipes",
             "Every creep you bind adds its faction to your board permanently. Each tower's ability stays off "

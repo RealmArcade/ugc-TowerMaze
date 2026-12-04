@@ -14,29 +14,39 @@ public partial class MapScript
 {
     private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point)
     {
-        if (caster.HasCustomData("tm_platform"))
+        if (caster.TemplateID == MapContent.BlueprintBuildingId)
         {
-            switch (spellId)
+            if (spellId == MapContent.RerollTowersAbility)
             {
-                case "ability/draft_tower_1": HandleTowerCard(api, caster, 0); return;
-                case "ability/draft_tower_2": HandleTowerCard(api, caster, 1); return;
-                case "ability/draft_tower_3": HandleTowerCard(api, caster, 2); return;
-                case "ability/draft_reroll": HandleTowerReroll(api, caster); return;
+                HandleTowerReroll(api, caster);
+                return;
             }
+
+            HandleTowerCard(api, caster, spellId);
             return;
         }
 
         if (TowerOf(caster) is { } tower)
         {
-            switch (spellId)
+            if (spellId == "ability/buy_star")
             {
-                case "ability/draft_creep_1": HandleCreepCard(api, caster, 0); return;
-                case "ability/draft_creep_2": HandleCreepCard(api, caster, 1); return;
-                case "ability/draft_creep_3": HandleCreepCard(api, caster, 2); return;
-                case "ability/draft_creep_reroll": HandleCreepReroll(api, caster); return;
-                case "ability/buy_star": HandleBuyStar(api, caster); return;
-                case "ability/buy_xp": HandleBuyXp(api, caster); return;
+                HandleBuyStar(api, caster);
+                return;
             }
+
+            if (spellId == "ability/buy_xp")
+            {
+                HandleBuyXp(api, caster);
+                return;
+            }
+
+            if (spellId == MapContent.RerollCreepsAbility)
+            {
+                HandleCreepReroll(api, caster);
+                return;
+            }
+
+            HandleCreepCard(api, caster, spellId);
             return;
         }
 
@@ -53,13 +63,43 @@ public partial class MapScript
             return;
         }
 
-        if (spellId == "ability/shrine_smite")
+        if (spellId == MapContent.SpellBookAbility)
         {
-            CastSmite(api, zone, point);
+            ApplySpellBookState(api, caster, true);
+            return;
+        }
+
+        if (spellId == MapContent.SpellBookCloseAbility)
+        {
+            ApplySpellBookState(api, caster, false);
+            return;
+        }
+
+        if (spellId == MapContent.SmiteAbility)
+        {
+            CastSmite(api, caster, zone, point);
             return;
         }
 
         CastShrineSpell(api, zone, spellId, point);
+    }
+
+    /// <summary>
+    /// The builder's card holds one page, and the spell book is a second page reached from it. Opening the book hides
+    /// its own card together with smite and the food purchase, and shows the ten spells beside the card that backs out;
+    /// backing out puts the page back exactly as it was. A hidden ability is dropped from the grid by the client, so
+    /// the two pages never show a card in the same place.
+    /// </summary>
+    private static void ApplySpellBookState(IGameAPI api, UnitId builder, bool open)
+    {
+        foreach (string spell in MapContent.ShrineSpells)
+            api.SetAbilityState(builder, spell, false, !open);
+
+        api.SetAbilityState(builder, MapContent.SmiteAbility, false, open);
+        api.SetAbilityState(builder, MapContent.SpellBookAbility, false, open);
+        api.SetAbilityState(builder, MapContent.SpellBookCloseAbility, false, !open);
+        api.SetAbilityState(builder, MapContent.BuildBlueprintAbility, false, open);
+        api.SetAbilityState(builder, "ability/buy_food", false, open);
     }
 
     private void CastShrineSpell(IGameAPI api, ZoneState zone, string spellId, Vector3 point)
@@ -195,7 +235,7 @@ public partial class MapScript
         }
     }
 
-    private void CastSmite(IGameAPI api, ZoneState zone, Vector3 point)
+    private void CastSmite(IGameAPI api, UnitId caster, ZoneState zone, Vector3 point)
     {
         UnitId target = UnitId.Invalid;
         float best = float.MaxValue;
@@ -216,6 +256,10 @@ public partial class MapScript
             api.SendMessageToPlayer(zone.Index, "Smite needs a boss in reach.");
             return;
         }
+
+        // The card's own cooldown is off in metadata: a smite that found no boss spent nothing, and only a targeted
+        // one starts the wait.
+        api.SetAbilityCooldown(caster, MapContent.SmiteAbility, SmiteCooldownSeconds);
 
         // Smite is an execution: it only pays out if the blow finishes the shared pool.
         if (_boss.Pool <= _boss.PoolMax * 0.15f)

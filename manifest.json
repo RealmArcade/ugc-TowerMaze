@@ -152,7 +152,8 @@
       "king_crown.rtex": "022318eee441026a8b43194b23bead92ca2d56a11b553613c2f000f2c5e7c346",
       "lightning_gem.rtex": "664dec643790270f87c8cc973c979c85e01dc1de19f4e390972fa7b438765a7b",
       "lightning_staff.rtex": "96b56aeecc69b1916a8b1ddb237d0cc173ef337439a035a93ec2ac65f632dc68",
-      "lightning_strike.rtex": "6591fd5b132e40516cc9ba03bcd3bced4b3883aa4546a48e0f9ddd42b9b4acb2"
+      "lightning_strike.rtex": "6591fd5b132e40516cc9ba03bcd3bced4b3883aa4546a48e0f9ddd42b9b4acb2",
+      "reroll_dice.rtex": "48b976a26cf3063b4d886c81e6bb448847d9abd440c401bb98f2a8e8a85addf4"
     },
     "Item": {
       "crystal_bolt_projectile.rmesh": "0cdc19d84fd32470ea8a235f68d7693b2a7c114979f62ad1a9c31a77500d40b9",

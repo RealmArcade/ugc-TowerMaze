@@ -74,7 +74,7 @@ public static class BuildingIds
 	public const string TowerFrenzyTotem = "building/tower_frenzy_totem";
 	public const string TowerBountyLedger = "building/tower_bounty_ledger";
 	public const string TowerTwinSpire = "building/tower_twin_spire";
-	public const string DraftPedestal = "building/draft_pedestal";
+	public const string Blueprint = "building/blueprint";
 }
 
 public static class ResourceIds
@@ -147,14 +147,6 @@ public static class AbilityIds
 	public const string TowerFrenzyTotem = "ability/tower_frenzy_totem";
 	public const string TowerBountyLedger = "ability/tower_bounty_ledger";
 	public const string TowerTwinSpire = "ability/tower_twin_spire";
-	public const string DraftTower1 = "ability/draft_tower_1";
-	public const string DraftTower2 = "ability/draft_tower_2";
-	public const string DraftTower3 = "ability/draft_tower_3";
-	public const string DraftReroll = "ability/draft_reroll";
-	public const string DraftCreep1 = "ability/draft_creep_1";
-	public const string DraftCreep2 = "ability/draft_creep_2";
-	public const string DraftCreep3 = "ability/draft_creep_3";
-	public const string DraftCreepReroll = "ability/draft_creep_reroll";
 	public const string ShrineEmberfall = "ability/shrine_emberfall";
 	public const string ShrineGraveweight = "ability/shrine_graveweight";
 	public const string ShrineSunder = "ability/shrine_sunder";
@@ -169,6 +161,71 @@ public static class AbilityIds
 	public const string BuyStar = "ability/buy_star";
 	public const string BuyXp = "ability/buy_xp";
 	public const string BuyFood = "ability/buy_food";
+	public const string SpellBook = "ability/spell_book";
+	public const string SpellBookClose = "ability/spell_book_close";
+	public const string BuildWatchtower = "ability/build_watchtower";
+	public const string BuildCrossbowNest = "ability/build_crossbow_nest";
+	public const string BuildArbalestRoost = "ability/build_arbalest_roost";
+	public const string BuildSnipersRoost = "ability/build_snipers_roost";
+	public const string BuildFlintlockBattery = "ability/build_flintlock_battery";
+	public const string BuildGlaiveLauncher = "ability/build_glaive_launcher";
+	public const string BuildStormrod = "ability/build_stormrod";
+	public const string BuildMortarPit = "ability/build_mortar_pit";
+	public const string BuildGrenadierPost = "ability/build_grenadier_post";
+	public const string BuildSiegeBallista = "ability/build_siege_ballista";
+	public const string BuildSkullBattery = "ability/build_skull_battery";
+	public const string BuildFrostSpire = "ability/build_frost_spire";
+	public const string BuildWardensCrossbow = "ability/build_wardens_crossbow";
+	public const string BuildTidecaller = "ability/build_tidecaller";
+	public const string BuildFlameCaster = "ability/build_flame_caster";
+	public const string BuildPoisonersLodge = "ability/build_poisoners_lodge";
+	public const string BuildHexTotem = "ability/build_hex_totem";
+	public const string BuildIvoryPrism = "ability/build_ivory_prism";
+	public const string BuildChronoSpire = "ability/build_chrono_spire";
+	public const string BuildVoidCannon = "ability/build_void_cannon";
+	public const string BuildSpellbreakerSpire = "ability/build_spellbreaker_spire";
+	public const string BuildWritOfPunishment = "ability/build_writ_of_punishment";
+	public const string BuildBeaconOfJudgement = "ability/build_beacon_of_judgement";
+	public const string BuildBannerTower = "ability/build_banner_tower";
+	public const string BuildWarDrumTower = "ability/build_war_drum_tower";
+	public const string BuildShrineOfWarding = "ability/build_shrine_of_warding";
+	public const string BuildAshSentinel = "ability/build_ash_sentinel";
+	public const string BuildFrenzyTotem = "ability/build_frenzy_totem";
+	public const string BuildBountyLedger = "ability/build_bounty_ledger";
+	public const string BuildTwinSpire = "ability/build_twin_spire";
+	public const string DraftCreepGruntShieldwall = "ability/draft_creep_grunt_shieldwall";
+	public const string DraftCreepBoarRider = "ability/draft_creep_boar_rider";
+	public const string DraftCreepOgreBrute = "ability/draft_creep_ogre_brute";
+	public const string DraftCreepShamanDrummer = "ability/draft_creep_shaman_drummer";
+	public const string DraftCreepWindWyvern = "ability/draft_creep_wind_wyvern";
+	public const string DraftCreepWarhounder = "ability/draft_creep_warhounder";
+	public const string DraftCreepSiegeOgre = "ability/draft_creep_siege_ogre";
+	public const string DraftCreepBonesetter = "ability/draft_creep_bonesetter";
+	public const string DraftCreepFootmanLine = "ability/draft_creep_footman_line";
+	public const string DraftCreepLongbowSkirmisher = "ability/draft_creep_longbow_skirmisher";
+	public const string DraftCreepMilitiaMob = "ability/draft_creep_militia_mob";
+	public const string DraftCreepCleric = "ability/draft_creep_cleric";
+	public const string DraftCreepKnightGallant = "ability/draft_creep_knight_gallant";
+	public const string DraftCreepGriffinScout = "ability/draft_creep_griffin_scout";
+	public const string DraftCreepMageApprentice = "ability/draft_creep_mage_apprentice";
+	public const string DraftCreepStandardBearer = "ability/draft_creep_standard_bearer";
+	public const string DraftCreepNightblade = "ability/draft_creep_nightblade";
+	public const string DraftCreepThornbark = "ability/draft_creep_thornbark";
+	public const string DraftCreepSkycaller = "ability/draft_creep_skycaller";
+	public const string DraftCreepMoonpriestess = "ability/draft_creep_moonpriestess";
+	public const string DraftCreepGladeSentinel = "ability/draft_creep_glade_sentinel";
+	public const string DraftCreepStarfallDrifter = "ability/draft_creep_starfall_drifter";
+	public const string DraftCreepRootbinder = "ability/draft_creep_rootbinder";
+	public const string DraftCreepImpSwarm = "ability/draft_creep_imp_swarm";
+	public const string DraftCreepHellhound = "ability/draft_creep_hellhound";
+	public const string DraftCreepBoneTitan = "ability/draft_creep_bone_titan";
+	public const string DraftCreepShadowFiend = "ability/draft_creep_shadow_fiend";
+	public const string DraftCreepVoidCaller = "ability/draft_creep_void_caller";
+	public const string DraftCreepFleshSculptor = "ability/draft_creep_flesh_sculptor";
+	public const string DraftCreepWarlockOfTheGate = "ability/draft_creep_warlock_of_the_gate";
+	public const string RerollTowers = "ability/reroll_towers";
+	public const string RerollCreeps = "ability/reroll_creeps";
+	public const string BuildBlueprint = "ability/build_blueprint";
 }
 
 public static class WeaponIds

@@ -321,7 +321,7 @@ public static class MapContent
         return -1;
     }
 
-    /// <summary>The draft cards the shrine's builder avatar carries, in grid order.</summary>
+    /// <summary>The ten spells the shrine's spell book opens onto, in grid order.</summary>
     public static readonly string[] ShrineSpells =
     {
         "ability/shrine_emberfall",
@@ -334,9 +334,74 @@ public static class MapContent
         "ability/shrine_lengthen_the_road",
         "ability/shrine_veil",
         "ability/shrine_hold_the_gate",
-        "ability/shrine_smite",
     };
 
-    public static readonly string[] TowerDraftCards = { "ability/draft_tower_1", "ability/draft_tower_2", "ability/draft_tower_3" };
-    public static readonly string[] CreepDraftCards = { "ability/draft_creep_1", "ability/draft_creep_2", "ability/draft_creep_3" };
+    /// <summary>The card that opens the spell book, the card that backs out of it, and the one spell left outside it.</summary>
+    public const string SpellBookAbility = "ability/spell_book";
+
+    /// <summary>The build card the builder carries: it places the blueprint the tower draft is played on.</summary>
+    public const string BuildBlueprintAbility = "ability/build_blueprint";
+
+    public const string SpellBookCloseAbility = "ability/spell_book_close";
+
+    public const string SmiteAbility = "ability/shrine_smite";
+
+    /// <summary>The placeholder the builder's build command raises; it becomes the tower the player drafts on it.</summary>
+    public const string BlueprintBuildingId = "building/blueprint";
+
+    /// <summary>One draft card per tower, in tower order: a blueprint offers any three of them.</summary>
+    public static readonly string[] TowerCards = BuildTowerCards();
+
+    private static string[] BuildTowerCards()
+    {
+        var cards = new string[Towers.Length];
+        for (int index = 0; index < Towers.Length; index++)
+            cards[index] = TowerCardId(Towers[index]);
+        return cards;
+    }
+
+    /// <summary>The card that raises one tower from a blueprint.</summary>
+    public static string TowerCardId(TowerDef def) => "ability/build_" + def.Slug;
+
+    /// <summary>The tower a draft card raises, or -1 when the id is not one of ours.</summary>
+    public static int TowerIndexFromCard(string cardId)
+    {
+        for (int index = 0; index < Towers.Length; index++)
+        {
+            if (TowerCards[index] == cardId)
+                return index;
+        }
+
+        return -1;
+    }
+    /// <summary>One draft card per creep, in creep order: a tower offers any three of them.</summary>
+    public static readonly string[] CreepCards = BuildCreepCards();
+
+    private static string[] BuildCreepCards()
+    {
+        var cards = new string[Creeps.Length];
+        for (int index = 0; index < Creeps.Length; index++)
+            cards[index] = CreepCardId(Creeps[index]);
+        return cards;
+    }
+
+    /// <summary>The card that binds one creep to a tower.</summary>
+    public static string CreepCardId(CreepDef def) => "ability/draft_creep_" + def.Slug;
+
+    /// <summary>The creep a draft card binds, or -1 when the id is not one of ours.</summary>
+    public static int CreepIndexFromCard(string cardId)
+    {
+        for (int index = 0; index < Creeps.Length; index++)
+        {
+            if (CreepCards[index] == cardId)
+                return index;
+        }
+
+        return -1;
+    }
+
+    /// <summary>The dice cards that draw three more options into an open draft.</summary>
+    public const string RerollTowersAbility = "ability/reroll_towers";
+
+    public const string RerollCreepsAbility = "ability/reroll_creeps";
 }

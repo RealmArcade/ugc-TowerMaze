@@ -38,15 +38,8 @@ public partial class MapScript
 
             zone.Pending.Clear();
             zone.PendingIndex = 0;
-            zone.SpawnPlatform++;
-            if (zone.SpawnPlatform >= PlatformsLocal.Length)
-            {
-                EndWave(api, zone);
-                continue;
-            }
-
-            FillPending(zone);
-            zone.SpawnTimer = PlatformDelay;
+            EndWave(api, zone);
+            continue;
         }
     }
 
@@ -56,18 +49,17 @@ public partial class MapScript
         zone.PendingIndex = 0;
         foreach (TowerState tower in _towers)
         {
-            if (tower.Owner == zone.Index && tower.Platform == zone.SpawnPlatform && tower.Active && !tower.Unit.IsDead)
+            if (tower.Owner == zone.Index && tower.Active && !tower.Unit.IsDead)
                 zone.Pending.Add(tower);
         }
 
-        zone.Pending.Sort(static (a, b) => a.Slot.CompareTo(b.Slot));
+        zone.Pending.Sort(static (a, b) => a.Unit.Value.CompareTo(b.Unit.Value));
     }
 
     private void BeginWave(IGameAPI api, ZoneState zone)
     {
         zone.Resting = false;
         zone.Waves++;
-        zone.SpawnPlatform = 0;
         zone.Pending.Clear();
         zone.PendingIndex = 0;
         zone.SpawnTimer = 0f;
@@ -96,7 +88,6 @@ public partial class MapScript
     {
         zone.Resting = true;
         zone.RestTimer = RestBetweenWaves;
-        zone.SpawnPlatform = 0;
         zone.Pending.Clear();
         zone.PendingIndex = 0;
 

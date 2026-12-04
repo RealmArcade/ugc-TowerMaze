@@ -4,9 +4,32 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>Food on a timer, wood for stars and food, gold for experience.</summary>
+/// <summary>
+/// Food on a timer, wood for stars and food, gold for experience. Food is the match's own supply: a tower costs one
+/// population, so what a player has left to place is what the header already shows, and nothing here counts it twice.
+/// </summary>
 public partial class MapScript
 {
+    private static int FreeFood(IGameAPI api, int playerIndex)
+    {
+        PlayerId player = api.GetPlayer(playerIndex);
+        return Math.Max(0, player.GetMaxPopulation() - player.GetCurrentPopulation());
+    }
+
+    // A site is not a building yet, so the engine's count leaves it out while it stands unfinished. Holding its food by
+    // lowering the cap keeps what the header shows honest, and the point comes back as the finished tower starts to count.
+    private static void ReserveFood(IGameAPI api, int playerIndex)
+    {
+        PlayerId player = api.GetPlayer(playerIndex);
+        player.SetMaxPopulation(Math.Max(0, player.GetMaxPopulation() - 1));
+    }
+
+    private static void ReleaseFood(IGameAPI api, int playerIndex)
+    {
+        PlayerId player = api.GetPlayer(playerIndex);
+        player.SetMaxPopulation(player.GetMaxPopulation() + 1);
+    }
+
     private void UpdateEconomy(IGameAPI api, float delta)
     {
         foreach (ZoneState zone in _zones)
@@ -17,10 +40,11 @@ public partial class MapScript
             if (zone.FoodTimer > 0f)
                 continue;
 
-            zone.Food++;
+            PlayerId player = api.GetPlayer(zone.Index);
+            player.SetMaxPopulation(player.GetMaxPopulation() + 1);
             zone.FoodInterval = MathF.Min(FoodMaxInterval, (zone.FoodInterval * FoodGrowFactor) + FoodGrowFlat);
             zone.FoodTimer = zone.FoodInterval;
-            api.SendMessageToPlayer(zone.Index, "Free food: " + zone.Food + " in hand. Next in " + (int)zone.FoodInterval + "s.");
+            api.SendMessageToPlayer(zone.Index, "Free food: " + FreeFood(api, zone.Index) + " free of " + player.GetMaxPopulation() + ". Next in " + (int)zone.FoodInterval + "s.");
         }
     }
 
@@ -38,8 +62,8 @@ public partial class MapScript
         }
 
         api.AdjustPlayerWood(zone.Index, -FoodWoodCost);
-        zone.Food++;
-        api.SendMessageToPlayer(zone.Index, "Bought food: " + zone.Food + " in hand.");
+        player.SetMaxPopulation(player.GetMaxPopulation() + 1);
+        api.SendMessageToPlayer(zone.Index, "Bought food: " + FreeFood(api, zone.Index) + " free of " + player.GetMaxPopulation() + ".");
     }
 
     private void HandleBuyStar(IGameAPI api, UnitId towerUnit)

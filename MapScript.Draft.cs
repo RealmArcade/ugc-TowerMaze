@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Text;
 using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>Drafting: two decks per player, the tower card and the creep card that switches it on.</summary>
+/// <summary>Drafting: a blueprint draws the towers it may become, and a tower draws the creep that switches it on.</summary>
 public partial class MapScript
 {
     private int DrawFrom(List<int> deck, bool[] drafted)
@@ -23,171 +24,239 @@ public partial class MapScript
         return -1;
     }
 
-    private void OpenTowerDraft(ZoneState zone)
+    /// <summary>
+    /// A blueprint is the tower's footing. It stands as a building site held at no progress, which is what draws it as
+    /// the engine's dark silhouette instead of a finished building, and the three towers it offers are drawn at once.
+    /// Everything else it needs is set up here too, so a site created a tick before or after the placement is announced
+    /// still ends up with exactly one roll.
+    /// </summary>
+    private BlueprintState? EnsureBlueprint(IGameAPI api, UnitId unit)
     {
-        for (int card = 0; card < zone.TowerOffer.Length; card++)
+        if (BlueprintOf(unit) is { } existing)
+            return existing;
+
+        ZoneState? zone = ZoneByIndex(unit.Player);
+        if (zone == null || zone.Eliminated)
         {
-            if (zone.TowerOffer[card] < 0)
-                zone.TowerOffer[card] = DrawFrom(zone.TowerDeck, zone.DraftedTowers);
+            api.DestroyUnit(unit, false, false);
+            return null;
         }
+
+        if (!IsInsideZone(zone.Zone, unit.Position))
+        {
+            api.SendMessageToPlayer(zone.Index, "Blueprints only stand in your own maze.");
+            api.DestroyUnit(unit, false, false);
+            return null;
+        }
+
+        // The engine refuses a placement at the cap, and it counts no site as a building yet, so the food the footing
+        // holds is taken off the cap here and handed back when the finished tower starts to count.
+        ReserveFood(api, zone.Index);
+
+        var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index };
+        _blueprints.Add(blueprint);
+
+        api.SetUnitCustomData(unit, "tm_kind", "blueprint");
+        api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
+        api.SetUnitInvulnerable(unit, true);
+        api.EnableUnitAutoCombat(unit, false);
+        api.SetUnitHideHealthAndManaBars(unit, true);
+
+        // Held at no progress, so the footing wears the silhouette of something not yet raised and can never complete
+        // before the player has chosen what it becomes.
+        api.StartUnitConstruction(unit, BlueprintBuildSeconds);
+        api.SetUnitConstructionCeiling(unit, 0f);
+
+        HideCards(api, unit, MapContent.TowerCards);
+        HideCards(api, unit, MapContent.CreepCards);
+        api.SetAbilityState(unit, MapContent.RerollTowersAbility, false, true);
+        api.SetAbilityState(unit, MapContent.RerollCreepsAbility, false, true);
+        api.SetAbilityState(unit, "ability/buy_star", false, true);
+        api.SetAbilityState(unit, "ability/buy_xp", false, true);
+
+        RollTowerOptions(api, blueprint, DraftOptionCount);
+        return blueprint;
     }
 
-    private void OpenCreepDraft(TowerState tower)
+    private void OnBlueprintCreated(IGameAPI api, UnitId unit)
+    {
+        if (unit.TemplateID == MapContent.BlueprintBuildingId)
+            EnsureBlueprint(api, unit);
+    }
+
+    /// <summary>
+    /// The tower's site has finished, which only happens once its creep has been chosen and the map released it. That is
+    /// the moment the dark silhouette comes off and the tower starts acting as the building it now is.
+    /// </summary>
+    private void OnTowerSiteFinished(IGameAPI api, UnitId unit)
+    {
+        if (unit.GetCustomData("tm_kind") is not "tower_site")
+            return;
+
+        TowerState? tower = TowerOf(unit);
+        if (tower == null || !tower.Active)
+            return;
+
+        api.SetUnitHideHealthAndManaBars(unit, false);
+        api.EnableUnitAutoCombat(unit, true);
+
+        // The tower is a building now and the engine counts its food, so the footing's reservation is handed back.
+        ReleaseFood(api, tower.Owner);
+        api.SetAbilityState(unit, "ability/buy_star", false, false);
+        api.SetAbilityState(unit, "ability/buy_xp", false, false);
+
+        if (ZoneByIndex(tower.Owner) is { } zone)
+            RecomputeTier(api, zone, tower);
+    }
+
+    /// <summary>Draws up to <paramref name="count"/> more towers for one blueprint and shows exactly the ones it holds.</summary>
+    private void RollTowerOptions(IGameAPI api, BlueprintState blueprint, int count)
+    {
+        ZoneState? zone = ZoneByIndex(blueprint.Owner);
+        if (zone == null)
+            return;
+
+        for (int drawn = 0; drawn < count && blueprint.Options.Count < MaxDraftOptions; drawn++)
+        {
+            int tower = DrawFrom(zone.TowerDeck, zone.DraftedTowers);
+            if (tower < 0)
+                break;
+            blueprint.Options.Add(tower);
+        }
+
+        for (int index = 0; index < MapContent.TowerCards.Length; index++)
+            api.SetAbilityState(blueprint.Unit, MapContent.TowerCards[index], false, !blueprint.Options.Contains(index));
+
+        api.SetAbilityState(blueprint.Unit, MapContent.RerollTowersAbility, false, blueprint.Options.Count >= MaxDraftOptions);
+
+        if (blueprint.Options.Count > 0)
+            SendTowerDraftMessage(api, zone, blueprint);
+    }
+
+    /// <summary>Draws up to <paramref name="count"/> more creeps for one tower and shows exactly the ones it holds.</summary>
+    private void RollCreepOptions(IGameAPI api, TowerState tower, int count)
     {
         ZoneState? zone = ZoneByIndex(tower.Owner);
         if (zone == null)
             return;
-        for (int card = 0; card < tower.CreepOffer.Length; card++)
+
+        for (int drawn = 0; drawn < count && tower.CreepOffer.Count < MaxDraftOptions; drawn++)
         {
-            if (tower.CreepOffer[card] < 0)
-                tower.CreepOffer[card] = DrawFrom(zone.CreepDeck, zone.DraftedCreeps);
+            int creep = DrawFrom(zone.CreepDeck, zone.DraftedCreeps);
+            if (creep < 0)
+                break;
+            tower.CreepOffer.Add(creep);
         }
+
+        for (int index = 0; index < MapContent.CreepCards.Length; index++)
+            api.SetAbilityState(tower.Unit, MapContent.CreepCards[index], false, !tower.CreepOffer.Contains(index));
+
+        api.SetAbilityState(tower.Unit, MapContent.RerollCreepsAbility, false, tower.CreepOffer.Count >= MaxDraftOptions);
+
+        if (tower.CreepOffer.Count > 0)
+            SendCreepDraftMessage(api, zone, tower);
     }
 
-    private void SendDraftMessage(IGameAPI api, ZoneState zone)
+    private static void HideCards(IGameAPI api, UnitId unit, string[] cards)
     {
-        string line = "Tower draft:";
-        for (int card = 0; card < zone.TowerOffer.Length; card++)
+        foreach (string card in cards)
+            api.SetAbilityState(unit, card, false, true);
+    }
+
+    private BlueprintState? BlueprintOf(UnitId unit)
+    {
+        // A blueprint that was destroyed without ever being drafted is dropped here, so a reused unit id is never
+        // matched to the roll of a footing that no longer stands.
+        for (int index = _blueprints.Count - 1; index >= 0; index--)
         {
-            int index = zone.TowerOffer[card];
-            line += index >= 0
-                ? " [" + (card + 1) + "] " + MapContent.Towers[index].Name
-                : " [" + (card + 1) + "] -";
+            if (_blueprints[index].Unit.IsDead)
+            {
+                _blueprints.RemoveAt(index);
+                continue;
+            }
+
+            if (_blueprints[index].Unit == unit)
+                return _blueprints[index];
         }
 
-        api.SendMessageToPlayer(zone.Index, line + " (food " + zone.Food + ", gold " + (int)api.GetPlayer(zone.Index).Gold + ")");
+        return null;
+    }
+
+    private void SendTowerDraftMessage(IGameAPI api, ZoneState zone, BlueprintState blueprint)
+    {
+        var line = new StringBuilder("Tower draft: ");
+        for (int card = 0; card < blueprint.Options.Count; card++)
+        {
+            if (card > 0)
+                line.Append(", ");
+            line.Append(MapContent.Towers[blueprint.Options[card]].Name);
+        }
+
+        line.Append(" (food ").Append(FreeFood(api, zone.Index)).Append(')');
+        api.SendMessageToPlayer(zone.Index, line.ToString());
     }
 
     private void SendCreepDraftMessage(IGameAPI api, ZoneState zone, TowerState tower)
     {
-        string line = tower.Def.Name + " on platform " + (tower.Platform + 1) + " draft:";
-        for (int card = 0; card < tower.CreepOffer.Length; card++)
+        var line = new StringBuilder(tower.Def.Name).Append(" draft: ");
+        for (int card = 0; card < tower.CreepOffer.Count; card++)
         {
-            int index = tower.CreepOffer[card];
-            line += index >= 0
-                ? " [" + (card + 1) + "] " + MapContent.Creeps[index].Name + " (" + MapContent.Creeps[index].Faction + ")"
-                : " [" + (card + 1) + "] -";
+            if (card > 0)
+                line.Append(", ");
+            CreepDef creep = MapContent.Creeps[tower.CreepOffer[card]];
+            line.Append(creep.Name).Append(" (").Append(creep.Faction).Append(')');
         }
 
-        api.SendMessageToPlayer(zone.Index, line);
+        api.SendMessageToPlayer(zone.Index, line.ToString());
     }
 
-    private int FreeSlot(int owner, int platform)
+    private void HandleTowerCard(IGameAPI api, UnitId blueprintUnit, string spellId)
     {
-        for (int slot = 0; slot < SlotOffsets.Length; slot++)
-        {
-            bool taken = false;
-            for (int index = 0; index < _towers.Count; index++)
-            {
-                TowerState tower = _towers[index];
-                if (tower.Owner == owner && tower.Platform == platform && tower.Slot == slot && !tower.Unit.IsDead)
-                {
-                    taken = true;
-                    break;
-                }
-            }
-
-            if (!taken && PlatformsLocal[platform].Z > slot)
-                return slot;
-        }
-
-        return -1;
-    }
-
-    private void HandleTowerCard(IGameAPI api, UnitId pedestal, int card)
-    {
-        ZoneState? zone = ZoneOfCaster(pedestal);
-        if (zone == null || card < 0 || card >= 3)
+        BlueprintState? blueprint = BlueprintOf(blueprintUnit);
+        if (blueprint == null || blueprint.Options.Count == 0)
             return;
-        if (pedestal.GetCustomData("tm_platform") is not { } platformText)
-            return;
-
-        int platform = int.Parse(platformText);
-        int offer = zone.TowerOffer[card];
-        if (offer < 0)
-        {
-            api.SendMessageToPlayer(zone.Index, "That tower slot has already been drafted.");
-            return;
-        }
-
-        if (zone.Food <= 0)
-        {
-            api.SendMessageToPlayer(zone.Index, "No food left: buy food with wood (400) or wait for the timer.");
-            return;
-        }
-
-        int slot = FreeSlot(zone.Index, platform);
-        if (slot < 0)
-        {
-            api.SendMessageToPlayer(zone.Index, "That platform is full.");
-            return;
-        }
-
-        PlaceTower(api, zone, platform, slot, offer);
-        zone.Food--;
-
-        for (int index = 0; index < zone.TowerOffer.Length; index++)
-        {
-            if (index != card && zone.TowerOffer[index] >= 0)
-                zone.TowerDeck.Add(zone.TowerOffer[index]);
-            zone.TowerOffer[index] = -1;
-        }
-
-        api.Shuffle(zone.TowerDeck);
-        OpenTowerDraft(zone);
-        SendDraftMessage(api, zone);
-    }
-
-    private void HandleTowerReroll(IGameAPI api, UnitId pedestal)
-    {
-        ZoneState? zone = ZoneOfCaster(pedestal);
+        ZoneState? zone = ZoneByIndex(blueprint.Owner);
         if (zone == null)
             return;
 
-        float cost = RerollCost(zone.TowerRerollCount);
-        PlayerId player = api.GetPlayer(zone.Index);
-        if (player.Gold < cost)
+        int towerIndex = MapContent.TowerIndexFromCard(spellId);
+        if (towerIndex < 0 || !blueprint.Options.Contains(towerIndex))
+            return;
+
+        // The towers this blueprint did not raise go back into the deck, so another footing can still draw them.
+        foreach (int option in blueprint.Options)
         {
-            api.SendMessageToPlayer(zone.Index, "A tower reroll costs " + (int)cost + " gold.");
+            if (option != towerIndex)
+                zone.TowerDeck.Add(option);
+        }
+
+        blueprint.Options.Clear();
+        api.Shuffle(zone.TowerDeck);
+
+        TowerDef def = MapContent.Towers[towerIndex];
+        if (!api.RevealBuildingSite(blueprintUnit, def.BuildingId, TowerBuildSeconds))
+        {
+            api.SendMessageToPlayer(zone.Index, "That tower could not be raised here.");
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -cost);
-        zone.TowerRerollCount++;
-        for (int index = 0; index < zone.TowerOffer.Length; index++)
-        {
-            if (zone.TowerOffer[index] >= 0)
-                zone.TowerDeck.Add(zone.TowerOffer[index]);
-            zone.TowerOffer[index] = -1;
-        }
-
-        api.Shuffle(zone.TowerDeck);
-        OpenTowerDraft(zone);
-        SendDraftMessage(api, zone);
-    }
-
-    private float RerollCost(int rerolls) => RerollGoldBase * MathF.Pow(RerollGoldGrow, rerolls);
-
-    private void PlaceTower(IGameAPI api, ZoneState zone, int platform, int slot, int towerIndex)
-    {
-        TowerDef def = MapContent.Towers[towerIndex];
-        Vector3 spot = PlatformSpot(zone.Zone, platform, slot);
-
-        UnitId unit = api.SpawnUnitForPlayer(def.BuildingId, new Vector2(spot.X, spot.Z), zone.Index, true, true);
-        api.SetUnitName(unit, def.Name);
-        api.SetUnitInvulnerable(unit, true);
-        api.EnableUnitAutoCombat(unit, false);
-        api.SetAbilityState(unit, def.AbilityId, true, false);
-        api.SetUnitCustomData(unit, "tm_kind", "tower");
-        api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
-        api.SetUnitOverheadBadge(unit, 1, api.GetPlayerColor(zone.Index));
+        // The site now stands as the tower and keeps its dark silhouette: it is still held at no progress until the
+        // creep that switches it on has been chosen.
+        _blueprints.Remove(blueprint);
+        HideCards(api, blueprintUnit, MapContent.TowerCards);
+        HideCards(api, blueprintUnit, MapContent.CreepCards);
+        api.SetAbilityState(blueprintUnit, MapContent.RerollTowersAbility, false, true);
+        api.SetAbilityState(blueprintUnit, MapContent.RerollCreepsAbility, false, true);
+        api.SetAbilityState(blueprintUnit, "ability/buy_star", false, true);
+        api.SetAbilityState(blueprintUnit, "ability/buy_xp", false, true);
+        api.SetAbilityState(blueprintUnit, def.AbilityId, true, false);
+        api.SetUnitName(blueprintUnit, def.Name);
+        api.SetUnitCustomData(blueprintUnit, "tm_kind", "tower_site");
 
         var tower = new TowerState
         {
-            Unit = unit,
+            Unit = blueprintUnit,
             Owner = zone.Index,
-            Platform = platform,
-            Slot = slot,
             Def = def,
             Stars = 1,
             Level = 1,
@@ -195,58 +264,63 @@ public partial class MapScript
         _towers.Add(tower);
         zone.DraftedTowers[towerIndex] = true;
 
-        OpenCreepDraft(tower);
-        SendCreepDraftMessage(api, zone, tower);
-        api.CreateFloatingText(def.Name, spot + new Vector3(0f, 3f, 0f), api.GetPlayerColor(zone.Index), 1.5f);
+        RollCreepOptions(api, tower, DraftOptionCount);
+        api.SetUnitOverheadBadge(blueprintUnit, 1, api.GetPlayerColor(zone.Index));
+        api.CreateFloatingText(def.Name, blueprintUnit.Position + new Vector3(0f, 3f, 0f), api.GetPlayerColor(zone.Index), 1.5f);
     }
 
-    private void HandleCreepCard(IGameAPI api, UnitId towerUnit, int card)
+    private void HandleTowerReroll(IGameAPI api, UnitId blueprintUnit)
+    {
+        BlueprintState? blueprint = BlueprintOf(blueprintUnit);
+        if (blueprint == null || blueprint.Options.Count >= MaxDraftOptions)
+            return;
+        ZoneState? zone = ZoneByIndex(blueprint.Owner);
+        if (zone == null)
+            return;
+
+        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
+        {
+            api.SendMessageToPlayer(zone.Index, "A tower reroll costs " + (int)RerollGoldCost + " gold.");
+            return;
+        }
+
+        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        RollTowerOptions(api, blueprint, DraftOptionCount);
+    }
+
+    private void HandleCreepCard(IGameAPI api, UnitId towerUnit, string spellId)
     {
         TowerState? tower = TowerOf(towerUnit);
-        if (tower == null || tower.Active || card < 0 || card >= 3)
+        if (tower == null || tower.Active || tower.CreepOffer.Count == 0)
             return;
         ZoneState? zone = ZoneByIndex(tower.Owner);
         if (zone == null)
             return;
 
-        int offer = tower.CreepOffer[card];
-        if (offer < 0)
-        {
-            api.SendMessageToPlayer(zone.Index, "That creep slot has already been drafted.");
+        int creepIndex = MapContent.CreepIndexFromCard(spellId);
+        if (creepIndex < 0 || !tower.CreepOffer.Contains(creepIndex))
             return;
-        }
 
-        BindCreep(api, zone, tower, offer);
+        BindCreep(api, zone, tower, creepIndex);
     }
 
     private void HandleCreepReroll(IGameAPI api, UnitId towerUnit)
     {
         TowerState? tower = TowerOf(towerUnit);
-        if (tower == null || tower.Active)
+        if (tower == null || tower.Active || tower.CreepOffer.Count >= MaxDraftOptions)
             return;
         ZoneState? zone = ZoneByIndex(tower.Owner);
         if (zone == null)
             return;
 
-        float cost = RerollCost(zone.CreepRerollCount);
-        if (api.GetPlayer(zone.Index).Gold < cost)
+        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
         {
-            api.SendMessageToPlayer(zone.Index, "A creep reroll costs " + (int)cost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "A creep reroll costs " + (int)RerollGoldCost + " gold.");
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -cost);
-        zone.CreepRerollCount++;
-        for (int index = 0; index < tower.CreepOffer.Length; index++)
-        {
-            if (tower.CreepOffer[index] >= 0)
-                zone.CreepDeck.Add(tower.CreepOffer[index]);
-            tower.CreepOffer[index] = -1;
-        }
-
-        api.Shuffle(zone.CreepDeck);
-        OpenCreepDraft(tower);
-        SendCreepDraftMessage(api, zone, tower);
+        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        RollCreepOptions(api, tower, DraftOptionCount);
     }
 
     private void BindCreep(IGameAPI api, ZoneState zone, TowerState tower, int creepIndex)
@@ -255,21 +329,28 @@ public partial class MapScript
         tower.CreepIndex = creepIndex;
         tower.Active = true;
 
-        for (int index = 0; index < tower.CreepOffer.Length; index++)
+        foreach (int option in tower.CreepOffer)
         {
-            if (index != -1 && tower.CreepOffer[index] >= 0 && tower.CreepOffer[index] != creepIndex)
-                zone.CreepDeck.Add(tower.CreepOffer[index]);
-            tower.CreepOffer[index] = -1;
+            if (option != creepIndex)
+                zone.CreepDeck.Add(option);
         }
 
+        tower.CreepOffer.Clear();
         api.Shuffle(zone.CreepDeck);
         zone.DraftedCreeps[creepIndex] = true;
         zone.Traits[(int)creep.Faction]++;
 
         // The creep's icon sits on the tower and only says which creep this tower sends.
         api.AddItemToUnit(tower.Unit, creep.SigilId);
-        api.EnableUnitAutoCombat(tower.Unit, true);
         api.SetUnitTooltipText(tower.Unit, "Creep", creep.Name + " (" + creep.Faction + ")");
+
+        HideCards(api, tower.Unit, MapContent.CreepCards);
+        api.SetAbilityState(tower.Unit, MapContent.RerollCreepsAbility, false, true);
+
+        // Releasing the site finishes the construction it has been held out of, which is what takes the dark silhouette
+        // off the tower and hands it to its creep draft.
+        api.SetUnitConstructionCeiling(tower.Unit, 1f);
+        api.AdvanceUnitConstruction(tower.Unit, TowerBuildSeconds);
 
         RecomputeTier(api, zone, tower);
 
@@ -340,7 +421,7 @@ public partial class MapScript
             string label = "P" + (zone.Zone + 1);
             string traitText = zone.Traits[(int)Faction.Human] + "H " + zone.Traits[(int)Faction.Orc] + "O "
                 + zone.Traits[(int)Faction.Elf] + "E " + zone.Traits[(int)Faction.Demon] + "D";
-            api.SetLeaderboardValue(label + " board", zone.Lives + " lives | food " + zone.Food + " | wave " + zone.Waves + " | " + traitText);
+            api.SetLeaderboardValue(label + " board", zone.Lives + " lives | food " + FreeFood(api, zone.Index) + " | wave " + zone.Waves + " | " + traitText);
         }
     }
 }
