@@ -190,6 +190,300 @@
       "MinZ": 32,
       "MaxX": -32,
       "MaxZ": 48
+    },
+    {
+      "Name": "Zone2_A",
+      "MinX": 32,
+      "MinZ": 80,
+      "MaxX": 48,
+      "MaxZ": 96
+    },
+    {
+      "Name": "Zone2_B",
+      "MinX": 144,
+      "MinZ": 80,
+      "MaxX": 160,
+      "MaxZ": 96
+    },
+    {
+      "Name": "Zone2_BuilderStart",
+      "MinX": 32,
+      "MinZ": 56,
+      "MaxX": 46,
+      "MaxZ": 72
+    },
+    {
+      "Name": "Zone2_C",
+      "MinX": 144,
+      "MinZ": 32,
+      "MaxX": 160,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone2_D",
+      "MinX": 112,
+      "MinZ": 32,
+      "MaxX": 128,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone2_E",
+      "MinX": 112,
+      "MinZ": 176,
+      "MaxX": 128,
+      "MaxZ": 192
+    },
+    {
+      "Name": "Zone2_F",
+      "MinX": 144,
+      "MinZ": 176,
+      "MaxX": 160,
+      "MaxZ": 192
+    },
+    {
+      "Name": "Zone2_G",
+      "MinX": 144,
+      "MinZ": 112,
+      "MaxX": 160,
+      "MaxZ": 128
+    },
+    {
+      "Name": "Zone2_H",
+      "MinX": 32,
+      "MinZ": 112,
+      "MaxX": 48,
+      "MaxZ": 128
+    },
+    {
+      "Name": "Zone2_I",
+      "MinX": 32,
+      "MinZ": 160,
+      "MaxX": 48,
+      "MaxZ": 176
+    },
+    {
+      "Name": "Zone2_J",
+      "MinX": 80,
+      "MinZ": 160,
+      "MaxX": 94,
+      "MaxZ": 176
+    },
+    {
+      "Name": "Zone2_K",
+      "MinX": 80,
+      "MinZ": 32,
+      "MaxX": 96,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone2_Leak",
+      "MinX": 66,
+      "MinZ": 32,
+      "MaxX": 80,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone2_Spawn",
+      "MinX": 32,
+      "MinZ": 32,
+      "MaxX": 46,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone3_A",
+      "MinX": 32,
+      "MinZ": -96,
+      "MaxX": 48,
+      "MaxZ": -80
+    },
+    {
+      "Name": "Zone3_B",
+      "MinX": 144,
+      "MinZ": -96,
+      "MaxX": 160,
+      "MaxZ": -80
+    },
+    {
+      "Name": "Zone3_BuilderStart",
+      "MinX": 32,
+      "MinZ": -72,
+      "MaxX": 46,
+      "MaxZ": -56
+    },
+    {
+      "Name": "Zone3_C",
+      "MinX": 144,
+      "MinZ": -48,
+      "MaxX": 160,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone3_D",
+      "MinX": 112,
+      "MinZ": -48,
+      "MaxX": 128,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone3_E",
+      "MinX": 112,
+      "MinZ": -192,
+      "MaxX": 128,
+      "MaxZ": -176
+    },
+    {
+      "Name": "Zone3_F",
+      "MinX": 144,
+      "MinZ": -192,
+      "MaxX": 160,
+      "MaxZ": -176
+    },
+    {
+      "Name": "Zone3_G",
+      "MinX": 144,
+      "MinZ": -128,
+      "MaxX": 160,
+      "MaxZ": -112
+    },
+    {
+      "Name": "Zone3_H",
+      "MinX": 32,
+      "MinZ": -128,
+      "MaxX": 48,
+      "MaxZ": -112
+    },
+    {
+      "Name": "Zone3_I",
+      "MinX": 32,
+      "MinZ": -176,
+      "MaxX": 48,
+      "MaxZ": -160
+    },
+    {
+      "Name": "Zone3_J",
+      "MinX": 80,
+      "MinZ": -176,
+      "MaxX": 94,
+      "MaxZ": -160
+    },
+    {
+      "Name": "Zone3_K",
+      "MinX": 80,
+      "MinZ": -48,
+      "MaxX": 96,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone3_Leak",
+      "MinX": 66,
+      "MinZ": -48,
+      "MaxX": 80,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone3_Spawn",
+      "MinX": 32,
+      "MinZ": -48,
+      "MaxX": 46,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone4_A",
+      "MinX": -48,
+      "MinZ": -96,
+      "MaxX": -32,
+      "MaxZ": -80
+    },
+    {
+      "Name": "Zone4_B",
+      "MinX": -160,
+      "MinZ": -96,
+      "MaxX": -144,
+      "MaxZ": -80
+    },
+    {
+      "Name": "Zone4_BuilderStart",
+      "MinX": -46,
+      "MinZ": -72,
+      "MaxX": -32,
+      "MaxZ": -56
+    },
+    {
+      "Name": "Zone4_C",
+      "MinX": -160,
+      "MinZ": -48,
+      "MaxX": -144,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone4_D",
+      "MinX": -128,
+      "MinZ": -48,
+      "MaxX": -112,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone4_E",
+      "MinX": -128,
+      "MinZ": -192,
+      "MaxX": -112,
+      "MaxZ": -176
+    },
+    {
+      "Name": "Zone4_F",
+      "MinX": -160,
+      "MinZ": -192,
+      "MaxX": -144,
+      "MaxZ": -176
+    },
+    {
+      "Name": "Zone4_G",
+      "MinX": -160,
+      "MinZ": -128,
+      "MaxX": -144,
+      "MaxZ": -112
+    },
+    {
+      "Name": "Zone4_H",
+      "MinX": -48,
+      "MinZ": -128,
+      "MaxX": -32,
+      "MaxZ": -112
+    },
+    {
+      "Name": "Zone4_I",
+      "MinX": -48,
+      "MinZ": -176,
+      "MaxX": -32,
+      "MaxZ": -160
+    },
+    {
+      "Name": "Zone4_J",
+      "MinX": -94,
+      "MinZ": -176,
+      "MaxX": -80,
+      "MaxZ": -160
+    },
+    {
+      "Name": "Zone4_K",
+      "MinX": -96,
+      "MinZ": -48,
+      "MaxX": -80,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone4_Leak",
+      "MinX": -80,
+      "MinZ": -48,
+      "MaxX": -66,
+      "MaxZ": -32
+    },
+    {
+      "Name": "Zone4_Spawn",
+      "MinX": -46,
+      "MinZ": -48,
+      "MaxX": -32,
+      "MaxZ": -32
     }
   ],
   "SpawnAnchors": [
@@ -199,11 +493,15 @@
     },
     {
       "Player": 2,
-      "CoordinateName": "zone2"
+      "CoordinateName": "Zone2_BuilderStart"
     },
     {
       "Player": 3,
-      "CoordinateName": "zone3"
+      "CoordinateName": "Zone3_BuilderStart"
+    },
+    {
+      "Player": 4,
+      "CoordinateName": "Zone4_BuilderStart"
     }
   ]
 }

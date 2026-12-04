@@ -12,31 +12,16 @@ namespace Realm.Maps;
 public partial class MapScript : IWasmModule
 {
     // ---- authored board geometry -------------------------------------------------------------
-    // A zone is an 88 x 72 local box. The road runs entrance -> exit and is mirrored per zone so every
-    // maze is the same maze. The four boxes tile the middle of a 192 x 160 board.
+    // The four zones are the same maze, mirrored into the four quadrants of the board. The road is drawn in the
+    // editor as named coordinate boxes, once, in zone 1, and the same boxes are copied mirrored into the other
+    // zones; a creep walks them by name, so no path is written down twice and the terrain stays the authority.
     private const int ZoneCount = 4;
-    private const float ZoneWidth = 88f;
-    private const float ZoneDepth = 72f;
 
-    private static readonly Vector4[] ZoneBoxes =
-    {
-        new(-92f, -76f, -4f, -4f),
-        new(4f, -76f, 92f, -4f),
-        new(-92f, 4f, -4f, 76f),
-        new(4f, 4f, 92f, 76f),
-    };
+    /// <summary>The boxes the road passes through, in walk order; the last one sits on the leak.</summary>
+    private static readonly string[] RoadSteps = { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "Leak" };
 
-    private static readonly Vector2[] RoadLocal =
-    {
-        new(6f, 36f),
-        new(26f, 36f),
-        new(26f, 10f),
-        new(50f, 10f),
-        new(50f, 62f),
-        new(72f, 62f),
-        new(72f, 36f),
-        new(84f, 36f),
-    };
+    private const string SpawnStep = "Spawn";
+    private const string BuilderStep = "BuilderStart";
 
     // ---- tuning dials -----------------------------------------------------------------------
     private const int StartingLives = 50;
@@ -185,7 +170,17 @@ public partial class MapScript : IWasmModule
         public readonly List<UnitId> Copies = new();
     }
 
+    /// <summary>One zone's road: the boxes it walks through, where its builder starts, and the ground it owns.</summary>
+    private sealed class ZoneRoad
+    {
+        public Vector3 Spawn;
+        public Vector3 Builder;
+        public Vector4 Bounds;
+        public Coordinate[] Steps = System.Array.Empty<Coordinate>();
+    }
+
     private readonly List<ZoneState> _zones = new();
+    private readonly ZoneRoad[] _roads = new ZoneRoad[ZoneCount];
     private readonly List<TowerState> _towers = new();
     private readonly List<BlueprintState> _blueprints = new();
     private readonly List<CreepState> _creeps = new();
@@ -301,6 +296,7 @@ public partial class MapScript : IWasmModule
 
         CreateBossPlayer(api);
 
+        LoadRoads(api);
         foreach (ZoneState zone in _zones)
             SeatZone(api, zone);
 
@@ -324,9 +320,9 @@ public partial class MapScript : IWasmModule
 
     private void SeatZone(IGameAPI api, ZoneState zone)
     {
-        Vector3 anchor = ZoneToWorld(zone.Zone, new Vector2(6f, 36f));
+        Vector3 anchor = _roads[zone.Zone].Builder;
 
-        UnitId builder = api.SpawnUnitForPlayer("unit/builder_avatar", new Vector2(anchor.X + 4f, anchor.Z), zone.Index, false, true);
+        UnitId builder = api.SpawnUnitForPlayer("unit/builder_avatar", new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
         zone.Builder = builder;
         ApplySpellBookState(api, builder, false);
         // The shrine never walks: its spells are cast at a point anywhere in the zone, and freezing its orders leaves the
@@ -341,27 +337,90 @@ public partial class MapScript : IWasmModule
 
     // ---- geometry helpers ------------------------------------------------------------------
 
-    private static bool MirrorsX(int zone) => zone is 1 or 3;
+    private static string CoordinateName(int zone, string part) => "Zone" + (zone + 1) + "_" + part;
 
-    private static bool MirrorsZ(int zone) => zone is 2 or 3;
-
-    private static Vector2 ZoneMin(int zone) => new(ZoneBoxes[zone].X, ZoneBoxes[zone].Y);
-
-    private static Vector3 ZoneToWorld(int zone, Vector2 local)
+    /// <summary>Reads every zone's road out of the terrain's named coordinates, so the script carries no path of its own.</summary>
+    private void LoadRoads(IGameAPI api)
     {
-        Vector4 box = ZoneBoxes[zone];
-        float x = MirrorsX(zone) ? ZoneWidth - local.X : local.X;
-        float z = MirrorsZ(zone) ? ZoneDepth - local.Y : local.Y;
-        return new Vector3(box.X + x, 0f, box.Y + z);
+        for (int zone = 0; zone < ZoneCount; zone++)
+        {
+            var steps = new Coordinate[RoadSteps.Length];
+            float minX = float.MaxValue;
+            float minZ = float.MaxValue;
+            float maxX = float.MinValue;
+            float maxZ = float.MinValue;
+
+            for (int step = 0; step < RoadSteps.Length; step++)
+            {
+                Coordinate box = RoadBox(api, zone, RoadSteps[step]);
+                steps[step] = box;
+                Grow(box, ref minX, ref minZ, ref maxX, ref maxZ);
+            }
+
+            Coordinate spawn = RoadBox(api, zone, SpawnStep);
+            Coordinate builder = RoadBox(api, zone, BuilderStep);
+            Grow(spawn, ref minX, ref minZ, ref maxX, ref maxZ);
+            Grow(builder, ref minX, ref minZ, ref maxX, ref maxZ);
+
+            _roads[zone] = new ZoneRoad
+            {
+                Spawn = spawn.Center,
+                Builder = builder.Center,
+                Bounds = new Vector4(minX, minZ, maxX, maxZ),
+                Steps = steps,
+            };
+        }
     }
 
-    private static bool IsInsideZone(int zone, Vector3 position)
+    /// <summary>A box the road is made of. A name the terrain does not carry is reported once, at match start.</summary>
+    private static Coordinate RoadBox(IGameAPI api, int zone, string part)
     {
-        Vector4 box = ZoneBoxes[zone];
+        string name = CoordinateName(zone, part);
+        if (!api.HasCoordinate(name))
+            api.BroadcastMessage("Tower Maze: the terrain has no coordinate named " + name + ".");
+        return api.GetCoordinate(name);
+    }
+
+    private static void Grow(Coordinate box, ref float minX, ref float minZ, ref float maxX, ref float maxZ)
+    {
+        minX = MathF.Min(minX, box.Min.X);
+        minZ = MathF.Min(minZ, box.Min.Z);
+        maxX = MathF.Max(maxX, box.Max.X);
+        maxZ = MathF.Max(maxZ, box.Max.Z);
+    }
+
+    /// <summary>Where one box of the road sits. Its last box is the leak, so any step past it reads as the leak.</summary>
+    private Vector3 StepPoint(int zone, int step)
+    {
+        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, RoadSteps.Length - 1)];
+        return new Vector3(box.Center.X, 0f, box.Center.Z);
+    }
+
+    private Vector3 SpawnPoint(int zone)
+    {
+        Vector3 spawn = _roads[zone].Spawn;
+        return new Vector3(spawn.X, 0f, spawn.Z);
+    }
+
+    /// <summary>A waypoint counts as reached when the creep is standing inside its box.</summary>
+    private bool ReachedStep(int zone, int step, Vector3 position)
+    {
+        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, RoadSteps.Length - 1)];
+        return position.X >= box.Min.X && position.X <= box.Max.X
+            && position.Z >= box.Min.Z && position.Z <= box.Max.Z;
+    }
+
+    /// <summary>A footing may only be raised where the terrain carries the buildable flag.</summary>
+    private static bool OnBuildableGround(IGameAPI api, Vector3 position) =>
+        api.IsPointPassable(position.X, position.Z, PathingFlags.Buildable);
+
+    private bool IsInsideZone(int zone, Vector3 position)
+    {
+        Vector4 box = _roads[zone].Bounds;
         return position.X >= box.X && position.X <= box.Z && position.Z >= box.Y && position.Z <= box.W;
     }
 
-    private static int ZoneAt(Vector3 position)
+    private int ZoneAt(Vector3 position)
     {
         for (int zone = 0; zone < ZoneCount; zone++)
         {
@@ -370,8 +429,6 @@ public partial class MapScript : IWasmModule
         }
         return -1;
     }
-
-    private static Vector3 RoadPoint(int zone, int waypoint) => ZoneToWorld(zone, RoadLocal[waypoint]);
 
     // ---- lookups ---------------------------------------------------------------------------
 

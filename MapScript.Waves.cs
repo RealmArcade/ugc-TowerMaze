@@ -116,7 +116,7 @@ public partial class MapScript
             return;
 
         CreepDef creep = MapContent.Creeps[tower.CreepIndex];
-        Vector3 start = RoadPoint(target, 0);
+        Vector3 start = SpawnPoint(target);
 
         UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), zone.Index, false, true);
         if (unit.IsDead)
@@ -131,14 +131,14 @@ public partial class MapScript
         api.AddItemToUnitWithCharges(unit, tower.Def.SoulItemId, level);
         api.AddStatModifier(unit, tower.Def.Grants, false, MapContent.SoulboundPerLevel * level, "tm_soulbound");
 
-        api.IssueMoveOrder(unit, RoadPoint(target, 1));
+        api.IssueMoveOrder(unit, StepPoint(target, 0));
 
         _creeps.Add(new CreepState
         {
             Unit = unit,
             Owner = zone.Index,
             Zone = target,
-            Waypoint = 1,
+            Waypoint = 0,
             Def = creep,
             Level = level,
             CreatedAt = api.GameElapsedTime,
@@ -183,21 +183,17 @@ public partial class MapScript
             if (!creep.IsBoss)
                 ApplyCreepPassive(api, creep, now);
 
-            Vector3 next = RoadPoint(creep.Zone, creep.Waypoint);
-            Vector3 position = creep.Unit.Position;
-            float dx = next.X - position.X;
-            float dz = next.Z - position.Z;
-            if ((dx * dx) + (dz * dz) > 9f)
+            if (!ReachedStep(creep.Zone, creep.Waypoint, creep.Unit.Position))
                 continue;
 
             creep.Waypoint++;
-            if (creep.Waypoint >= RoadLocal.Length)
+            if (creep.Waypoint >= RoadSteps.Length)
             {
                 Leak(api, creep);
                 continue;
             }
 
-            api.IssueMoveOrder(creep.Unit, RoadPoint(creep.Zone, creep.Waypoint));
+            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
         }
     }
 
@@ -209,9 +205,9 @@ public partial class MapScript
         if (defender != null && now < defender.HoldGateUntil)
         {
             // Hold the Gate: the creep is stopped at the exit and cannot leak for the spell's window.
-            creep.Waypoint = RoadLocal.Length - 2;
-            api.TeleportUnit(creep.Unit, RoadPoint(creep.Zone, creep.Waypoint));
-            api.IssueMoveOrder(creep.Unit, RoadPoint(creep.Zone, RoadLocal.Length - 1));
+            creep.Waypoint = RoadSteps.Length - 2;
+            api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
+            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, RoadSteps.Length - 1));
             return;
         }
 
@@ -220,9 +216,9 @@ public partial class MapScript
             int bossNext = PickTargetZone(ZoneByZone(creep.Zone) ?? _zones[0]);
             int zone = bossNext >= 0 ? bossNext : creep.Zone;
             creep.Zone = zone;
-            creep.Waypoint = 1;
-            api.TeleportUnit(creep.Unit, RoadPoint(zone, 0));
-            api.IssueMoveOrder(creep.Unit, RoadPoint(zone, 1));
+            creep.Waypoint = 0;
+            api.TeleportUnit(creep.Unit, SpawnPoint(zone));
+            api.IssueMoveOrder(creep.Unit, StepPoint(zone, 0));
             return;
         }
 
@@ -249,9 +245,9 @@ public partial class MapScript
             nextZone = creep.Zone;
 
         creep.Zone = nextZone;
-        creep.Waypoint = 1;
-        api.TeleportUnit(creep.Unit, RoadPoint(nextZone, 0));
-        api.IssueMoveOrder(creep.Unit, RoadPoint(nextZone, 1));
+        creep.Waypoint = 0;
+        api.TeleportUnit(creep.Unit, SpawnPoint(nextZone));
+        api.IssueMoveOrder(creep.Unit, StepPoint(nextZone, 0));
     }
 
     private void ApplyLeakDamage(IGameAPI api, ZoneState defender, int damage)
@@ -381,7 +377,7 @@ public partial class MapScript
     private void SpawnBossCopy(IGameAPI api, int creepIndex, int zone, float pool)
     {
         CreepDef creep = MapContent.Creeps[creepIndex];
-        Vector3 start = RoadPoint(zone, 0);
+        Vector3 start = SpawnPoint(zone);
         UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), _bossPlayer, false, true);
         if (unit.IsDead)
             return;
@@ -392,7 +388,7 @@ public partial class MapScript
         api.SetUnitHealth(unit, pool);
         api.SetUnitInvulnerable(unit, false);
         api.SetUnitCustomData(unit, "tm_kind", "boss");
-        api.IssueMoveOrder(unit, RoadPoint(zone, 1));
+        api.IssueMoveOrder(unit, StepPoint(zone, 0));
 
         _boss.Copies.Add(unit);
         _creeps.Add(new CreepState
@@ -400,7 +396,7 @@ public partial class MapScript
             Unit = unit,
             Owner = _bossPlayer,
             Zone = zone,
-            Waypoint = 1,
+            Waypoint = 0,
             Def = creep,
             Level = 1,
             IsBoss = true,

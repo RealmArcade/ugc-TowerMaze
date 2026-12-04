@@ -631,7 +631,7 @@ public partial class MapScript
             api.SetUnitMaxHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitCustomData(child, "tm_kind", "creep");
-            api.IssueMoveOrder(child, RoadPoint(parent.Zone, parent.Waypoint));
+            api.IssueMoveOrder(child, StepPoint(parent.Zone, parent.Waypoint));
             _creeps.Add(new CreepState
             {
                 Unit = child,
@@ -654,7 +654,7 @@ public partial class MapScript
             return;
         api.SetUnitHealth(risen, risen.MaxHealth * 0.5f);
         api.SetUnitCustomData(risen, "tm_kind", "creep");
-        api.IssueMoveOrder(risen, RoadPoint(parent.Zone, parent.Waypoint));
+        api.IssueMoveOrder(risen, StepPoint(parent.Zone, parent.Waypoint));
         _creeps.Add(new CreepState
         {
             Unit = risen,

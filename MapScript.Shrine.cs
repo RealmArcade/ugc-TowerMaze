@@ -197,10 +197,10 @@ public partial class MapScript
                     CreepState? creep = CreepOf(unit);
                     if (creep == null || creep.IsBoss)
                         continue;
-                    int back = Math.Max(1, creep.Waypoint - 2);
+                    int back = Math.Max(0, creep.Waypoint - 2);
                     creep.Waypoint = back;
-                    api.TeleportUnit(unit, RoadPoint(creep.Zone, back));
-                    api.IssueMoveOrder(unit, RoadPoint(creep.Zone, Math.Min(RoadLocal.Length - 1, back + 1)));
+                    api.TeleportUnit(unit, StepPoint(creep.Zone, back));
+                    api.IssueMoveOrder(unit, StepPoint(creep.Zone, back + 1));
                 }
                 break;
             }

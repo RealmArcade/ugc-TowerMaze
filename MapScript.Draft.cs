@@ -49,6 +49,15 @@ public partial class MapScript
             return null;
         }
 
+        // The footing itself also has to be on a platform the terrain marks as buildable, so a placement that
+        // slipped past the client's own check still cannot stand in a wall or on the road.
+        if (!OnBuildableGround(api, unit.Position))
+        {
+            api.SendMessageToPlayer(zone.Index, "Towers only stand on a buildable platform.");
+            api.DestroyUnit(unit, false, false);
+            return null;
+        }
+
         // The engine refuses a placement at the cap, and it counts no site as a building yet, so the food the footing
         // holds is taken off the cap here and handed back when the finished tower starts to count.
         ReserveFood(api, zone.Index);
