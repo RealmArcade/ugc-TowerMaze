@@ -92,15 +92,110 @@
   "CameraBoundsTop": -177.79999,
   "CameraBoundsBottom": 219.79999,
   "SkyboxPath": "",
-  "Coordinates": [],
-  "SpawnAnchors": [
+  "Coordinates": [
     {
-      "Player": 0,
-      "CoordinateName": "zone0"
+      "Name": "Zone1_A",
+      "MinX": -48,
+      "MinZ": 80,
+      "MaxX": -32,
+      "MaxZ": 96
     },
     {
+      "Name": "Zone1_B",
+      "MinX": -160,
+      "MinZ": 80,
+      "MaxX": -144,
+      "MaxZ": 96
+    },
+    {
+      "Name": "Zone1_BuilderStart",
+      "MinX": -46,
+      "MinZ": 56,
+      "MaxX": -32,
+      "MaxZ": 72
+    },
+    {
+      "Name": "Zone1_C",
+      "MinX": -160,
+      "MinZ": 32,
+      "MaxX": -144,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone1_D",
+      "MinX": -128,
+      "MinZ": 32,
+      "MaxX": -112,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone1_E",
+      "MinX": -128,
+      "MinZ": 176,
+      "MaxX": -112,
+      "MaxZ": 192
+    },
+    {
+      "Name": "Zone1_F",
+      "MinX": -160,
+      "MinZ": 176,
+      "MaxX": -144,
+      "MaxZ": 192
+    },
+    {
+      "Name": "Zone1_G",
+      "MinX": -160,
+      "MinZ": 112,
+      "MaxX": -144,
+      "MaxZ": 128
+    },
+    {
+      "Name": "Zone1_H",
+      "MinX": -48,
+      "MinZ": 112,
+      "MaxX": -32,
+      "MaxZ": 128
+    },
+    {
+      "Name": "Zone1_I",
+      "MinX": -48,
+      "MinZ": 160,
+      "MaxX": -32,
+      "MaxZ": 176
+    },
+    {
+      "Name": "Zone1_J",
+      "MinX": -94,
+      "MinZ": 160,
+      "MaxX": -80,
+      "MaxZ": 176
+    },
+    {
+      "Name": "Zone1_K",
+      "MinX": -96,
+      "MinZ": 32,
+      "MaxX": -80,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone1_Leak",
+      "MinX": -80,
+      "MinZ": 32,
+      "MaxX": -66,
+      "MaxZ": 48
+    },
+    {
+      "Name": "Zone1_Spawn",
+      "MinX": -46,
+      "MinZ": 32,
+      "MaxX": -32,
+      "MaxZ": 48
+    }
+  ],
+  "SpawnAnchors": [
+    {
       "Player": 1,
-      "CoordinateName": "zone1"
+      "CoordinateName": "Zone1_BuilderStart"
     },
     {
       "Player": 2,
