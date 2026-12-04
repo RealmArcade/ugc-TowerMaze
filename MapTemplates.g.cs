@@ -9,112 +9,176 @@ namespace Realm.Maps;
 
 public static class UnitIds
 {
-	public const string ArrowQuiver = "unit/arrow_quiver";
-	public const string BarrelWithTools = "unit/barrel_with_tools";
-	public const string StoneWatchtower5 = "unit/stone_watchtower_5";
-	public const string WoodenBox = "unit/wooden_box";
-	public const string WoodenCrate = "unit/wooden_crate";
-	public const string CactusPlant = "unit/cactus_plant";
-	public const string CrystalCluster18 = "unit/crystal_cluster_18";
-	public const string CrystalPedestal = "unit/crystal_pedestal";
-	public const string LavaPillar = "unit/lava_pillar";
-	public const string LavaRockFormation1 = "unit/lava_rock_formation_1";
-	public const string LayeredRockFormation = "unit/layered_rock_formation";
-	public const string MysticAltarStatue = "unit/mystic_altar_statue";
-	public const string Obelisk3dModel = "unit/obelisk_3d_model";
-	public const string RitualAltar = "unit/ritual_altar";
-	public const string SkullAltar = "unit/skull_altar";
-	public const string Tower = "unit/tower";
-	public const string StonePyramid = "unit/stone_pyramid";
-	public const string PyramidTemple = "unit/pyramid_temple";
-	public const string MechanicalKnight = "unit/mechanical_knight";
-	public const string IceWarriorScout = "unit/ice_warrior_scout";
-	public const string DarkKnightArmor = "unit/dark_knight_armor";
-	public const string FantasyCottage = "unit/fantasy_cottage";
-	public const string FantasyWarriorUnit1 = "unit/fantasy_warrior_unit_1";
-	public const string MobaMinionTeam1 = "unit/moba_minion_team1";
-	public const string MobaMinionTeam2 = "unit/moba_minion_team2";
-	public const string OrcWarrior7 = "unit/orc_warrior_7";
-	public const string WarriorArmor = "unit/warrior_armor";
+	public const string CreepGruntShieldwall = "unit/creep_grunt_shieldwall";
+	public const string CreepBoarRider = "unit/creep_boar_rider";
+	public const string CreepOgreBrute = "unit/creep_ogre_brute";
+	public const string CreepShamanDrummer = "unit/creep_shaman_drummer";
+	public const string CreepWindWyvern = "unit/creep_wind_wyvern";
+	public const string CreepWarhounder = "unit/creep_warhounder";
+	public const string CreepSiegeOgre = "unit/creep_siege_ogre";
+	public const string CreepBonesetter = "unit/creep_bonesetter";
+	public const string CreepFootmanLine = "unit/creep_footman_line";
+	public const string CreepLongbowSkirmisher = "unit/creep_longbow_skirmisher";
+	public const string CreepMilitiaMob = "unit/creep_militia_mob";
+	public const string CreepCleric = "unit/creep_cleric";
+	public const string CreepKnightGallant = "unit/creep_knight_gallant";
+	public const string CreepGriffinScout = "unit/creep_griffin_scout";
+	public const string CreepMageApprentice = "unit/creep_mage_apprentice";
+	public const string CreepStandardBearer = "unit/creep_standard_bearer";
+	public const string CreepNightblade = "unit/creep_nightblade";
+	public const string CreepThornbark = "unit/creep_thornbark";
+	public const string CreepSkycaller = "unit/creep_skycaller";
+	public const string CreepMoonpriestess = "unit/creep_moonpriestess";
+	public const string CreepGladeSentinel = "unit/creep_glade_sentinel";
+	public const string CreepStarfallDrifter = "unit/creep_starfall_drifter";
+	public const string CreepRootbinder = "unit/creep_rootbinder";
+	public const string CreepImpSwarm = "unit/creep_imp_swarm";
+	public const string CreepHellhound = "unit/creep_hellhound";
+	public const string CreepBoneTitan = "unit/creep_bone_titan";
+	public const string CreepShadowFiend = "unit/creep_shadow_fiend";
+	public const string CreepVoidCaller = "unit/creep_void_caller";
+	public const string CreepFleshSculptor = "unit/creep_flesh_sculptor";
+	public const string CreepWarlockOfTheGate = "unit/creep_warlock_of_the_gate";
+	public const string BuilderAvatar = "unit/builder_avatar";
 }
 
 public static class BuildingIds
 {
-	public const string BellTower = "building/bell_tower";
-	public const string Building001 = "building/building_001";
-	public const string CactusPlant1 = "building/cactus_plant_1";
-	public const string CastleGateTower = "building/castle_gate_tower";
-	public const string FantasyArchway = "building/fantasy_archway";
-	public const string FantasyCastle = "building/fantasy_castle";
-	public const string FantasyCottage = "building/fantasy_cottage";
-	public const string FantasyTower = "building/fantasy_tower";
-	public const string FantasyTower1 = "building/fantasy_tower_1";
-	public const string FortifiedTower = "building/fortified_tower";
-	public const string IceAltar = "building/ice_altar";
-	public const string IceCastle1 = "building/ice_castle_1";
-	public const string LighthouseTower = "building/lighthouse_tower";
-	public const string SkullArchway = "building/skull_archway";
-	public const string StoneArchGate1 = "building/stone_arch_gate_1";
-	public const string StoneFortificationGate = "building/stone_fortification_gate";
-	public const string StoneGateArch = "building/stone_gate_arch";
-	public const string StoneWatchTower = "building/stone_watch_tower";
-	public const string TimberFramedHouse = "building/timber_framed_house";
-	public const string TreehouseStructure = "building/treehouse_structure";
-	public const string ZigguratTemple = "building/ziggurat_temple";
-	public const string FantasyCastleTower1 = "building/fantasy_castle_tower_1";
-	public const string GoldenTemple = "building/golden_temple";
-	public const string LowPolySpikedBeast = "building/low_poly_spiked_beast";
-	public const string HeavyMortarCannon = "building/heavy_mortar_cannon";
-	public const string TowerCyberpunk = "building/tower_cyberpunk";
+	public const string TowerWatchtower = "building/tower_watchtower";
+	public const string TowerCrossbowNest = "building/tower_crossbow_nest";
+	public const string TowerArbalestRoost = "building/tower_arbalest_roost";
+	public const string TowerSnipersRoost = "building/tower_snipers_roost";
+	public const string TowerFlintlockBattery = "building/tower_flintlock_battery";
+	public const string TowerGlaiveLauncher = "building/tower_glaive_launcher";
+	public const string TowerStormrod = "building/tower_stormrod";
+	public const string TowerMortarPit = "building/tower_mortar_pit";
+	public const string TowerGrenadierPost = "building/tower_grenadier_post";
+	public const string TowerSiegeBallista = "building/tower_siege_ballista";
+	public const string TowerSkullBattery = "building/tower_skull_battery";
+	public const string TowerFrostSpire = "building/tower_frost_spire";
+	public const string TowerWardensCrossbow = "building/tower_wardens_crossbow";
+	public const string TowerTidecaller = "building/tower_tidecaller";
+	public const string TowerFlameCaster = "building/tower_flame_caster";
+	public const string TowerPoisonersLodge = "building/tower_poisoners_lodge";
+	public const string TowerHexTotem = "building/tower_hex_totem";
+	public const string TowerIvoryPrism = "building/tower_ivory_prism";
+	public const string TowerChronoSpire = "building/tower_chrono_spire";
+	public const string TowerVoidCannon = "building/tower_void_cannon";
+	public const string TowerSpellbreakerSpire = "building/tower_spellbreaker_spire";
+	public const string TowerWritOfPunishment = "building/tower_writ_of_punishment";
+	public const string TowerBeaconOfJudgement = "building/tower_beacon_of_judgement";
+	public const string TowerBannerTower = "building/tower_banner_tower";
+	public const string TowerWarDrumTower = "building/tower_war_drum_tower";
+	public const string TowerShrineOfWarding = "building/tower_shrine_of_warding";
+	public const string TowerAshSentinel = "building/tower_ash_sentinel";
+	public const string TowerFrenzyTotem = "building/tower_frenzy_totem";
+	public const string TowerBountyLedger = "building/tower_bounty_ledger";
+	public const string TowerTwinSpire = "building/tower_twin_spire";
+	public const string DraftPedestal = "building/draft_pedestal";
 }
 
 public static class ResourceIds
 {
-	public const string BirchTree = "resource/birch_tree";
-	public const string Bush = "resource/bush";
-	public const string CattailPlant = "resource/cattail_plant";
-	public const string ConiferousTree2 = "resource/coniferous_tree_2";
-	public const string CrystalTree = "resource/crystal_tree";
-	public const string MossyRockOre = "resource/mossy_rock_ore";
-	public const string PalmTree = "resource/palm_tree";
-	public const string Resource001 = "resource/resource_001";
-	public const string Resource002 = "resource/resource_002";
-	public const string Resource003 = "resource/resource_003";
 }
 
 public static class PropIds
 {
-	public const string CrystalCluster29 = "prop/crystal_cluster_29";
-	public const string SpikedWoodenStake = "prop/spiked_wooden_stake";
-	public const string BannerPole1 = "prop/banner_pole_1";
-	public const string CastleTower3 = "prop/castle_tower_3";
-	public const string CauldronProp = "prop/cauldron_prop";
-	public const string HeraldryBannerStand = "prop/heraldry_banner_stand";
-	public const string IceTower1 = "prop/ice_tower_1";
-	public const string MerchantStall = "prop/merchant_stall";
-	public const string SiegeCannon = "prop/siege_cannon";
-	public const string SkullAltarPedestal = "prop/skull_altar_pedestal";
-	public const string SkullTotemProp = "prop/skull_totem_prop";
-	public const string SpikedGate = "prop/spiked_gate";
-	public const string StoneWell = "prop/stone_well";
-	public const string TatteredBannerPole = "prop/tattered_banner_pole";
-	public const string WoodenBarrelProp = "prop/wooden_barrel_prop";
-	public const string WoodenCart = "prop/wooden_cart";
-	public const string CrystalOre1 = "prop/crystal_ore_1";
-	public const string ObeliskMonolith = "prop/obelisk_monolith";
-	public const string SkullAltar = "prop/skull_altar";
-	public const string Tower = "prop/tower";
-	public const string IcePillar = "prop/ice_pillar";
-	public const string SpiderMech = "prop/spider_mech";
-	public const string SpikeArmorGiant = "prop/spike_armor_giant";
 }
 
 public static class AbilityIds
 {
+	public const string CreepGruntShieldwall = "ability/creep_grunt_shieldwall";
+	public const string CreepBoarRider = "ability/creep_boar_rider";
+	public const string CreepOgreBrute = "ability/creep_ogre_brute";
+	public const string CreepShamanDrummer = "ability/creep_shaman_drummer";
+	public const string CreepWindWyvern = "ability/creep_wind_wyvern";
+	public const string CreepWarhounder = "ability/creep_warhounder";
+	public const string CreepSiegeOgre = "ability/creep_siege_ogre";
+	public const string CreepBonesetter = "ability/creep_bonesetter";
+	public const string CreepFootmanLine = "ability/creep_footman_line";
+	public const string CreepLongbowSkirmisher = "ability/creep_longbow_skirmisher";
+	public const string CreepMilitiaMob = "ability/creep_militia_mob";
+	public const string CreepCleric = "ability/creep_cleric";
+	public const string CreepKnightGallant = "ability/creep_knight_gallant";
+	public const string CreepGriffinScout = "ability/creep_griffin_scout";
+	public const string CreepMageApprentice = "ability/creep_mage_apprentice";
+	public const string CreepStandardBearer = "ability/creep_standard_bearer";
+	public const string CreepNightblade = "ability/creep_nightblade";
+	public const string CreepThornbark = "ability/creep_thornbark";
+	public const string CreepSkycaller = "ability/creep_skycaller";
+	public const string CreepMoonpriestess = "ability/creep_moonpriestess";
+	public const string CreepGladeSentinel = "ability/creep_glade_sentinel";
+	public const string CreepStarfallDrifter = "ability/creep_starfall_drifter";
+	public const string CreepRootbinder = "ability/creep_rootbinder";
+	public const string CreepImpSwarm = "ability/creep_imp_swarm";
+	public const string CreepHellhound = "ability/creep_hellhound";
+	public const string CreepBoneTitan = "ability/creep_bone_titan";
+	public const string CreepShadowFiend = "ability/creep_shadow_fiend";
+	public const string CreepVoidCaller = "ability/creep_void_caller";
+	public const string CreepFleshSculptor = "ability/creep_flesh_sculptor";
+	public const string CreepWarlockOfTheGate = "ability/creep_warlock_of_the_gate";
+	public const string TowerWatchtower = "ability/tower_watchtower";
+	public const string TowerCrossbowNest = "ability/tower_crossbow_nest";
+	public const string TowerArbalestRoost = "ability/tower_arbalest_roost";
+	public const string TowerSnipersRoost = "ability/tower_snipers_roost";
+	public const string TowerFlintlockBattery = "ability/tower_flintlock_battery";
+	public const string TowerGlaiveLauncher = "ability/tower_glaive_launcher";
+	public const string TowerStormrod = "ability/tower_stormrod";
+	public const string TowerMortarPit = "ability/tower_mortar_pit";
+	public const string TowerGrenadierPost = "ability/tower_grenadier_post";
+	public const string TowerSiegeBallista = "ability/tower_siege_ballista";
+	public const string TowerSkullBattery = "ability/tower_skull_battery";
+	public const string TowerFrostSpire = "ability/tower_frost_spire";
+	public const string TowerWardensCrossbow = "ability/tower_wardens_crossbow";
+	public const string TowerTidecaller = "ability/tower_tidecaller";
+	public const string TowerFlameCaster = "ability/tower_flame_caster";
+	public const string TowerPoisonersLodge = "ability/tower_poisoners_lodge";
+	public const string TowerHexTotem = "ability/tower_hex_totem";
+	public const string TowerIvoryPrism = "ability/tower_ivory_prism";
+	public const string TowerChronoSpire = "ability/tower_chrono_spire";
+	public const string TowerVoidCannon = "ability/tower_void_cannon";
+	public const string TowerSpellbreakerSpire = "ability/tower_spellbreaker_spire";
+	public const string TowerWritOfPunishment = "ability/tower_writ_of_punishment";
+	public const string TowerBeaconOfJudgement = "ability/tower_beacon_of_judgement";
+	public const string TowerBannerTower = "ability/tower_banner_tower";
+	public const string TowerWarDrumTower = "ability/tower_war_drum_tower";
+	public const string TowerShrineOfWarding = "ability/tower_shrine_of_warding";
+	public const string TowerAshSentinel = "ability/tower_ash_sentinel";
+	public const string TowerFrenzyTotem = "ability/tower_frenzy_totem";
+	public const string TowerBountyLedger = "ability/tower_bounty_ledger";
+	public const string TowerTwinSpire = "ability/tower_twin_spire";
+	public const string DraftTower1 = "ability/draft_tower_1";
+	public const string DraftTower2 = "ability/draft_tower_2";
+	public const string DraftTower3 = "ability/draft_tower_3";
+	public const string DraftReroll = "ability/draft_reroll";
+	public const string DraftCreep1 = "ability/draft_creep_1";
+	public const string DraftCreep2 = "ability/draft_creep_2";
+	public const string DraftCreep3 = "ability/draft_creep_3";
+	public const string DraftCreepReroll = "ability/draft_creep_reroll";
+	public const string ShrineEmberfall = "ability/shrine_emberfall";
+	public const string ShrineGraveweight = "ability/shrine_graveweight";
+	public const string ShrineSunder = "ability/shrine_sunder";
+	public const string ShrineFervor = "ability/shrine_fervor";
+	public const string ShrineSpur = "ability/shrine_spur";
+	public const string ShrineChainsOfTheDeep = "ability/shrine_chains_of_the_deep";
+	public const string ShrineUnmake = "ability/shrine_unmake";
+	public const string ShrineLengthenTheRoad = "ability/shrine_lengthen_the_road";
+	public const string ShrineVeil = "ability/shrine_veil";
+	public const string ShrineHoldTheGate = "ability/shrine_hold_the_gate";
+	public const string ShrineSmite = "ability/shrine_smite";
+	public const string BuyStar = "ability/buy_star";
+	public const string BuyXp = "ability/buy_xp";
+	public const string BuyFood = "ability/buy_food";
 }
 
 public static class WeaponIds
 {
+	public const string Arrow = "weapon/arrow";
+	public const string Bolt = "weapon/bolt";
+	public const string Cannonball = "weapon/cannonball";
+	public const string Orb = "weapon/orb";
+	public const string Glaive = "weapon/glaive";
+	public const string Shock = "weapon/shock";
 }
 
 public static class UpgradeIds
@@ -123,10 +187,80 @@ public static class UpgradeIds
 
 public static class ItemIds
 {
+	public const string SigilGruntShieldwall = "item/sigil_grunt_shieldwall";
+	public const string SigilBoarRider = "item/sigil_boar_rider";
+	public const string SigilOgreBrute = "item/sigil_ogre_brute";
+	public const string SigilShamanDrummer = "item/sigil_shaman_drummer";
+	public const string SigilWindWyvern = "item/sigil_wind_wyvern";
+	public const string SigilWarhounder = "item/sigil_warhounder";
+	public const string SigilSiegeOgre = "item/sigil_siege_ogre";
+	public const string SigilBonesetter = "item/sigil_bonesetter";
+	public const string SigilFootmanLine = "item/sigil_footman_line";
+	public const string SigilLongbowSkirmisher = "item/sigil_longbow_skirmisher";
+	public const string SigilMilitiaMob = "item/sigil_militia_mob";
+	public const string SigilCleric = "item/sigil_cleric";
+	public const string SigilKnightGallant = "item/sigil_knight_gallant";
+	public const string SigilGriffinScout = "item/sigil_griffin_scout";
+	public const string SigilMageApprentice = "item/sigil_mage_apprentice";
+	public const string SigilStandardBearer = "item/sigil_standard_bearer";
+	public const string SigilNightblade = "item/sigil_nightblade";
+	public const string SigilThornbark = "item/sigil_thornbark";
+	public const string SigilSkycaller = "item/sigil_skycaller";
+	public const string SigilMoonpriestess = "item/sigil_moonpriestess";
+	public const string SigilGladeSentinel = "item/sigil_glade_sentinel";
+	public const string SigilStarfallDrifter = "item/sigil_starfall_drifter";
+	public const string SigilRootbinder = "item/sigil_rootbinder";
+	public const string SigilImpSwarm = "item/sigil_imp_swarm";
+	public const string SigilHellhound = "item/sigil_hellhound";
+	public const string SigilBoneTitan = "item/sigil_bone_titan";
+	public const string SigilShadowFiend = "item/sigil_shadow_fiend";
+	public const string SigilVoidCaller = "item/sigil_void_caller";
+	public const string SigilFleshSculptor = "item/sigil_flesh_sculptor";
+	public const string SigilWarlockOfTheGate = "item/sigil_warlock_of_the_gate";
+	public const string TowerWatchtower = "item/tower_watchtower";
+	public const string TowerCrossbowNest = "item/tower_crossbow_nest";
+	public const string TowerArbalestRoost = "item/tower_arbalest_roost";
+	public const string TowerSnipersRoost = "item/tower_snipers_roost";
+	public const string TowerFlintlockBattery = "item/tower_flintlock_battery";
+	public const string TowerGlaiveLauncher = "item/tower_glaive_launcher";
+	public const string TowerStormrod = "item/tower_stormrod";
+	public const string TowerMortarPit = "item/tower_mortar_pit";
+	public const string TowerGrenadierPost = "item/tower_grenadier_post";
+	public const string TowerSiegeBallista = "item/tower_siege_ballista";
+	public const string TowerSkullBattery = "item/tower_skull_battery";
+	public const string TowerFrostSpire = "item/tower_frost_spire";
+	public const string TowerWardensCrossbow = "item/tower_wardens_crossbow";
+	public const string TowerTidecaller = "item/tower_tidecaller";
+	public const string TowerFlameCaster = "item/tower_flame_caster";
+	public const string TowerPoisonersLodge = "item/tower_poisoners_lodge";
+	public const string TowerHexTotem = "item/tower_hex_totem";
+	public const string TowerIvoryPrism = "item/tower_ivory_prism";
+	public const string TowerChronoSpire = "item/tower_chrono_spire";
+	public const string TowerVoidCannon = "item/tower_void_cannon";
+	public const string TowerSpellbreakerSpire = "item/tower_spellbreaker_spire";
+	public const string TowerWritOfPunishment = "item/tower_writ_of_punishment";
+	public const string TowerBeaconOfJudgement = "item/tower_beacon_of_judgement";
+	public const string TowerBannerTower = "item/tower_banner_tower";
+	public const string TowerWarDrumTower = "item/tower_war_drum_tower";
+	public const string TowerShrineOfWarding = "item/tower_shrine_of_warding";
+	public const string TowerAshSentinel = "item/tower_ash_sentinel";
+	public const string TowerFrenzyTotem = "item/tower_frenzy_totem";
+	public const string TowerBountyLedger = "item/tower_bounty_ledger";
+	public const string TowerTwinSpire = "item/tower_twin_spire";
 }
 
 public static class VfxIds
 {
+	public const string BurstIron = "vfx/burst_iron";
+	public const string BurstEmber = "vfx/burst_ember";
+	public const string BurstFrost = "vfx/burst_frost";
+	public const string BurstVenom = "vfx/burst_venom";
+	public const string BurstHoly = "vfx/burst_holy";
+	public const string BurstVoid = "vfx/burst_void";
+	public const string BurstBlood = "vfx/burst_blood";
+	public const string BurstWind = "vfx/burst_wind";
+	public const string CastDraft = "vfx/cast_draft";
+	public const string CastBoss = "vfx/cast_boss";
 }
 
 public static class WaterProfileIds
