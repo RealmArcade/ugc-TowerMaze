@@ -9,7 +9,7 @@ Plain language, no formulas, no lore.
 Tower defense with pre-defined static Maze. Each decision simultaneously defines the creeps to spawn against your enemies
 and the towers to defend you. Towers and Creeps have various upgrade paths and ability unlocks via asymmetric recipe via named synergies.
 Each player controls one of four zones, which can be set up as FFA or 2v2. Leaked creeps move on to your ally's maze and back to
-you in an endless circuit until killed. Loss occurs for the team as a whole if total count of living creeps within allied zones overruns a threshold.
+you in an endless circuit until killed. Loss occurs for the team as a whole if total count of leaked creeps within allied zones overruns a threshold.
 Entities can have equipped items which grant RPG stats. All unit (tower and creep) stats and abilities scale from formulas using these RPG stats as coefficients.
 
 ---
@@ -32,9 +32,16 @@ them is the "correct" way to play.
 ---
 
 ## Resources
-- **TBD** **Gold** - Granted for creep kills and spent on ####. 25 gold granted per round split evenly between all spawned units, leaking grants the attacking player a small bounty.
-- **TBD** **Wood** - Granted by neutral bosses and spent on tower hero-level upgrades. 100 wood per upgrade. Each tower has per-level RPG stat increase modifiers.
-- **TBD** **Food** - Spent to draft new units. Earned by ####.
+- **Gold** - Granted leaks, and streaks. Also obtained from boss bounty and interest.
+ Spent on rerolls during a draft starting at 100 per reroll, increasing permanently by 50% per reroll
+ Spent on XP purchase in 100XP increments towards a HeroLevel for the selected tower at 100 gold == 100 XP
+ 
+ Obtained automatically at rate of (25 X wave_count + 10% per streak count) at start of new wave.
+ Leaking grants the attacking player 5 gold and 5 wood per leak.
+  
+- **Wood** - Used to purchase food upgrades or star-level upgrades. (spend and gain values are tunable). 1st star level costs 25 wood and cost increases by 50% with each additional star (same tower or different tower). Additional food costs 400 wood.
+	Obtained automatically at rate of 25 per start of new wave. Also obtained from boss bounty, leaks, and interest.
+- **Food** - Spent to draft new units. Purchaseable for wood. Granted freely on a timer, starting at 1. The formula for each additional granted food is {{previous_food_seconds}}*1.30 + .3 // .3==20s. This would grant the 14th tower at approximately 29 minutes.
 
 - **A tower can be bought and placed mid-round.** There is no build phase and food does not wait for the round
 	clock, so a purchase can answer the wave that just walked in — at the price of whatever leaked while the player
@@ -42,7 +49,7 @@ them is the "correct" way to play.
 - **Your income never depends on what your enemies build.** Nothing is paid to you per creep they send,
   so an enemy cannot starve you by building small or inflate you by building big.
 - **Streak** A bonus gold bounty each round for being leak free, multiplied by the length of the streak (resets if you leak a creep)
-- **Interest** A bonus % periodic bounty for unspent resources (gold and wood, not food)
+- **Interest** A bonus % periodic bounty for unspent resources (1% bonus added at the end of each wave for total unspent gold and wood, no interest for unspent food)
 - **Spend or save is a standing decision, and is one source of comeback.** Banking earns interest, but
   banking is only safe while your board sits comfortably below the average. A player in danger has to turn
   savings into power right now, and that burst can re-order the whole table in one round — which in turn makes
@@ -51,8 +58,7 @@ them is the "correct" way to play.
 - **The comeback is usually one piece, and the piece is different every game.** Random drafts force every player into
   a build they did not plan, so the way back into a match is not "better mechanics" it's "draft the combo
   that switches my board on". That piece is identified by reading your own board, and it changes from game to game, so the skill is working out your own missing piece rather than memorising
-  a build order. Its timing is set by resources: rerolls cost gold, the next draft costs patience, and both come
-  slower to a player who is behind.
+  a build order. Its timing is set by resources: rerolls cost gold, the next draft costs patience, and both come slower to a player who is behind.
 - **Allies have separate wallets and cannot share resources or bounties** 
 - **Every number here is a starting point.** Rates, costs and thresholds are expected to move in playtesting.
   What is meant to hold is the structure
@@ -63,7 +69,7 @@ them is the "correct" way to play.
 - **Auto-Generated** A random creep is selected from all players spawnable creeps (so that the boss changes each spawn but doesn't need to be coded as a separate unit). It is spawned as a clone of that creep under a separate neutral player which is an enemy to all seated players. It keeps the hero-level & soulbound tower item of the cloned creep. If the cloned creep has a 'star level' instead of making additional boss clones, it multiplies the boss hero-level by that amount. Its 3d model is set to 4x standard size to make it an obvious boss. Its starting health is calculated by aggregating the sum total max health of all spawning creeps that round.
 - **Movement** A copy of same boss is sent to all zones simultaneously and continues leaking and teleporting following standard creep pathing rules, so it will teleport to allied zones.
 - **Kill Mechanic** All copies of the same boss share the same global health pool, damage from any local boss from that zone's towers contributes to damage across the global pool and the correct global health is shown on each local boss health bar. The first boss to die erases the other boss copies, granting the bounty to the killer's team as a split bounty. Each player has a 'smite' ability as a last-hit execution skill shot. The 'smite' does zero damage if it's not an execute so allied players get no benefit from timing their smites simultaneously.
-- **Bounty** Total bounty is 100 Gold, 100 Wood, and 100 flat XP to each owned tower. Bounty is split between allies.
+- **Bounty** Bounty is 100 Gold, 100 Wood, and 100 flat XP to each owned tower. Bounty is split between allies.
 - **The boss is a comeback lever.** All teams are competing for the last-hit, it is a mix of luck and skill, and only 1 team receives a bounty. Although the strongest team has a statistical advantage, any team can claim the prize.
 
 ## The map and placement
@@ -86,15 +92,15 @@ them is the "correct" way to play.
 
 - **spawn happens continuously there is no clock**
 - **There is no build phase and no pause.** You build and upgrade whenever you like.
-- **Spawn Order** The platforms are indexed, and the spots within each platform are indexed. Spawning occurs at a set cadence iterating over the build indexes and spawning the associated creep into the targeted enemy maze start and sending the creep on an scripted move command through the maze waypoints until the end (causing leak and teleport). Outer loop iterates over each platform with a 1 second delay (tunable) between each platform. Inner loop iterates over each slot index within the platform with a 500ms delay (tunable) between each.
+- **Spawn Order** The platforms are indexed, and the spots within each platform are indexed. Spawning occurs at a set cadence iterating over the build indexes and spawning the associated creep into the targeted enemy maze start and sending the creep on a scripted move command through the maze waypoints until the end (following leak and teleport rules). Outer loop iterates over each platform with a 2 second delay (tunable) between each platform. Inner loop iterates over each slot index within the platform with a 500ms delay (tunable) between each. A 30 second (tunable) delay occurs between the last spawn before restarting the loop at the beginning of the spawn order. The goal is 1 minute to spawn an entire wave.
 
 ---
 
 ## Creeps and affinity
 
 - **Every creep is tagged by its spawn owner and designated enemy.** Players attack-left and defend-right, skipping allies (no friendly fire) and eliminated zones.
-	That tag is fixed for the creep's whole life. Kill bounty goes to the defending player even if an ally landed the killing blow. The owner tag exists only so leak bounty has somebody to pay.
-- **Elimination empties a zone, it does not remove that player's creeps from the board.** Everything standing in the eliminated player's zone — towers and creeps alike — is cleared, and that player sends nothing more. Creeps they had already sent out are still walking other people's mazes: whoever's zone they are in still has to kill them, and still collects the kill bounty. Nobody collects leak bounty on them any more, because their owner is gone.
+	That tag is fixed for the creep's whole life. The owner tag exists only so leak bounty has somebody to pay.
+- **Elimination empties a zone, it does not remove that player's creeps from the board.** Everything standing in the eliminated player's zone — towers and creeps alike — is cleared, and that player sends nothing more. Creeps they had already sent out are still walking other people's mazes: whoever's zone they are in still has to kill them. Nobody collects leak bounty on them any more, because their owner is gone.
 - **Target selection is re-run when somebody is eliminated.** Newly spawned creeps skip the empty zone entirely, so no creep is ever queued against a road with nobody defending it.
 - **A creep repeats the circuit until killed** It spawns at the start of the maze, walks the entire path, teleports, and continues the circuit infinitely until death.
 	In FFA, the teleport is back to the start of the maze. In team-based, it teleports to the start of the next ally's maze.
@@ -149,8 +155,9 @@ The role should be specified in the tooltip as a hint to the player. Hybrid enti
 
 - **Fixed resource costs per draft** There is a cost to increase your food count, which unlocks your next draft. The draft itself is free so no choice is more expensive than another. Rerolls have a resource cost (tunable).
 
-- **Star Levels** - Purchased via Wood (max 3 per tower) each star increases the wave spawn quantity of creeps from that tower by 1.
-- **Hero levels** - XP is gained at the rate of 100 per minute to all placed towers, this means towers drafted earlier will have more XP. Tower XP per-level requirements formulas can be different for each tomer (some towers could gain levels more quickly than others). (Level is shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower (which means the same creep could scale levels quicker or slower based on the tower it's paired with).
+- **Star Levels** - Purchased via Wood (starts at 1, maxes at 3 per tower) the star count represents the wave spawn quantity of creeps from that tower.
+- **Hero levels** - XP is gained at the rate of 100 per wave to all placed towers, this means towers drafted earlier will have more XP. Tower XP per-level requirements formulas can be different for each tomer (some towers could gain levels more quickly than others). (Level is shown as a floating # indicator above the head by the health bar). The hero level is granted to the creep spawned by that tower (which means the same creep could scale levels quicker or slower based on the tower it's paired with) and also the soulbound item in the creep's inventory gains a stack per hero level which acts like owning multiple copies of the item granting its effects multiple times.
+	A typical tower would require 500 XP + 25% per level to gain the next level (tunable)
 	The base RPG stats all have per-level scaling which have different formulas per unit and per ability, which in turn makes a higher level entity better at its role. Examples: Creeps could gain health or resistance or movement speed. Towers could gain attack speed or penetration or mana or mana regen. Aura abilities could gain a larger multiplier. Slow abilities could gain an increased duration.
 - **Damage Targeting** - Tower attacks and abilities have a simple deterministic targeting formula which filters for closest targetable unit in range, then continues attacking that same unit until it is no longer in range, then picks a new target using the same selection criteria. The same targeting is done for combat abilities and regular attacks. Activateable friendly abilities do the same to closest allied tower in range. Abilities can have custom scripted targeting as determined by the designer during implementation.
 - **Abilities are auto-cast** - Units don't accept orders. No ability to micro-manage individual units or towers.
@@ -213,31 +220,17 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 
 ---
 
-## Losing: too many creeps alive
+## Losing: too many leaked creeps
 
-- **The only failure state is overflow:** too many live creeps in your zone. No base health, no lives
-  counter, no destroying towers.
-- **The limit is relative, never a fixed number.** On a 1 second timer your team's count of live creeps is compared with
-  the average across the other teams still in the match, and the team furthest above that average is the outlier.
-  It only actually loses once it sits a full 100% above that average for 60 seconds but gives warnings as it approaches that measurement.
-  What eliminates you is killing creeps significantly slower than the rest of the table. (This makes the skill level automatically adjust to the players and game state and game patches rather than having a fixed creep count per round, because although an unskilled player may have more creeps, as long as they're competing against other unskilled players they will be safe but paired against a skilled player they will be eliminated)
-- **The outlier rule is deliberate.** It behaves like removing statistical outliers: the worst board is the
-  one that gets cut, not everybody who is having a bad round.
-- **Eliminated players leave the average.** Two badly leaking teams partly protect each other, because
-  together they drag the average up; it takes an extreme gap to lose two teams at once. Take one out and
-  the average is recalculated without it, so the next worst team is now the outlier and the pressure on
-  them goes up immediately.
-- **Overrun happens through accumulation**, and cannot occur before the 1st boss at round 5. No warnings are
-  shown during those early rounds.
-- **Warning:** The 60 seconds countdown timer starts as soon as a team coresses the treshold of 100% or higher count compared to the average. It continues to countdown every second they remain above the threshold. If at any point they drop below the threshold, the countdown resets back to 60. The warning does not show until they've been above the threshold for 15 seconds. At that point an overrun countdown is shown in color-coded text. Yellow for 45 seconds left, Orange for 30 seconds left, Red for 15 seconds left. At 0 seconds left the team is eliminated.
-- **TBD** **Risk** If all players are constantly leaking and unable to kill, the game FPS will become unplayable due to too many creeps but no player will ever be eliminated since overrun is equally balanced.
+- **The only failure state is overflow:** A lives counter is tracked per team, starting at 50 max (tunable). Each leak decrements your lives by 1. The same creep can leak and decrement the lives multiple times if it continues circulating the maze without being killed, each subsequent leak doubles the lives lost. Each time you kill a creep you regain 1 life, but it can't go above the max.
+- **Warning:** The lives counter changes color as a warning threshold. Default color is White. Yellow for 75%, Orange for 50%, Red for 25%. At 0 lives left the team is eliminated. No tie-breaker rule is necessary if both teams are eliminated at the same tick, it can be non-deterministic and it's not important which team is selected as the winner.
 
 ---
 
 ## Teams: you win or die together
 
 - **A team counts as one player for the purposes of losing.** Their live creeps are pooled into a single number and compared with the average as a single number, and the team is eliminated as a whole.
-- **Losing clears every zone that team owns and stops its future spawns:** creeps the team had already sent keep walking the circuit until somebody kills them. The eliminated team drops out of the average, so the survivors re-average against each other.
+- **Losing clears every zone that team owns and stops its future spawns:** creeps the team had already sent keep walking the circuit until somebody kills them.
 - **Last team standing wins.** Teams are ranked as a team, in reverse order of elimination.
 
 ---
@@ -245,7 +238,7 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 ## Leaks
 
 - **A leak is a creep leaving your zone alive.** It does not cost you health or points directly.
-- **The creep's owner gets a small bonus gold bounty when it leaks**
+- **The creep's owner gets a small bonus bounty when it leaks**
 - **An unkillable creep keeps paying on every lap.** This is intentional: leak bounty is unbounded, so a creep
   your maze cannot kill is a permanent income leak to its owner and a permanent stain on your streak.
 
@@ -299,5 +292,5 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 | Towers per player at the end | ~15 |
 | Build spots per zone | ~25 |
 | Abilities per entity | 1 — activatable via combo trait |
-| Creeps per wave, per player, wave 30 | ~50 |
-| Live creeps near the end | ~250 total across all zones — the number the tuning aims at, not a cap |
+| Creeps per wave, per player, wave 30 | ~30 |
+| Live creeps near the end | ~150 total across all zones — the number the tuning aims at, not a cap |
