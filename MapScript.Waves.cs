@@ -188,23 +188,19 @@ public partial class MapScript
     }
 
     /// <summary>
-    /// Points every live player at one enemy zone. Walking the ring from a player's own zone alone would pile both
-    /// members of a team onto the first enemy zone and leave the enemy's other zones with nothing to shoot; handing the
-    /// zone to the enemy that already has the fewest attackers spreads a team across the other team, and because the
-    /// ring order breaks every tie a free-for-all still gets its 0 -> 1 -> 2 -> 3 -> 0 ring.
+    /// Gives every live player one designated target: the next opponent in seat order, walking the ring past every ally
+    /// and every emptied zone. In free-for-all that is the next seat (0 -> 1 -> 2 -> 3 -> 0); with teams the allies are
+    /// stepped over, so both members of a team face the same enemy maze on the far side of their own seats, and the
+    /// creeps that leak out of it walk on into the teammate's maze.
     /// </summary>
     private void RecomputeTargets()
     {
         foreach (ZoneState zone in _zones)
-            zone.Target = -1;
-
-        foreach (ZoneState zone in _zones)
         {
+            zone.Target = -1;
             if (zone.Eliminated)
                 continue;
 
-            int best = -1;
-            int bestLoad = int.MaxValue;
             for (int offset = 1; offset <= ZoneCount; offset++)
             {
                 int candidate = (zone.Zone + offset) % ZoneCount;
@@ -212,21 +208,9 @@ public partial class MapScript
                 if (other == null || other.Eliminated || other.Team == zone.Team)
                     continue;
 
-                int load = 0;
-                foreach (ZoneState attacker in _zones)
-                {
-                    if (attacker.Target == candidate)
-                        load++;
-                }
-
-                if (load < bestLoad)
-                {
-                    bestLoad = load;
-                    best = candidate;
-                }
+                zone.Target = candidate;
+                break;
             }
-
-            zone.Target = best;
         }
     }
 

@@ -138,6 +138,7 @@ public partial class MapScript
         text.Append("zone=").Append(zone.Zone);
         text.Append(" seat=").Append(zone.Index);
         text.Append(" team=").Append(zone.Team);
+        text.Append(" target=").Append(zone.Target);
         text.Append(" computer=").Append(player.IsComputer ? 1 : 0);
         text.Append(" active=").Append(player.IsActive ? 1 : 0);
         text.Append(" lives=").Append(zone.Lives);
@@ -187,6 +188,13 @@ public partial class MapScript
 
         text.Append(" creeps=").Append(creeps);
         text.Append(" towers=").Append(towers);
+        text.Append(" targets=");
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated)
+                continue;
+            text.Append(zone.Zone).Append('>').Append(zone.Target).Append(',');
+        }
         text.Append(" boss=").Append(_boss.Alive ? 1 : 0);
         text.Append(" bossPool=").Append((int)_boss.Pool);
         text.Append(" bossCopies=").Append(_boss.Copies.Count);
