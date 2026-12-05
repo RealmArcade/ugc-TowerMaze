@@ -48,14 +48,14 @@ COMPONENT_OFFSETS = {
     "ModelScale": 1649664,
     "MovementStats": 1387520,
     "PlayerDamageEffectiveness": 1784320,
-    "PlayerPopulation": 1750116,
+    "PlayerPopulation": 1749284,
     "PlayerResources": 1747968,
     "Position": 273408,
     "PreviousPosition": 371712,
     "PreviousRotationY": 1715200,
     "Resistances": 1321984,
     "RotationY": 1682432,
-    "ScriptPlayer": 1749216,
+    "ScriptPlayer": 1748384,
     "UnitOwnerPlayer": 1551360,
 }
 
@@ -70,7 +70,7 @@ COMPONENT_SIZES = {
     "MovementStats": 20,
     "PlayerDamageEffectiveness": 100,
     "PlayerPopulation": 8,
-    "PlayerResources": 48,
+    "PlayerResources": 16,
     "Position": 12,
     "PreviousPosition": 12,
     "PreviousRotationY": 4,
@@ -150,6 +150,7 @@ HANDLE_TYPES = {
             { "name": "Index", "kind": "value", "type": "int" },
             { "name": "Id", "kind": "value", "type": "int" },
             { "name": "IsComputer", "kind": "component", "type": "bool", "component": "ScriptPlayer", "component_id": 33, "sub_offset": 13, "default": False },
+            { "name": "BotDifficulty", "kind": "component", "type": "int", "component": "ScriptPlayer", "component_id": 33, "sub_offset": 15, "default": 0 },
             { "name": "Team", "kind": "component", "type": "int", "component": "ScriptPlayer", "component_id": 33, "sub_offset": 16, "default": 0 },
             { "name": "Gold", "kind": "component", "type": "int", "component": "PlayerResources", "component_id": 71, "index_offset": 1, "default": 0 },
             { "name": "Wood", "kind": "component", "type": "int", "component": "PlayerResources", "component_id": 71, "sub_offset": 4, "index_offset": 1, "default": 0 },
@@ -210,7 +211,7 @@ HANDLE_TYPES = {
             { "name": "Name", "kind": "host", "type": "string" },
             { "name": "Player", "kind": "component", "type": "int", "component": "UnitOwnerPlayer", "component_id": 39, "requires_alive": True, "default": -1 },
             { "name": "Level", "kind": "component", "type": "int", "component": "Level", "component_id": 108, "requires_alive": True, "default": 0 },
-            { "name": "Experience", "kind": "component", "type": "float", "component": "Experience", "component_id": 106, "requires_alive": True, "default": 0 },
+            { "name": "Experience", "kind": "component", "type": "int", "component": "Experience", "component_id": 106, "requires_alive": True, "default": 0 },
             { "name": "Scale", "kind": "component", "type": "float", "component": "ModelScale", "component_id": 110, "requires_alive": True, "default": 1 },
             { "name": "Invulnerable", "kind": "tag", "type": "bool", "component": "Invulnerable", "component_id": 99, "requires_alive": True, "tags": ["Invulnerable"], "tag_ids": [99], "default": False },
             { "name": "AnimationsFrozen", "kind": "tag", "type": "bool", "component": "AnimationsFrozen", "component_id": 127, "requires_alive": True, "tags": ["AnimationsFrozen"], "tag_ids": [127], "default": False },
@@ -262,7 +263,7 @@ HOST_TYPES = {
 
 # Generated debugger script metadata
 REALM_LLDB_SCRIPT_VERSION = "1"
-REALM_LLDB_SCRIPT_HASH = "9f1594e9592b15151644ff9803ed70e8aa19fa3697e3b47d85ddaf6af687a0a4"
+REALM_LLDB_SCRIPT_HASH = "01f7fdfda61237d991100a5a5e7cb28b5545e60ef89d0addeb002112872a3f42"
 REALM_LLDB_SOURCE_COMMIT = "unknown"
 
 INSPECTION_REQUIRES_THREADS = "Inspection requires threads to execute. Copy value to local variable to inspect"

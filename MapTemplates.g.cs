@@ -226,6 +226,7 @@ public static class AbilityIds
 	public const string RerollTowers = "ability/reroll_towers";
 	public const string RerollCreeps = "ability/reroll_creeps";
 	public const string BuildBlueprint = "ability/build_blueprint";
+	public const string SwapTowers = "ability/swap_towers";
 }
 
 public static class WeaponIds

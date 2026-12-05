@@ -186,136 +186,136 @@
     },
     {
       "Name": "Zone1_Platform1_Build1",
-      "MinX": -110.0,
+      "MinX": -110,
       "MinZ": 34.5,
-      "MaxX": -98.0,
+      "MaxX": -98,
       "MaxZ": 46.5
     },
     {
       "Name": "Zone1_Platform1_Build2",
-      "MinX": -110.0,
-      "MinZ": 49.0,
-      "MaxX": -98.0,
-      "MaxZ": 61.0
+      "MinX": -110,
+      "MinZ": 49,
+      "MaxX": -98,
+      "MaxZ": 61
     },
     {
       "Name": "Zone1_Platform1_Build3",
-      "MinX": -110.0,
+      "MinX": -110,
       "MinZ": 63.5,
-      "MaxX": -98.0,
+      "MaxX": -98,
       "MaxZ": 75.5
     },
     {
       "Name": "Zone1_Platform2_Build1",
-      "MinX": -142.0,
+      "MinX": -142,
       "MinZ": 51.333,
-      "MaxX": -130.0,
+      "MaxX": -130,
       "MaxZ": 63.333
     },
     {
       "Name": "Zone1_Platform2_Build2",
-      "MinX": -142.0,
+      "MinX": -142,
       "MinZ": 64.667,
-      "MaxX": -130.0,
+      "MaxX": -130,
       "MaxZ": 76.667
     },
     {
       "Name": "Zone1_Platform3_Build1",
-      "MinX": -78.0,
-      "MinZ": 52.0,
-      "MaxX": -66.0,
-      "MaxZ": 64.0
+      "MinX": -78,
+      "MinZ": 52,
+      "MaxX": -66,
+      "MaxZ": 64
     },
     {
       "Name": "Zone1_Platform3_Build2",
       "MinX": -76.667,
-      "MinZ": 66.0,
+      "MinZ": 66,
       "MaxX": -64.667,
-      "MaxZ": 78.0
+      "MaxZ": 78
     },
     {
       "Name": "Zone1_Platform3_Build3",
       "MinX": -63.333,
-      "MinZ": 66.0,
+      "MinZ": 66,
       "MaxX": -51.333,
-      "MaxZ": 78.0
+      "MaxZ": 78
     },
     {
       "Name": "Zone1_Platform4_Build1",
-      "MinX": -158.0,
-      "MinZ": 98.0,
-      "MaxX": -146.0,
-      "MaxZ": 110.0
+      "MinX": -158,
+      "MinZ": 98,
+      "MaxX": -146,
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform4_Build2",
-      "MinX": -144.0,
-      "MinZ": 98.0,
-      "MaxX": -132.0,
-      "MaxZ": 110.0
+      "MinX": -144,
+      "MinZ": 98,
+      "MaxX": -132,
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform5_Build1",
-      "MinX": -110.0,
-      "MinZ": 98.0,
-      "MaxX": -98.0,
-      "MaxZ": 110.0
+      "MinX": -110,
+      "MinZ": 98,
+      "MaxX": -98,
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform6_Build1",
       "MinX": -75.5,
-      "MinZ": 98.0,
+      "MinZ": 98,
       "MaxX": -63.5,
-      "MaxZ": 110.0
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform6_Build2",
-      "MinX": -61.0,
-      "MinZ": 98.0,
-      "MaxX": -49.0,
-      "MaxZ": 110.0
+      "MinX": -61,
+      "MinZ": 98,
+      "MaxX": -49,
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform6_Build3",
       "MinX": -46.5,
-      "MinZ": 98.0,
+      "MinZ": 98,
       "MaxX": -34.5,
-      "MaxZ": 110.0
+      "MaxZ": 110
     },
     {
       "Name": "Zone1_Platform7_Build1",
-      "MinX": -142.0,
-      "MinZ": 132.0,
-      "MaxX": -130.0,
-      "MaxZ": 144.0
+      "MinX": -142,
+      "MinZ": 132,
+      "MaxX": -130,
+      "MaxZ": 144
     },
     {
       "Name": "Zone1_Platform7_Build2",
-      "MinX": -142.0,
-      "MinZ": 146.0,
-      "MaxX": -130.0,
-      "MaxZ": 158.0
+      "MinX": -142,
+      "MinZ": 146,
+      "MaxX": -130,
+      "MaxZ": 158
     },
     {
       "Name": "Zone1_Platform7_Build3",
-      "MinX": -142.0,
-      "MinZ": 160.0,
-      "MaxX": -130.0,
-      "MaxZ": 172.0
+      "MinX": -142,
+      "MinZ": 160,
+      "MaxX": -130,
+      "MaxZ": 172
     },
     {
       "Name": "Zone1_Platform8_Build1",
-      "MinX": -110.0,
-      "MinZ": 132.0,
-      "MaxX": -98.0,
-      "MaxZ": 144.0
+      "MinX": -110,
+      "MinZ": 132,
+      "MaxX": -98,
+      "MaxZ": 144
     },
     {
       "Name": "Zone1_Platform8_Build2",
-      "MinX": -110.0,
-      "MinZ": 146.0,
-      "MaxX": -98.0,
-      "MaxZ": 158.0
+      "MinX": -110,
+      "MinZ": 146,
+      "MaxX": -98,
+      "MaxZ": 158
     },
     {
       "Name": "Zone1_Platform9_Build1",
@@ -445,101 +445,101 @@
     },
     {
       "Name": "Zone2_Platform1_Build1",
-      "MinX": 98.0,
+      "MinX": 98,
       "MinZ": 34.5,
-      "MaxX": 110.0,
+      "MaxX": 110,
       "MaxZ": 46.5
     },
     {
       "Name": "Zone2_Platform1_Build2",
-      "MinX": 98.0,
-      "MinZ": 49.0,
-      "MaxX": 110.0,
-      "MaxZ": 61.0
+      "MinX": 98,
+      "MinZ": 49,
+      "MaxX": 110,
+      "MaxZ": 61
     },
     {
       "Name": "Zone2_Platform1_Build3",
-      "MinX": 98.0,
+      "MinX": 98,
       "MinZ": 63.5,
-      "MaxX": 110.0,
+      "MaxX": 110,
       "MaxZ": 75.5
     },
     {
       "Name": "Zone2_Platform2_Build1",
-      "MinX": 66.0,
-      "MinZ": 52.0,
-      "MaxX": 78.0,
-      "MaxZ": 64.0
+      "MinX": 66,
+      "MinZ": 52,
+      "MaxX": 78,
+      "MaxZ": 64
     },
     {
       "Name": "Zone2_Platform2_Build2",
       "MinX": 51.333,
-      "MinZ": 66.0,
+      "MinZ": 66,
       "MaxX": 63.333,
-      "MaxZ": 78.0
+      "MaxZ": 78
     },
     {
       "Name": "Zone2_Platform2_Build3",
       "MinX": 64.667,
-      "MinZ": 66.0,
+      "MinZ": 66,
       "MaxX": 76.667,
-      "MaxZ": 78.0
+      "MaxZ": 78
     },
     {
       "Name": "Zone2_Platform3_Build1",
-      "MinX": 130.0,
+      "MinX": 130,
       "MinZ": 51.333,
-      "MaxX": 142.0,
+      "MaxX": 142,
       "MaxZ": 63.333
     },
     {
       "Name": "Zone2_Platform3_Build2",
-      "MinX": 130.0,
+      "MinX": 130,
       "MinZ": 64.667,
-      "MaxX": 142.0,
+      "MaxX": 142,
       "MaxZ": 76.667
     },
     {
       "Name": "Zone2_Platform4_Build1",
       "MinX": 34.5,
-      "MinZ": 98.0,
+      "MinZ": 98,
       "MaxX": 46.5,
-      "MaxZ": 110.0
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform4_Build2",
-      "MinX": 49.0,
-      "MinZ": 98.0,
-      "MaxX": 61.0,
-      "MaxZ": 110.0
+      "MinX": 49,
+      "MinZ": 98,
+      "MaxX": 61,
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform4_Build3",
       "MinX": 63.5,
-      "MinZ": 98.0,
+      "MinZ": 98,
       "MaxX": 75.5,
-      "MaxZ": 110.0
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform5_Build1",
-      "MinX": 98.0,
-      "MinZ": 98.0,
-      "MaxX": 110.0,
-      "MaxZ": 110.0
+      "MinX": 98,
+      "MinZ": 98,
+      "MaxX": 110,
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform6_Build1",
-      "MinX": 132.0,
-      "MinZ": 98.0,
-      "MaxX": 144.0,
-      "MaxZ": 110.0
+      "MinX": 132,
+      "MinZ": 98,
+      "MaxX": 144,
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform6_Build2",
-      "MinX": 146.0,
-      "MinZ": 98.0,
-      "MaxX": 158.0,
-      "MaxZ": 110.0
+      "MinX": 146,
+      "MinZ": 98,
+      "MaxX": 158,
+      "MaxZ": 110
     },
     {
       "Name": "Zone2_Platform7_Build1",
@@ -571,38 +571,38 @@
     },
     {
       "Name": "Zone2_Platform8_Build1",
-      "MinX": 98.0,
-      "MinZ": 132.0,
-      "MaxX": 110.0,
-      "MaxZ": 144.0
+      "MinX": 98,
+      "MinZ": 132,
+      "MaxX": 110,
+      "MaxZ": 144
     },
     {
       "Name": "Zone2_Platform8_Build2",
-      "MinX": 98.0,
-      "MinZ": 146.0,
-      "MaxX": 110.0,
-      "MaxZ": 158.0
+      "MinX": 98,
+      "MinZ": 146,
+      "MaxX": 110,
+      "MaxZ": 158
     },
     {
       "Name": "Zone2_Platform9_Build1",
-      "MinX": 130.0,
-      "MinZ": 132.0,
-      "MaxX": 142.0,
-      "MaxZ": 144.0
+      "MinX": 130,
+      "MinZ": 132,
+      "MaxX": 142,
+      "MaxZ": 144
     },
     {
       "Name": "Zone2_Platform9_Build2",
-      "MinX": 130.0,
-      "MinZ": 146.0,
-      "MaxX": 142.0,
-      "MaxZ": 158.0
+      "MinX": 130,
+      "MinZ": 146,
+      "MaxX": 142,
+      "MaxZ": 158
     },
     {
       "Name": "Zone2_Platform9_Build3",
-      "MinX": 130.0,
-      "MinZ": 160.0,
-      "MaxX": 142.0,
-      "MaxZ": 172.0
+      "MinX": 130,
+      "MinZ": 160,
+      "MaxX": 142,
+      "MaxZ": 172
     },
     {
       "Name": "Zone2_Spawn",
@@ -704,38 +704,38 @@
     },
     {
       "Name": "Zone3_Platform1_Build1",
-      "MinX": 130.0,
-      "MinZ": -172.0,
-      "MaxX": 142.0,
-      "MaxZ": -160.0
+      "MinX": 130,
+      "MinZ": -172,
+      "MaxX": 142,
+      "MaxZ": -160
     },
     {
       "Name": "Zone3_Platform1_Build2",
-      "MinX": 130.0,
-      "MinZ": -158.0,
-      "MaxX": 142.0,
-      "MaxZ": -146.0
+      "MinX": 130,
+      "MinZ": -158,
+      "MaxX": 142,
+      "MaxZ": -146
     },
     {
       "Name": "Zone3_Platform1_Build3",
-      "MinX": 130.0,
-      "MinZ": -144.0,
-      "MaxX": 142.0,
-      "MaxZ": -132.0
+      "MinX": 130,
+      "MinZ": -144,
+      "MaxX": 142,
+      "MaxZ": -132
     },
     {
       "Name": "Zone3_Platform2_Build1",
-      "MinX": 98.0,
-      "MinZ": -158.0,
-      "MaxX": 110.0,
-      "MaxZ": -146.0
+      "MinX": 98,
+      "MinZ": -158,
+      "MaxX": 110,
+      "MaxZ": -146
     },
     {
       "Name": "Zone3_Platform2_Build2",
-      "MinX": 98.0,
-      "MinZ": -144.0,
-      "MaxX": 110.0,
-      "MaxZ": -132.0
+      "MinX": 98,
+      "MinZ": -144,
+      "MaxX": 110,
+      "MaxZ": -132
     },
     {
       "Name": "Zone3_Platform3_Build1",
@@ -768,99 +768,99 @@
     {
       "Name": "Zone3_Platform4_Build1",
       "MinX": 34.5,
-      "MinZ": -110.0,
+      "MinZ": -110,
       "MaxX": 46.5,
-      "MaxZ": -98.0
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform4_Build2",
-      "MinX": 49.0,
-      "MinZ": -110.0,
-      "MaxX": 61.0,
-      "MaxZ": -98.0
+      "MinX": 49,
+      "MinZ": -110,
+      "MaxX": 61,
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform4_Build3",
       "MinX": 63.5,
-      "MinZ": -110.0,
+      "MinZ": -110,
       "MaxX": 75.5,
-      "MaxZ": -98.0
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform5_Build1",
-      "MinX": 98.0,
-      "MinZ": -110.0,
-      "MaxX": 110.0,
-      "MaxZ": -98.0
+      "MinX": 98,
+      "MinZ": -110,
+      "MaxX": 110,
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform6_Build1",
-      "MinX": 132.0,
-      "MinZ": -110.0,
-      "MaxX": 144.0,
-      "MaxZ": -98.0
+      "MinX": 132,
+      "MinZ": -110,
+      "MaxX": 144,
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform6_Build2",
-      "MinX": 146.0,
-      "MinZ": -110.0,
-      "MaxX": 158.0,
-      "MaxZ": -98.0
+      "MinX": 146,
+      "MinZ": -110,
+      "MaxX": 158,
+      "MaxZ": -98
     },
     {
       "Name": "Zone3_Platform7_Build1",
       "MinX": 51.333,
-      "MinZ": -78.0,
+      "MinZ": -78,
       "MaxX": 63.333,
-      "MaxZ": -66.0
+      "MaxZ": -66
     },
     {
       "Name": "Zone3_Platform7_Build2",
       "MinX": 64.667,
-      "MinZ": -78.0,
+      "MinZ": -78,
       "MaxX": 76.667,
-      "MaxZ": -66.0
+      "MaxZ": -66
     },
     {
       "Name": "Zone3_Platform7_Build3",
-      "MinX": 66.0,
-      "MinZ": -64.0,
-      "MaxX": 78.0,
-      "MaxZ": -52.0
+      "MinX": 66,
+      "MinZ": -64,
+      "MaxX": 78,
+      "MaxZ": -52
     },
     {
       "Name": "Zone3_Platform8_Build1",
-      "MinX": 98.0,
+      "MinX": 98,
       "MinZ": -75.5,
-      "MaxX": 110.0,
+      "MaxX": 110,
       "MaxZ": -63.5
     },
     {
       "Name": "Zone3_Platform8_Build2",
-      "MinX": 98.0,
-      "MinZ": -61.0,
-      "MaxX": 110.0,
-      "MaxZ": -49.0
+      "MinX": 98,
+      "MinZ": -61,
+      "MaxX": 110,
+      "MaxZ": -49
     },
     {
       "Name": "Zone3_Platform8_Build3",
-      "MinX": 98.0,
+      "MinX": 98,
       "MinZ": -46.5,
-      "MaxX": 110.0,
+      "MaxX": 110,
       "MaxZ": -34.5
     },
     {
       "Name": "Zone3_Platform9_Build1",
-      "MinX": 130.0,
+      "MinX": 130,
       "MinZ": -76.667,
-      "MaxX": 142.0,
+      "MaxX": 142,
       "MaxZ": -64.667
     },
     {
       "Name": "Zone3_Platform9_Build2",
-      "MinX": 130.0,
+      "MinX": 130,
       "MinZ": -63.333,
-      "MaxX": 142.0,
+      "MaxX": 142,
       "MaxZ": -51.333
     },
     {
@@ -963,38 +963,38 @@
     },
     {
       "Name": "Zone4_Platform1_Build1",
-      "MinX": -142.0,
-      "MinZ": -172.0,
-      "MaxX": -130.0,
-      "MaxZ": -160.0
+      "MinX": -142,
+      "MinZ": -172,
+      "MaxX": -130,
+      "MaxZ": -160
     },
     {
       "Name": "Zone4_Platform1_Build2",
-      "MinX": -142.0,
-      "MinZ": -158.0,
-      "MaxX": -130.0,
-      "MaxZ": -146.0
+      "MinX": -142,
+      "MinZ": -158,
+      "MaxX": -130,
+      "MaxZ": -146
     },
     {
       "Name": "Zone4_Platform1_Build3",
-      "MinX": -142.0,
-      "MinZ": -144.0,
-      "MaxX": -130.0,
-      "MaxZ": -132.0
+      "MinX": -142,
+      "MinZ": -144,
+      "MaxX": -130,
+      "MaxZ": -132
     },
     {
       "Name": "Zone4_Platform2_Build1",
-      "MinX": -110.0,
-      "MinZ": -158.0,
-      "MaxX": -98.0,
-      "MaxZ": -146.0
+      "MinX": -110,
+      "MinZ": -158,
+      "MaxX": -98,
+      "MaxZ": -146
     },
     {
       "Name": "Zone4_Platform2_Build2",
-      "MinX": -110.0,
-      "MinZ": -144.0,
-      "MaxX": -98.0,
-      "MaxZ": -132.0
+      "MinX": -110,
+      "MinZ": -144,
+      "MaxX": -98,
+      "MaxZ": -132
     },
     {
       "Name": "Zone4_Platform3_Build1",
@@ -1026,101 +1026,101 @@
     },
     {
       "Name": "Zone4_Platform4_Build1",
-      "MinX": -158.0,
-      "MinZ": -110.0,
-      "MaxX": -146.0,
-      "MaxZ": -98.0
+      "MinX": -158,
+      "MinZ": -110,
+      "MaxX": -146,
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform4_Build2",
-      "MinX": -144.0,
-      "MinZ": -110.0,
-      "MaxX": -132.0,
-      "MaxZ": -98.0
+      "MinX": -144,
+      "MinZ": -110,
+      "MaxX": -132,
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform5_Build1",
-      "MinX": -110.0,
-      "MinZ": -110.0,
-      "MaxX": -98.0,
-      "MaxZ": -98.0
+      "MinX": -110,
+      "MinZ": -110,
+      "MaxX": -98,
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform6_Build1",
       "MinX": -75.5,
-      "MinZ": -110.0,
+      "MinZ": -110,
       "MaxX": -63.5,
-      "MaxZ": -98.0
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform6_Build2",
-      "MinX": -61.0,
-      "MinZ": -110.0,
-      "MaxX": -49.0,
-      "MaxZ": -98.0
+      "MinX": -61,
+      "MinZ": -110,
+      "MaxX": -49,
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform6_Build3",
       "MinX": -46.5,
-      "MinZ": -110.0,
+      "MinZ": -110,
       "MaxX": -34.5,
-      "MaxZ": -98.0
+      "MaxZ": -98
     },
     {
       "Name": "Zone4_Platform7_Build1",
-      "MinX": -142.0,
+      "MinX": -142,
       "MinZ": -76.667,
-      "MaxX": -130.0,
+      "MaxX": -130,
       "MaxZ": -64.667
     },
     {
       "Name": "Zone4_Platform7_Build2",
-      "MinX": -142.0,
+      "MinX": -142,
       "MinZ": -63.333,
-      "MaxX": -130.0,
+      "MaxX": -130,
       "MaxZ": -51.333
     },
     {
       "Name": "Zone4_Platform8_Build1",
-      "MinX": -110.0,
+      "MinX": -110,
       "MinZ": -75.5,
-      "MaxX": -98.0,
+      "MaxX": -98,
       "MaxZ": -63.5
     },
     {
       "Name": "Zone4_Platform8_Build2",
-      "MinX": -110.0,
-      "MinZ": -61.0,
-      "MaxX": -98.0,
-      "MaxZ": -49.0
+      "MinX": -110,
+      "MinZ": -61,
+      "MaxX": -98,
+      "MaxZ": -49
     },
     {
       "Name": "Zone4_Platform8_Build3",
-      "MinX": -110.0,
+      "MinX": -110,
       "MinZ": -46.5,
-      "MaxX": -98.0,
+      "MaxX": -98,
       "MaxZ": -34.5
     },
     {
       "Name": "Zone4_Platform9_Build1",
       "MinX": -76.667,
-      "MinZ": -78.0,
+      "MinZ": -78,
       "MaxX": -64.667,
-      "MaxZ": -66.0
+      "MaxZ": -66
     },
     {
       "Name": "Zone4_Platform9_Build2",
       "MinX": -63.333,
-      "MinZ": -78.0,
+      "MinZ": -78,
       "MaxX": -51.333,
-      "MaxZ": -66.0
+      "MaxZ": -66
     },
     {
       "Name": "Zone4_Platform9_Build3",
-      "MinX": -78.0,
-      "MinZ": -64.0,
-      "MaxX": -66.0,
-      "MaxZ": -52.0
+      "MinX": -78,
+      "MinZ": -64,
+      "MaxX": -66,
+      "MaxZ": -52
     },
     {
       "Name": "Zone4_Spawn",
