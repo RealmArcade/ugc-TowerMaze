@@ -12,7 +12,7 @@ namespace Realm.Maps;
 internal static class BuildSpots
 {
     /// <summary>How many build coordinates each zone carries, so a gap in the terrain is reported rather than skipped.</summary>
-    private static readonly int[] Counts = [24, 25, 25, 24];
+    private static readonly int[] Counts = [25, 25, 25, 25];
 
     /// <summary>Finds a zone’s build locations by reading its authored coordinates; an index the board never uses answers none.</summary>
     public static Vector2[] Of(IGameAPI api, int zone)
