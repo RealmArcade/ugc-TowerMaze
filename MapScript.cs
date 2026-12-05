@@ -86,6 +86,7 @@ public partial class MapScript : IWasmModule
         public float FoodTimer = FoodBaseInterval;
         public float FoodInterval = FoodBaseInterval;
         public float AiTimer;
+        public float AiFoodDelay = -1f;
         public int StarPurchases;
         public readonly int[] Traits = new int[4];
         public readonly bool[] DraftedTowers = new bool[MapContent.Towers.Length];

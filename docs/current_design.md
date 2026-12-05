@@ -272,6 +272,8 @@ The board has to be read at a glance, mid-fight, without a tooltip or a spreadsh
 - **One to four players**, in free-for-all, teams, or co-op. Every rule above is written for any
   number of zones; player count only changes the seating.
 - **AI plays by exactly the same rules as a person.** It is a normal opponent, not a special mode.
+- **A harder seat answers faster.** The lobby's bot difficulty only sets how long a computer sits on food before
+  raising a tower: 60 seconds on Easy, 30 on Medium and 15 on Hard. Costs, draft odds and creeps are unchanged.
 - **Co-op is the same game against AI** instead of against humans. No rule changes.
 
 ---
@@ -319,7 +321,7 @@ The engine fields each column is allowed to lean on, so a row can be filled in w
 |---|---|
 | Body and stat lean | `MaxHp`, `Armor`, `MagicResistance`, `Speed`, `HpRegen`, `CollisionCircle`, `PushPriority`, and the six attributes `Strength` / `Agility` / `Vitality` / `Intelligence` / `Wisdom` / `Fortune` |
 | Ground or flying | `MovementType` and `PathingType` on the creep; the tower's `Targets` decides whether it can answer it at all |
-| Scaling per hero level | `LevelGrowth` (a per-level gain for each attribute plus `BountyMultiplierPerLevel`), `MaxLevel`, `ExperiencePerLevel` on the tower |
+| Scaling per hero level | `LevelGrowth` (a per-level gain for each attribute plus `BountyMultiplierPerLevel`), `MaxLevel`, `XPRequiredFirstLevel` and `XPRequiredIncreasePercentPerLevel` on the tower |
 | Tower attack | the unit's `Damage` / `Range` / `AttackCooldown`, or a `Weapons` template when the attack needs its own projectile (`ProjectileSpeed`, `TrajectoryType`, `ProjectileModelPath`, impact effect) |
 | Splash | `SplashType` plus the three `Splash…Radius` fields and the three `Splash…Ratio` fields |
 | Control | an ability template with `AreaOfEffectRadius`, `Cooldown`, `TargetRange` and `Effects` |

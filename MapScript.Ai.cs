@@ -14,6 +14,15 @@ public partial class MapScript
     /// <summary>How long a bot waits between drafts, so a full larder is spent one tower at a time.</summary>
     private const float AiDraftDelay = 1f;
 
+    /// <summary>How long an easy bot sits on food it has just been given before it spends any of it.</summary>
+    private const float AiEasyFoodDelay = 60f;
+
+    /// <summary>How long a medium bot sits on food it has just been given before it spends any of it.</summary>
+    private const float AiMediumFoodDelay = 30f;
+
+    /// <summary>How long a hard bot sits on food it has just been given before it spends any of it.</summary>
+    private const float AiHardFoodDelay = 15f;
+
     /// <summary>How close two towers have to be to be holding the same authored build spot.</summary>
     private const float AiTowerSpacing = 2.5f;
 
@@ -27,16 +36,43 @@ public partial class MapScript
             if (zone.Eliminated)
                 continue;
 
+            PlayerId player = api.GetPlayer(zone.Index);
+            if (!player.IsComputer || FreeFood(api, zone.Index) <= 0)
+            {
+                zone.AiFoodDelay = -1f;
+                continue;
+            }
+
+            // A bot that has just been handed food waits out the delay its seat's difficulty states before it spends
+            // any of it, so an easy seat answers a full larder slowly and a hard seat almost at once.
+            if (zone.AiFoodDelay < 0f)
+            {
+                zone.AiFoodDelay = AiFoodDelay(player.BotDifficulty);
+                continue;
+            }
+
+            zone.AiFoodDelay -= delta;
+            if (zone.AiFoodDelay > 0f)
+                continue;
+
             zone.AiTimer -= delta;
             if (zone.AiTimer > 0f)
                 continue;
 
             zone.AiTimer = AiDraftDelay;
-            if (!api.GetPlayer(zone.Index).IsComputer)
-                continue;
-
             TryAiDraft(api, zone);
         }
+    }
+
+    /// <summary>How long a seat waits after being given food before it raises a tower, as its difficulty states.</summary>
+    private static float AiFoodDelay(LobbyBotDifficulty difficulty)
+    {
+        return difficulty switch
+        {
+            LobbyBotDifficulty.Easy => AiEasyFoodDelay,
+            LobbyBotDifficulty.Medium => AiMediumFoodDelay,
+            _ => AiHardFoodDelay
+        };
     }
 
     /// <summary>Spends one spare food on a random tower and its random creep, or does nothing when none is free.</summary>
