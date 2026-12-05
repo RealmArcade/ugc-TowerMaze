@@ -365,9 +365,9 @@ public partial class MapScript : IWasmModule
         UnitId builder = api.SpawnUnitForPlayer("unit/builder_avatar", new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
         zone.Builder = builder;
         ApplySpellBookState(api, builder, false);
-        // The shrine never walks: its spells are cast at a point anywhere in the zone, and freezing its orders leaves the
-        // command grid to the shrine's own cards instead of move and hold sitting in front of them.
-        api.SetUnitCommandsFrozen(builder, true);
+        // The avatar is a unit the player owns and walks where it is told; its shrine cards are cast at a point anywhere
+        // in the zone, so walking never takes a spell away. Freezing its orders to tidy the command grid made every move
+        // order accepted and then ignored, which reads as a broken unit rather than a tidy one.
         api.SetUnitInvulnerable(builder, true);
         api.SetUnitCustomData(builder, "tm_owner", zone.Index.ToString());
 
