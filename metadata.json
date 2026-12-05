@@ -68,8 +68,8 @@
     "Teams": null,
     "Tags": null,
     "MapType": null,
-    "TestAiPlayerCount": null,
-    "TestRandomizeSlots": null,
+    "TestAiPlayerCount": 3,
+    "TestRandomizeSlots": true,
     "TestRandomSeed": null,
     "PlayablePlayerSlots": 4,
     "ShowUnitHealthBar": true,
@@ -4860,7 +4860,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/bolt"],
+        "Weapons": [
+          "weapon/bolt"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -5176,7 +5178,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/orb"],
+        "Weapons": [
+          "weapon/orb"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -5704,7 +5708,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/arrow"],
+        "Weapons": [
+          "weapon/arrow"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -5808,7 +5814,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/shock"],
+        "Weapons": [
+          "weapon/shock"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -6018,7 +6026,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/cannonball"],
+        "Weapons": [
+          "weapon/cannonball"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -6122,7 +6132,9 @@
           "Ground",
           "Air"
         ],
-        "Weapons": ["weapon/shock"],
+        "Weapons": [
+          "weapon/shock"
+        ],
         "ProjectileModelPath": null,
         "Animations": null,
         "ObjectAttachments": null,
@@ -13362,14 +13374,14 @@
       "FoamColorHex": "#D0EBFFB0",
       "MaxDepth": 3,
       "FoamDepth": 0.8,
-      "ShoreFoamReach": 12.4,
+      "ShoreFoamReach": 6,
       "WaveSpeed": 1,
       "WaveStrength": 0.06,
       "UseNormalTexture": false,
       "NormalTexturePath": "",
       "NormalScale": 0.1,
       "FlowDirectionX": 1,
-      "FlowDirectionY": 1.4901161e-08,
+      "FlowDirectionY": 1.4901161E-08,
       "FlowSpeed": 0.5,
       "UseFlowMap": false,
       "FlowMapPath": "",
@@ -13383,8 +13395,8 @@
       "CoreThreshold": 0.8,
       "SubsurfaceColorHex": "#000000FF",
       "SubsurfaceStrength": 0,
-      "SpecularStrength": 0.45,
-      "Roughness": 0.3,
+      "SpecularStrength": 0.25,
+      "Roughness": 0.14999999,
       "UseSurfacePattern": true,
       "UseDetailTexture": false,
       "DetailTexturePath": "",
