@@ -42,7 +42,6 @@ public partial class MapScript : IWasmModule
     private const float SmiteCooldownSeconds = 45f;
     // One swap clock covers every tower a seat owns, so the card is unavailable everywhere until it runs out.
     private const float SwapCooldownSeconds = 60f;
-    private const float SwapTowerRange = 3f;
 
     private const int StartingFood = 2;
     private const float FoodBaseInterval = 20f;
@@ -236,7 +235,7 @@ public partial class MapScript : IWasmModule
         api.OnUnitDied += (victim, killer) => OnUnitDied(api, victim, killer);
         api.OnUnitDamaged += (victim, attacker, damage) => OnUnitDamaged(api, victim, attacker, damage);
         api.OnUnitAttacked += (attacker, target) => OnUnitAttacked(api, attacker, target);
-        api.OnSpellCast += (caster, abilityId, position) => OnSpellCast(api, caster, abilityId, position);
+        api.OnSpellCast += (caster, abilityId, position, target) => OnSpellCast(api, caster, abilityId, position, target);
 
         // A blueprint is the tower's footing: the build command raises one, and the tower it becomes is drafted on it.
         api.OnUnitCreated += unit => OnBlueprintCreated(api, unit);

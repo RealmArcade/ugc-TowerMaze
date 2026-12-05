@@ -12,7 +12,7 @@ namespace Realm.Maps;
 /// </summary>
 public partial class MapScript
 {
-    private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point)
+    private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point, UnitId target)
     {
         if (caster.TemplateID == MapContent.BlueprintBuildingId)
         {
@@ -48,7 +48,7 @@ public partial class MapScript
 
             if (spellId == MapContent.SwapTowersAbility)
             {
-                HandleSwapTowers(api, caster, point);
+                HandleSwapTowers(api, caster, target);
                 return;
             }
 

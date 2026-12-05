@@ -3206,7 +3206,7 @@
         "Damage": 0,
         "Range": 0,
         "Armor": 999,
-        "Speed": 18,
+        "Speed": 30,
         "AttackCooldown": 0,
         "ScanRadius": 0,
         "CostGold": 0,
@@ -10130,7 +10130,8 @@
         "GridX": 2,
         "GridY": 2,
         "Hotkey": null,
-        "Attribution_ImportedFromMap": null
+        "Attribution_ImportedFromMap": null,
+        "TargetType": "ally"
       }
     ],
     "Weapons": [
@@ -13530,7 +13531,7 @@
       "NormalTexturePath": "",
       "NormalScale": 0.1,
       "FlowDirectionX": 1,
-      "FlowDirectionY": 1.4901161E-08,
+      "FlowDirectionY": 1.4901161e-08,
       "FlowSpeed": 0.5,
       "UseFlowMap": false,
       "FlowMapPath": "",

@@ -360,7 +360,7 @@ public partial class MapScript
     /// The seat's swap clock starts on the cast, and every tower it owns carries the cooldown, so one card cast puts the
     /// card on hold across the whole maze rather than on the tower that spent it.
     /// </summary>
-    private void HandleSwapTowers(IGameAPI api, UnitId caster, Vector3 point)
+    private void HandleSwapTowers(IGameAPI api, UnitId caster, UnitId target)
     {
         TowerState? source = TowerOf(caster);
         if (source == null)
@@ -385,14 +385,16 @@ public partial class MapScript
             return;
         }
 
-        TowerState? target = NearestOwnTower(source, point);
-        if (target == null)
+        // The engine names the tower the click landed on, so the swap moves exactly the one the player picked rather
+        // than whichever tower happened to stand closest to the piece of ground the cursor ray hit.
+        TowerState? other = target != UnitId.Invalid ? TowerOf(target) : null;
+        if (other == null || other == source || !other.Active || other.Unit.IsDead || other.Owner != source.Owner)
         {
             api.SendMessageToPlayer(zone.Index, "Point at another of your finished towers to swap places with it.");
             return;
         }
 
-        api.SwapUnitPositions(source.Unit, target.Unit);
+        api.SwapUnitPositions(source.Unit, other.Unit);
         zone.SwapReadyAt = now + SwapCooldownSeconds;
         foreach (TowerState tower in _towers)
         {
@@ -400,31 +402,7 @@ public partial class MapScript
                 api.SetAbilityCooldown(tower.Unit, MapContent.SwapTowersAbility, SwapCooldownSeconds);
         }
 
-        api.SendMessageToPlayer(zone.Index, source.Def.Name + " and " + target.Def.Name + " swapped places.");
-    }
-
-    /// <summary>The seat's own finished tower closest to the click, or null when the click lands on none of them.</summary>
-    private TowerState? NearestOwnTower(TowerState source, Vector3 point)
-    {
-        TowerState? nearest = null;
-        float best = SwapTowerRange * SwapTowerRange;
-        foreach (TowerState tower in _towers)
-        {
-            if (tower == source || !tower.Active || tower.Unit.IsDead || tower.Owner != source.Owner)
-                continue;
-
-            Vector3 at = tower.Unit.Position;
-            float dx = at.X - point.X;
-            float dz = at.Z - point.Z;
-            float distance = (dx * dx) + (dz * dz);
-            if (distance > best)
-                continue;
-
-            best = distance;
-            nearest = tower;
-        }
-
-        return nearest;
+        api.SendMessageToPlayer(zone.Index, source.Def.Name + " and " + other.Def.Name + " swapped places.");
     }
 
     private void BindCreep(IGameAPI api, ZoneState zone, TowerState tower, int creepIndex)
