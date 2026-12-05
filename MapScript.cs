@@ -77,6 +77,7 @@ public partial class MapScript : IWasmModule
         public int Index;
         public int Zone;
         public int Team;
+        public int Target = -1;
         public bool Seated;
         public bool Eliminated;
         public int Lives = StartingLives;
@@ -318,6 +319,7 @@ public partial class MapScript : IWasmModule
         foreach (ZoneState zone in _zones)
             SeatZone(api, zone);
 
+        RecomputeTargets();
         SetupLeaderboard(api);
         api.BroadcastMessage("Tower Maze: build a blueprint where a tower should stand, pick one of its three towers, then draft the creep that turns it on.");
     }

@@ -187,21 +187,60 @@ public partial class MapScript
         }
     }
 
-    /// <summary>The zone this player is pointed at: the next seated zone that is not an ally.</summary>
+    /// <summary>
+    /// Points every live player at one enemy zone. Walking the ring from a player's own zone alone would pile both
+    /// members of a team onto the first enemy zone and leave the enemy's other zones with nothing to shoot; handing the
+    /// zone to the enemy that already has the fewest attackers spreads a team across the other team, and because the
+    /// ring order breaks every tie a free-for-all still gets its 0 -> 1 -> 2 -> 3 -> 0 ring.
+    /// </summary>
+    private void RecomputeTargets()
+    {
+        foreach (ZoneState zone in _zones)
+            zone.Target = -1;
+
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated)
+                continue;
+
+            int best = -1;
+            int bestLoad = int.MaxValue;
+            for (int offset = 1; offset <= ZoneCount; offset++)
+            {
+                int candidate = (zone.Zone + offset) % ZoneCount;
+                ZoneState? other = ZoneByZone(candidate);
+                if (other == null || other.Eliminated || other.Team == zone.Team)
+                    continue;
+
+                int load = 0;
+                foreach (ZoneState attacker in _zones)
+                {
+                    if (attacker.Target == candidate)
+                        load++;
+                }
+
+                if (load < bestLoad)
+                {
+                    bestLoad = load;
+                    best = candidate;
+                }
+            }
+
+            zone.Target = best;
+        }
+    }
+
+    /// <summary>The zone this player is pointed at, or -1 when every other team is gone.</summary>
     private int PickTargetZone(ZoneState zone)
     {
-        for (int offset = 1; offset <= ZoneCount; offset++)
+        ZoneState? target = zone.Target >= 0 ? ZoneByZone(zone.Target) : null;
+        if (target == null || target.Eliminated)
         {
-            int candidate = (zone.Zone + offset) % ZoneCount;
-            ZoneState? other = ZoneByZone(candidate);
-            if (other == null || other.Eliminated)
-                continue;
-            if (other.Team == zone.Team)
-                continue;
-            return candidate;
+            RecomputeTargets();
+            target = zone.Target >= 0 ? ZoneByZone(zone.Target) : null;
         }
 
-        return -1;
+        return target != null && !target.Eliminated ? zone.Target : -1;
     }
 
     /// <summary>
@@ -321,58 +360,112 @@ public partial class MapScript
         api.IssueMoveOrder(creep.Unit, StepPoint(nextZone, 0));
     }
 
+    /// <summary>
+    /// A leak costs the defending team, not one of its zones: the pool is one counter the whole team shares, so a leak
+    /// is subtracted once and every zone of that team states the same number. Spending the last of it clears every zone
+    /// the team owns at once.
+    /// </summary>
     private void ApplyLeakDamage(IGameAPI api, ZoneState defender, int damage)
     {
+        ZoneState? leader = null;
         foreach (ZoneState ally in _zones)
         {
             if (ally.Team != defender.Team || ally.Eliminated)
                 continue;
-            ally.Lives -= damage;
-            api.PingPlayerMinimap(ally.Index, ally.Builder.IsDead ? Vector3.Zero : ally.Builder.Position);
-            if (ally.Lives <= 0)
-                Eliminate(api, ally);
+            leader ??= ally;
         }
+
+        if (leader == null)
+            return;
+
+        leader.Lives = Math.Max(0, leader.Lives - damage);
+        foreach (ZoneState ally in _zones)
+        {
+            if (ally.Team != defender.Team || ally.Eliminated)
+                continue;
+            ally.Lives = leader.Lives;
+            ally.CleanTimer = 0f;
+            ally.Streak = 0;
+            api.PingPlayerMinimap(ally.Index, ally.Builder.IsDead ? Vector3.Zero : ally.Builder.Position);
+        }
+
+        if (leader.Lives <= 0)
+            EliminateTeam(api, defender.Team);
     }
 
     private void UpdateLives(IGameAPI api, float delta)
     {
-        foreach (ZoneState zone in _zones)
+        for (int index = 0; index < _zones.Count; index++)
         {
+            ZoneState zone = _zones[index];
             if (zone.Eliminated)
                 continue;
+
+            // One clock and one counter answer for a whole team, so only its first live zone runs the regen.
+            bool firstOfTeam = true;
+            for (int other = 0; other < index; other++)
+            {
+                if (!_zones[other].Eliminated && _zones[other].Team == zone.Team)
+                {
+                    firstOfTeam = false;
+                    break;
+                }
+            }
+
+            if (!firstOfTeam)
+                continue;
+
             zone.CleanTimer += delta;
             if (zone.CleanTimer < LivesRegenSeconds)
                 continue;
             zone.CleanTimer -= LivesRegenSeconds;
             int heal = Math.Max(1, (int)(StartingLives * LivesRegenFraction));
             zone.Lives = Math.Min(StartingLives, zone.Lives + heal);
+            foreach (ZoneState ally in _zones)
+            {
+                if (ally.Team == zone.Team && !ally.Eliminated)
+                    ally.Lives = zone.Lives;
+            }
         }
     }
 
-    private void Eliminate(IGameAPI api, ZoneState zone)
+    /// <summary>Losing clears every zone the team owns and stops its spawns, exactly as one player losing clears its one zone.</summary>
+    private void EliminateTeam(IGameAPI api, int team)
     {
-        if (zone.Eliminated)
+        bool eliminatedAny = false;
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Team != team || zone.Eliminated)
+                continue;
+
+            eliminatedAny = true;
+            zone.Eliminated = true;
+            zone.Lives = 0;
+            zone.Pending.Clear();
+
+            foreach (TowerState tower in _towers)
+            {
+                if (tower.Owner == zone.Index && !tower.Unit.IsDead)
+                    tower.Unit.Destroy(false, false);
+            }
+
+            foreach (CreepState creep in _creeps)
+            {
+                if (creep.Zone == zone.Zone && !creep.Unit.IsDead)
+                    creep.Unit.Destroy(false, false);
+            }
+
+            api.TriggerPlayerDefeat(zone.Index, "Your maze was overrun.");
+            api.BroadcastMessage(api.GetPlayerName(zone.Index) + " has been overrun.");
+        }
+
+        if (!eliminatedAny)
             return;
-        zone.Eliminated = true;
-        zone.Lives = 0;
-        zone.Pending.Clear();
 
-        foreach (TowerState tower in _towers)
-        {
-            if (tower.Owner == zone.Index && !tower.Unit.IsDead)
-                tower.Unit.Destroy(false, false);
-        }
-
-        foreach (CreepState creep in _creeps)
-        {
-            if (creep.Zone == zone.Zone && !creep.Unit.IsDead)
-                creep.Unit.Destroy(false, false);
-        }
-
-        api.TriggerPlayerDefeat(zone.Index, "Your maze was overrun.");
-        api.BroadcastMessage(api.GetPlayerName(zone.Index) + " has been overrun.");
-
+        // The board changed: everyone still playing is pointed at a fresh target that is not the empty zone.
+        RecomputeTargets();
         CheckVictory(api);
+        PublishDiagnosticsNow(api);
     }
 
     private void CheckVictory(IGameAPI api)

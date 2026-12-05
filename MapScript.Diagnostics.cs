@@ -47,6 +47,14 @@ public partial class MapScript
         if (_diagTimer > 0f)
             return;
         _diagTimer = DiagnosticsInterval;
+        PublishDiagnosticsNow(api);
+    }
+
+    /// <summary>States the board at once, so a state change that ends the match is never reported a second late.</summary>
+    private void PublishDiagnosticsNow(IGameAPI api)
+    {
+        if (!api.CheatsEnabled)
+            return;
 
         foreach (ZoneState zone in _zones)
         {
