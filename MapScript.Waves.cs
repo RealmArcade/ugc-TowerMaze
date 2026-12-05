@@ -67,6 +67,7 @@ public partial class MapScript
     {
         zone.Resting = false;
         zone.Waves++;
+        zone.LeakedThisWave = false;
         zone.Pending.Clear();
         zone.PendingIndex = 0;
         zone.SpawnTimer = 0f;
@@ -97,6 +98,11 @@ public partial class MapScript
         zone.RestTimer = RestBetweenWaves;
         zone.Pending.Clear();
         zone.PendingIndex = 0;
+
+        // A wave survived without a leak lengthens the streak, which is the bonus the next wave's gold is paid at.
+        // Nothing ever lengthened it before, so the bonus on being leak free never actually paid anything.
+        if (!zone.LeakedThisWave)
+            zone.Streak++;
 
         PlayerId player = api.GetPlayer(zone.Index);
         float interest = (player.Gold + player.Wood) * InterestRate;
@@ -139,6 +145,7 @@ public partial class MapScript
         api.AddStatModifier(unit, tower.Def.Grants, false, MapContent.SoulboundPerLevel * level, "tm_soulbound");
 
         api.IssueMoveOrder(unit, StepPoint(target, 0));
+        zone.Sent++;
 
         _creeps.Add(new CreepState
         {
@@ -353,6 +360,7 @@ public partial class MapScript
             ApplyLeakDamage(api, defender, damage);
             defender.CleanTimer = 0f;
             defender.Streak = 0;
+            defender.LeakedThisWave = true;
             defender.Leaks++;
             defender.LastLeakAt = now;
         }
@@ -401,6 +409,7 @@ public partial class MapScript
             ally.Lives = leader.Lives;
             ally.CleanTimer = 0f;
             ally.Streak = 0;
+            ally.LeakedThisWave = true;
             api.PingPlayerMinimap(ally.Index, ally.Builder.IsDead ? Vector3.Zero : ally.Builder.Position);
         }
 
@@ -485,6 +494,7 @@ public partial class MapScript
 
         // The board changed: everyone still playing is pointed at a fresh target that is not the empty zone.
         RecomputeTargets();
+        RefreshLeaderboard(api);
         CheckVictory(api);
         PublishDiagnosticsNow(api);
     }
@@ -636,6 +646,8 @@ public partial class MapScript
         // "no tower can reach the boss" from "the pool is simply too big".
         _diagBossHits++;
         _diagBossDamage += damage;
+        if (ZoneByIndex(attacker.Player) is { } credited)
+            credited.BossDamage += damage;
         if (TowerOf(attacker) != null)
             _diagBossTowerHits++;
 

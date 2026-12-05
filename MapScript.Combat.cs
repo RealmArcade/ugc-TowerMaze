@@ -306,6 +306,10 @@ public partial class MapScript
         if (tower != null && tower.Def.Ability == TowerAbility.Tithe && tower.Tier > 0)
             api.AdjustPlayerGold(tower.Owner, 3f);
 
+        // The kill belongs to the maze the creep died walking: those are the towers that had to clear it.
+        if (ZoneByZone(creep.Zone) is { } defender)
+            defender.Kills++;
+
         OnCreepDied(api, creep);
         _creeps.Remove(creep);
     }

@@ -352,6 +352,7 @@ public partial class MapScript
         CreepDef creep = MapContent.Creeps[creepIndex];
         tower.CreepIndex = creepIndex;
         tower.Active = true;
+        zone.TowersBuilt++;
 
         foreach (int option in tower.CreepOffer)
         {
@@ -425,28 +426,5 @@ public partial class MapScript
         if (caster.GetCustomData("tm_owner") is not { } ownerText)
             return null;
         return ZoneByIndex(int.Parse(ownerText));
-    }
-
-    private void SetupLeaderboard(IGameAPI api)
-    {
-        api.SetLeaderboardBoard("tm_board", "Tower Maze", true);
-        foreach (ZoneState zone in _zones)
-        {
-            api.SetLeaderboardBoardGroup("tm_board", zone.Index, api.GetPlayerName(zone.Index));
-            api.AddLeaderboardRow("P" + (zone.Zone + 1) + " board", "drafting", api.GetPlayerColor(zone.Index));
-        }
-
-        RefreshLeaderboard(api);
-    }
-
-    private void RefreshLeaderboard(IGameAPI api)
-    {
-        foreach (ZoneState zone in _zones)
-        {
-            string label = "P" + (zone.Zone + 1);
-            string traitText = zone.Traits[(int)Faction.Human] + "H " + zone.Traits[(int)Faction.Orc] + "O "
-                + zone.Traits[(int)Faction.Elf] + "E " + zone.Traits[(int)Faction.Demon] + "D";
-            api.SetLeaderboardValue(label + " board", zone.Lives + " lives | food " + FreeFood(api, zone.Index) + " | wave " + zone.Waves + " | " + traitText);
-        }
     }
 }

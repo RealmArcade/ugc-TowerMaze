@@ -79,6 +79,9 @@ public partial class MapScript : IWasmModule
         public int Lives = StartingLives;
         public float CleanTimer;
         public int Streak;
+
+        /// <summary>Whether a creep leaked out of this maze since its wave began, which is what ends the streak.</summary>
+        public bool LeakedThisWave;
         public int Waves;
         public float FoodTimer = FoodBaseInterval;
         public float FoodInterval = FoodBaseInterval;
@@ -104,6 +107,18 @@ public partial class MapScript : IWasmModule
         public Vector3 LastSpellPoint;
         public int StartTower = -1;
         public int StartCreep = -1;
+
+        /// <summary>Creeps this seat's towers have sent into other mazes.</summary>
+        public int Sent;
+
+        /// <summary>Creeps its towers have cleared out of its own maze.</summary>
+        public int Kills;
+
+        /// <summary>Every tower it has ever finished, which is what the economy board ranks.</summary>
+        public int TowersBuilt;
+
+        /// <summary>Total damage its towers have landed on the boss.</summary>
+        public float BossDamage;
     }
 
     private sealed class TowerState
