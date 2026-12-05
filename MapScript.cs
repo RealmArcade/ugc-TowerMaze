@@ -106,6 +106,8 @@ public partial class MapScript : IWasmModule
         public float FervorUntil;
         public float SpurUntil;
         public Vector3 LastSpellPoint;
+        public int StartTower = -1;
+        public int StartCreep = -1;
     }
 
     private sealed class TowerState
@@ -206,6 +208,9 @@ public partial class MapScript : IWasmModule
     {
         _api = api;
         api.SetUnitBarVisibility(true, false, true);
+        // The board is meant to be read in full: nothing here is hidden, so a player can price every maze before
+        // committing a tower to it.
+        api.DisableShroud();
         AddInstructions(api);
 
         api.OnUnitDied += (victim, killer) => OnUnitDied(api, victim, killer);
@@ -320,6 +325,7 @@ public partial class MapScript : IWasmModule
         foreach (ZoneState zone in _zones)
             SeatZone(api, zone);
 
+        GrantStartingDrafts(api);
         RecomputeTargets();
         SetupLeaderboard(api);
         api.BroadcastMessage("Tower Maze: build a blueprint where a tower should stand, pick one of its three towers, then draft the creep that turns it on.");
@@ -354,6 +360,83 @@ public partial class MapScript : IWasmModule
 
         api.SetPlayerGold(zone.Index, 150f);
         api.SetPlayerWood(zone.Index, 50f);
+    }
+
+    /// <summary>
+    /// Opens every seat with one draft already on the board: one platform location drawn once and used in every maze,
+    /// because the mazes are copies of one another, and a different random tower and creep for each player. The kit is
+    /// raised through the ordinary footing and draft path, so it is a real tower with its creep bound, it costs one of
+    /// the two starting food, and the player still has food for one more tower.
+    /// </summary>
+    private void GrantStartingDrafts(IGameAPI api)
+    {
+        if (_zones.Count == 0 || _roads[0].Pads.Length == 0)
+        {
+            api.BroadcastMessage("Tower Maze: the terrain marks no buildable platform, so no starting tower could stand.");
+            return;
+        }
+
+        Vector2 shared = SharedStartingPad(api);
+
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated)
+                continue;
+
+            ZoneRoad road = _roads[zone.Zone];
+            if (road.Pads.Length == 0)
+                continue;
+
+            Vector2 spot = NearestPad(road, shared);
+            UnitId site = api.SpawnUnitForPlayer(MapContent.BlueprintBuildingId, spot, zone.Index, false, true);
+            if (!site.IsValid || site.IsDead)
+                continue;
+
+            BlueprintState? blueprint = EnsureBlueprint(api, site);
+            if (blueprint == null || blueprint.Options.Count == 0)
+                continue;
+
+            int towerIndex = blueprint.Options[api.RandomInt(0, blueprint.Options.Count - 1)];
+            HandleTowerCard(api, site, MapContent.TowerCards[towerIndex]);
+
+            TowerState? raised = TowerOf(site);
+            if (raised == null || raised.CreepOffer.Count == 0)
+                continue;
+
+            int creepIndex = raised.CreepOffer[api.RandomInt(0, raised.CreepOffer.Count - 1)];
+            HandleCreepCard(api, site, MapContent.CreepCards[creepIndex]);
+
+            zone.StartTower = towerIndex;
+            zone.StartCreep = creepIndex;
+        }
+    }
+
+    /// <summary>
+    /// Draws the one platform the match opens on, in the first zone's own coordinates. Every maze is the same board, so
+    /// the same relative point is what each other zone looks up to place its starting tower in the matching spot.
+    /// </summary>
+    private Vector2 SharedStartingPad(IGameAPI api)
+    {
+        Vector2[] pads = _roads[0].Pads;
+        return pads[api.RandomInt(0, pads.Length - 1)];
+    }
+
+    private static Vector2 NearestPad(ZoneRoad road, Vector2 point)
+    {
+        Vector2 best = road.Pads[0];
+        float bestDistance = float.MaxValue;
+        foreach (Vector2 pad in road.Pads)
+        {
+            float dx = pad.X - point.X;
+            float dz = pad.Y - point.Y;
+            float distance = (dx * dx) + (dz * dz);
+            if (distance >= bestDistance)
+                continue;
+            bestDistance = distance;
+            best = pad;
+        }
+
+        return best;
     }
 
     // ---- geometry helpers ------------------------------------------------------------------

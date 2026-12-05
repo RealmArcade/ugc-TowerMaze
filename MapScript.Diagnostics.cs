@@ -157,6 +157,7 @@ public partial class MapScript
         text.Append(" tier=").Append(tier);
         text.Append(" stars=").Append(zone.StarPurchases);
         text.Append(" resting=").Append(zone.Resting ? 1 : 0);
+        text.Append(" start=").Append(zone.StartTower).Append(':').Append(zone.StartCreep);
         text.Append(" builder=").Append(zone.Builder.IsValid && !zone.Builder.IsDead ? 1 : 0);
         return text.ToString();
     }
