@@ -29,6 +29,9 @@ public partial class MapScript
     private int _diagUnstickTeleports;
     private int _diagBossSpawns;
     private int _diagBossCopies;
+    private int _diagBossHits;
+    private int _diagBossTowerHits;
+    private float _diagBossDamage;
     private int _diagAiBuilds;
     private int _diagHumanBuilds;
 
@@ -188,6 +191,9 @@ public partial class MapScript
         text.Append(" bossCopies=").Append(_boss.Copies.Count);
         text.Append(" bossSpawns=").Append(_diagBossSpawns);
         text.Append(" bossCopySpawns=").Append(_diagBossCopies);
+        text.Append(" bossHits=").Append(_diagBossHits);
+        text.Append(" bossTowerHits=").Append(_diagBossTowerHits);
+        text.Append(" bossDamage=").Append((int)_diagBossDamage);
         text.Append(" leaks=").Append(_diagLeaks);
         text.Append(" leakJumps=").Append(_diagLeakZoneJumps);
         text.Append(" reorders=").Append(_diagUnstickReorders);

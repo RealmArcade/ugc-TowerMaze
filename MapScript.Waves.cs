@@ -611,6 +611,13 @@ public partial class MapScript
         if (!_boss.Alive || damage <= 0f)
             return;
 
+        // Boss pressure is only real if towers actually land hits on it; both totals are published so a run can tell
+        // "no tower can reach the boss" from "the pool is simply too big".
+        _diagBossHits++;
+        _diagBossDamage += damage;
+        if (TowerOf(attacker) != null)
+            _diagBossTowerHits++;
+
         _boss.Pool = Math.Max(0f, _boss.Pool - damage);
         ZoneState? owner = ZoneByIndex(attacker.Player);
 
