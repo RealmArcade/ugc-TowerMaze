@@ -486,7 +486,7 @@ public partial class MapScript : IWasmModule
                 Builder = builder.Center,
                 Bounds = bounds,
                 Steps = steps,
-                Pads = BuildSpots.Of(zone),
+                Pads = BuildSpots.Of(api, zone),
             };
         }
     }

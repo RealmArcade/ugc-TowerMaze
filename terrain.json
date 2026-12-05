@@ -484,6 +484,692 @@
       "MinZ": -48,
       "MaxX": -32,
       "MaxZ": -32
+    },
+    {
+      "Name": "Zone1_Build_A",
+      "MinX": -69.5,
+      "MinZ": 73.5,
+      "MaxX": -65.5,
+      "MaxZ": 77.5
+    },
+    {
+      "Name": "Zone1_Build_B",
+      "MinX": -72.5,
+      "MinZ": 84.5,
+      "MaxX": -68.5,
+      "MaxZ": 88.5
+    },
+    {
+      "Name": "Zone1_Build_C",
+      "MinX": -72.5,
+      "MinZ": 62.5,
+      "MaxX": -68.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone1_Build_D",
+      "MinX": -53.5,
+      "MinZ": 70.5,
+      "MaxX": -49.5,
+      "MaxZ": 74.5
+    },
+    {
+      "Name": "Zone1_Build_E",
+      "MinX": -56.5,
+      "MinZ": 78.5,
+      "MaxX": -52.5,
+      "MaxZ": 82.5
+    },
+    {
+      "Name": "Zone1_Build_F",
+      "MinX": -33.5,
+      "MinZ": 69.5,
+      "MaxX": -29.5,
+      "MaxZ": 73.5
+    },
+    {
+      "Name": "Zone1_Build_G",
+      "MinX": -40.5,
+      "MinZ": 76.5,
+      "MaxX": -36.5,
+      "MaxZ": 80.5
+    },
+    {
+      "Name": "Zone1_Build_H",
+      "MinX": -40.5,
+      "MinZ": 62.5,
+      "MaxX": -36.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone1_Build_I",
+      "MinX": -26.5,
+      "MinZ": 62.5,
+      "MaxX": -22.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone1_Build_J",
+      "MinX": -73.5,
+      "MinZ": 49.5,
+      "MaxX": -69.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone1_Build_K",
+      "MinX": -81.5,
+      "MinZ": 52.5,
+      "MaxX": -77.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone1_Build_L",
+      "MinX": -53.5,
+      "MinZ": 49.5,
+      "MaxX": -49.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone1_Build_M",
+      "MinX": -28.5,
+      "MinZ": 49.5,
+      "MaxX": -24.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone1_Build_N",
+      "MinX": -40.5,
+      "MinZ": 52.5,
+      "MaxX": -36.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone1_Build_O",
+      "MinX": -17.5,
+      "MinZ": 52.5,
+      "MaxX": -13.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone1_Build_P",
+      "MinX": -69.5,
+      "MinZ": 29.5,
+      "MaxX": -65.5,
+      "MaxZ": 33.5
+    },
+    {
+      "Name": "Zone1_Build_Q",
+      "MinX": -72.5,
+      "MinZ": 36.5,
+      "MaxX": -68.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone1_Build_R",
+      "MinX": -53.5,
+      "MinZ": 25.5,
+      "MaxX": -49.5,
+      "MaxZ": 29.5
+    },
+    {
+      "Name": "Zone1_Build_S",
+      "MinX": -56.5,
+      "MinZ": 13.5,
+      "MaxX": -52.5,
+      "MaxZ": 17.5
+    },
+    {
+      "Name": "Zone1_Build_T",
+      "MinX": -56.5,
+      "MinZ": 36.5,
+      "MaxX": -52.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone1_Build_U",
+      "MinX": -34.5,
+      "MinZ": 29.5,
+      "MaxX": -30.5,
+      "MaxZ": 33.5
+    },
+    {
+      "Name": "Zone1_Build_V",
+      "MinX": -26.5,
+      "MinZ": 36.5,
+      "MaxX": -22.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone1_Build_W",
+      "MinX": -40.5,
+      "MinZ": 36.5,
+      "MaxX": -36.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone1_Build_X",
+      "MinX": -40.5,
+      "MinZ": 22.5,
+      "MaxX": -36.5,
+      "MaxZ": 26.5
+    },
+    {
+      "Name": "Zone2_Build_A",
+      "MinX": 50.5,
+      "MinZ": 74.5,
+      "MaxX": 54.5,
+      "MaxZ": 78.5
+    },
+    {
+      "Name": "Zone2_Build_B",
+      "MinX": 53.5,
+      "MinZ": 86.5,
+      "MaxX": 57.5,
+      "MaxZ": 90.5
+    },
+    {
+      "Name": "Zone2_Build_C",
+      "MinX": 53.5,
+      "MinZ": 62.5,
+      "MaxX": 57.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone2_Build_D",
+      "MinX": 66.5,
+      "MinZ": 73.5,
+      "MaxX": 70.5,
+      "MaxZ": 77.5
+    },
+    {
+      "Name": "Zone2_Build_E",
+      "MinX": 63.5,
+      "MinZ": 84.5,
+      "MaxX": 67.5,
+      "MaxZ": 88.5
+    },
+    {
+      "Name": "Zone2_Build_F",
+      "MinX": 63.5,
+      "MinZ": 62.5,
+      "MaxX": 67.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone2_Build_G",
+      "MinX": 30.5,
+      "MinZ": 69.5,
+      "MaxX": 34.5,
+      "MaxZ": 73.5
+    },
+    {
+      "Name": "Zone2_Build_H",
+      "MinX": 23.5,
+      "MinZ": 76.5,
+      "MaxX": 27.5,
+      "MaxZ": 80.5
+    },
+    {
+      "Name": "Zone2_Build_I",
+      "MinX": 23.5,
+      "MinZ": 62.5,
+      "MaxX": 27.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone2_Build_J",
+      "MinX": 37.5,
+      "MinZ": 62.5,
+      "MaxX": 41.5,
+      "MaxZ": 66.5
+    },
+    {
+      "Name": "Zone2_Build_K",
+      "MinX": 26.5,
+      "MinZ": 49.5,
+      "MaxX": 30.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone2_Build_L",
+      "MinX": 14.5,
+      "MinZ": 52.5,
+      "MaxX": 18.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone2_Build_M",
+      "MinX": 37.5,
+      "MinZ": 52.5,
+      "MaxX": 41.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone2_Build_N",
+      "MinX": 50.5,
+      "MinZ": 49.5,
+      "MaxX": 54.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone2_Build_O",
+      "MinX": 71.5,
+      "MinZ": 49.5,
+      "MaxX": 75.5,
+      "MaxZ": 53.5
+    },
+    {
+      "Name": "Zone2_Build_P",
+      "MinX": 63.5,
+      "MinZ": 52.5,
+      "MaxX": 67.5,
+      "MaxZ": 56.5
+    },
+    {
+      "Name": "Zone2_Build_Q",
+      "MinX": 31.5,
+      "MinZ": 29.5,
+      "MaxX": 35.5,
+      "MaxZ": 33.5
+    },
+    {
+      "Name": "Zone2_Build_R",
+      "MinX": 23.5,
+      "MinZ": 36.5,
+      "MaxX": 27.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone2_Build_S",
+      "MinX": 37.5,
+      "MinZ": 22.5,
+      "MaxX": 41.5,
+      "MaxZ": 26.5
+    },
+    {
+      "Name": "Zone2_Build_T",
+      "MinX": 37.5,
+      "MinZ": 36.5,
+      "MaxX": 41.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone2_Build_U",
+      "MinX": 50.5,
+      "MinZ": 25.5,
+      "MaxX": 54.5,
+      "MaxZ": 29.5
+    },
+    {
+      "Name": "Zone2_Build_V",
+      "MinX": 47.5,
+      "MinZ": 13.5,
+      "MaxX": 51.5,
+      "MaxZ": 17.5
+    },
+    {
+      "Name": "Zone2_Build_W",
+      "MinX": 47.5,
+      "MinZ": 36.5,
+      "MaxX": 51.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone2_Build_X",
+      "MinX": 66.5,
+      "MinZ": 29.5,
+      "MaxX": 70.5,
+      "MaxZ": 33.5
+    },
+    {
+      "Name": "Zone2_Build_Y",
+      "MinX": 63.5,
+      "MinZ": 36.5,
+      "MaxX": 67.5,
+      "MaxZ": 40.5
+    },
+    {
+      "Name": "Zone3_Build_A",
+      "MinX": 50.5,
+      "MinZ": -29.5,
+      "MaxX": 54.5,
+      "MaxZ": -25.5
+    },
+    {
+      "Name": "Zone3_Build_B",
+      "MinX": 47.5,
+      "MinZ": -41.5,
+      "MaxX": 51.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone3_Build_C",
+      "MinX": 47.5,
+      "MinZ": -18.5,
+      "MaxX": 51.5,
+      "MaxZ": -14.5
+    },
+    {
+      "Name": "Zone3_Build_D",
+      "MinX": 31.5,
+      "MinZ": -34.5,
+      "MaxX": 35.5,
+      "MaxZ": -30.5
+    },
+    {
+      "Name": "Zone3_Build_E",
+      "MinX": 23.5,
+      "MinZ": -41.5,
+      "MaxX": 27.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone3_Build_F",
+      "MinX": 37.5,
+      "MinZ": -41.5,
+      "MaxX": 41.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone3_Build_G",
+      "MinX": 37.5,
+      "MinZ": -27.5,
+      "MaxX": 41.5,
+      "MaxZ": -23.5
+    },
+    {
+      "Name": "Zone3_Build_H",
+      "MinX": 66.5,
+      "MinZ": -34.5,
+      "MaxX": 70.5,
+      "MaxZ": -30.5
+    },
+    {
+      "Name": "Zone3_Build_I",
+      "MinX": 63.5,
+      "MinZ": -27.5,
+      "MaxX": 67.5,
+      "MaxZ": -23.5
+    },
+    {
+      "Name": "Zone3_Build_J",
+      "MinX": 26.5,
+      "MinZ": -54.5,
+      "MaxX": 30.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone3_Build_K",
+      "MinX": 14.5,
+      "MinZ": -51.5,
+      "MaxX": 18.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone3_Build_L",
+      "MinX": 37.5,
+      "MinZ": -51.5,
+      "MaxX": 41.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone3_Build_M",
+      "MinX": 50.5,
+      "MinZ": -54.5,
+      "MaxX": 54.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone3_Build_N",
+      "MinX": 71.5,
+      "MinZ": -54.5,
+      "MaxX": 75.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone3_Build_O",
+      "MinX": 63.5,
+      "MinZ": -51.5,
+      "MaxX": 67.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone3_Build_P",
+      "MinX": 30.5,
+      "MinZ": -74.5,
+      "MaxX": 34.5,
+      "MaxZ": -70.5
+    },
+    {
+      "Name": "Zone3_Build_Q",
+      "MinX": 23.5,
+      "MinZ": -67.5,
+      "MaxX": 27.5,
+      "MaxZ": -63.5
+    },
+    {
+      "Name": "Zone3_Build_R",
+      "MinX": 23.5,
+      "MinZ": -81.5,
+      "MaxX": 27.5,
+      "MaxZ": -77.5
+    },
+    {
+      "Name": "Zone3_Build_S",
+      "MinX": 37.5,
+      "MinZ": -81.5,
+      "MaxX": 41.5,
+      "MaxZ": -77.5
+    },
+    {
+      "Name": "Zone3_Build_T",
+      "MinX": 50.5,
+      "MinZ": -79.5,
+      "MaxX": 54.5,
+      "MaxZ": -75.5
+    },
+    {
+      "Name": "Zone3_Build_U",
+      "MinX": 47.5,
+      "MinZ": -67.5,
+      "MaxX": 51.5,
+      "MaxZ": -63.5
+    },
+    {
+      "Name": "Zone3_Build_V",
+      "MinX": 53.5,
+      "MinZ": -91.5,
+      "MaxX": 57.5,
+      "MaxZ": -87.5
+    },
+    {
+      "Name": "Zone3_Build_W",
+      "MinX": 66.5,
+      "MinZ": -78.5,
+      "MaxX": 70.5,
+      "MaxZ": -74.5
+    },
+    {
+      "Name": "Zone3_Build_X",
+      "MinX": 63.5,
+      "MinZ": -67.5,
+      "MaxX": 67.5,
+      "MaxZ": -63.5
+    },
+    {
+      "Name": "Zone3_Build_Y",
+      "MinX": 63.5,
+      "MinZ": -89.5,
+      "MaxX": 67.5,
+      "MaxZ": -85.5
+    },
+    {
+      "Name": "Zone4_Build_A",
+      "MinX": -53.5,
+      "MinZ": -29.5,
+      "MaxX": -49.5,
+      "MaxZ": -25.5
+    },
+    {
+      "Name": "Zone4_Build_B",
+      "MinX": -56.5,
+      "MinZ": -41.5,
+      "MaxX": -52.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone4_Build_C",
+      "MinX": -56.5,
+      "MinZ": -18.5,
+      "MaxX": -52.5,
+      "MaxZ": -14.5
+    },
+    {
+      "Name": "Zone4_Build_D",
+      "MinX": -69.5,
+      "MinZ": -34.5,
+      "MaxX": -65.5,
+      "MaxZ": -30.5
+    },
+    {
+      "Name": "Zone4_Build_E",
+      "MinX": -72.5,
+      "MinZ": -27.5,
+      "MaxX": -68.5,
+      "MaxZ": -23.5
+    },
+    {
+      "Name": "Zone4_Build_F",
+      "MinX": -34.5,
+      "MinZ": -34.5,
+      "MaxX": -30.5,
+      "MaxZ": -30.5
+    },
+    {
+      "Name": "Zone4_Build_G",
+      "MinX": -26.5,
+      "MinZ": -41.5,
+      "MaxX": -22.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone4_Build_H",
+      "MinX": -40.5,
+      "MinZ": -27.5,
+      "MaxX": -36.5,
+      "MaxZ": -23.5
+    },
+    {
+      "Name": "Zone4_Build_I",
+      "MinX": -40.5,
+      "MinZ": -41.5,
+      "MaxX": -36.5,
+      "MaxZ": -37.5
+    },
+    {
+      "Name": "Zone4_Build_J",
+      "MinX": -73.5,
+      "MinZ": -54.5,
+      "MaxX": -69.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone4_Build_K",
+      "MinX": -81.5,
+      "MinZ": -51.5,
+      "MaxX": -77.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone4_Build_L",
+      "MinX": -53.5,
+      "MinZ": -54.5,
+      "MaxX": -49.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone4_Build_M",
+      "MinX": -28.5,
+      "MinZ": -54.5,
+      "MaxX": -24.5,
+      "MaxZ": -50.5
+    },
+    {
+      "Name": "Zone4_Build_N",
+      "MinX": -40.5,
+      "MinZ": -51.5,
+      "MaxX": -36.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone4_Build_O",
+      "MinX": -17.5,
+      "MinZ": -51.5,
+      "MaxX": -13.5,
+      "MaxZ": -47.5
+    },
+    {
+      "Name": "Zone4_Build_P",
+      "MinX": -69.5,
+      "MinZ": -78.5,
+      "MaxX": -65.5,
+      "MaxZ": -74.5
+    },
+    {
+      "Name": "Zone4_Build_Q",
+      "MinX": -72.5,
+      "MinZ": -67.5,
+      "MaxX": -68.5,
+      "MaxZ": -63.5
+    },
+    {
+      "Name": "Zone4_Build_R",
+      "MinX": -72.5,
+      "MinZ": -89.5,
+      "MaxX": -68.5,
+      "MaxZ": -85.5
+    },
+    {
+      "Name": "Zone4_Build_S",
+      "MinX": -53.5,
+      "MinZ": -74.5,
+      "MaxX": -49.5,
+      "MaxZ": -70.5
+    },
+    {
+      "Name": "Zone4_Build_T",
+      "MinX": -56.5,
+      "MinZ": -82.5,
+      "MaxX": -52.5,
+      "MaxZ": -78.5
+    },
+    {
+      "Name": "Zone4_Build_U",
+      "MinX": -33.5,
+      "MinZ": -74.5,
+      "MaxX": -29.5,
+      "MaxZ": -70.5
+    },
+    {
+      "Name": "Zone4_Build_V",
+      "MinX": -40.5,
+      "MinZ": -67.5,
+      "MaxX": -36.5,
+      "MaxZ": -63.5
+    },
+    {
+      "Name": "Zone4_Build_W",
+      "MinX": -40.5,
+      "MinZ": -81.5,
+      "MaxX": -36.5,
+      "MaxZ": -77.5
+    },
+    {
+      "Name": "Zone4_Build_X",
+      "MinX": -26.5,
+      "MinZ": -81.5,
+      "MaxX": -22.5,
+      "MaxZ": -77.5
     }
   ],
   "SpawnAnchors": [
