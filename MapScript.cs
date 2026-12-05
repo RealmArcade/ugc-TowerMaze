@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Realm.Ecs.Components.Core;
 using Realm.MapAPI;
 
 namespace Realm.Maps;
@@ -74,6 +75,7 @@ public partial class MapScript : IWasmModule
     private sealed class ZoneState
     {
         public int Index;
+        public int Proxy = -1;
         public int Zone;
         public int Team;
         public int Target = -1;
@@ -339,6 +341,7 @@ public partial class MapScript : IWasmModule
         }
 
         CreateBossPlayer(api);
+        CreateProxyPlayers(api);
 
         LoadRoads(api);
         foreach (ZoneState zone in _zones)
@@ -361,6 +364,43 @@ public partial class MapScript : IWasmModule
             api.SetPlayerComputerControlled(slot, false);
             _bossPlayer = slot;
             return;
+        }
+    }
+
+    /// <summary>
+    /// Gives every seat a stand-in player to own the creeps it sends. A creep then belongs to no client, so the seat that
+    /// sent it cannot select or order it, while the stand-in sits on the sender's team so relations read exactly as they
+    /// did when the sender owned its own creeps.
+    /// </summary>
+    private void CreateProxyPlayers(IGameAPI api)
+    {
+        int slot = 4;
+        foreach (ZoneState zone in _zones)
+        {
+            while (slot < ScriptPlayersState.SlotCount && api.GetPlayer(slot).IsActive)
+                slot++;
+            if (slot >= ScriptPlayersState.SlotCount)
+                return;
+
+            if (!api.AddComputerPlayer(slot, api.GetPlayerName(zone.Index) + " Creeps", zone.Team))
+                return;
+
+            api.SetPlayerComputerControlled(slot, false);
+            zone.Proxy = slot;
+            slot++;
+        }
+
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Proxy < 0)
+                continue;
+
+            foreach (ZoneState other in _zones)
+            {
+                api.SetPlayersAllied(zone.Proxy, other.Index, zone.Team == other.Team);
+                if (other.Proxy >= 0)
+                    api.SetPlayersAllied(zone.Proxy, other.Proxy, zone.Team == other.Team);
+            }
         }
     }
 
@@ -614,6 +654,28 @@ public partial class MapScript : IWasmModule
         return null;
     }
 
+    /// <summary>The zone a player index belongs to, following a creep proxy back to the seat it stands in for.</summary>
+    private ZoneState? ZoneOfPlayer(int playerIndex)
+    {
+        ZoneState? zone = ZoneByIndex(playerIndex);
+        if (zone != null)
+            return zone;
+
+        for (int index = 0; index < _zones.Count; index++)
+        {
+            if (_zones[index].Proxy == playerIndex)
+                return _zones[index];
+        }
+        return null;
+    }
+
+    /// <summary>The player a zone's creeps are spawned under: its stand-in, or the seat itself before stand-ins exist.</summary>
+    private int CreepOwnerFor(int zoneIndex)
+    {
+        ZoneState? zone = ZoneByIndex(zoneIndex);
+        return zone != null && zone.Proxy >= 0 ? zone.Proxy : zoneIndex;
+    }
+
     private ZoneState? ZoneByZone(int zone)
     {
         for (int index = 0; index < _zones.Count; index++)
@@ -648,8 +710,8 @@ public partial class MapScript : IWasmModule
     {
         if (playerA == playerB)
             return true;
-        ZoneState? a = ZoneByIndex(playerA);
-        ZoneState? b = ZoneByIndex(playerB);
+        ZoneState? a = ZoneOfPlayer(playerA);
+        ZoneState? b = ZoneOfPlayer(playerB);
         return a != null && b != null && a.Team == b.Team;
     }
 }

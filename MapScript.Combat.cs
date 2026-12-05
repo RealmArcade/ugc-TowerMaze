@@ -675,9 +675,10 @@ public partial class MapScript
         for (int piece = 0; piece < pieces; piece++)
         {
             Vector3 offset = point + new Vector3(api.RandomFloat(-1.5f, 1.5f), 0f, api.RandomFloat(-1.5f, 1.5f));
-            UnitId child = api.SpawnUnitForPlayer(parent.Unit.TemplateID, new Vector2(offset.X, offset.Z), parent.Owner, false, true);
+            UnitId child = api.SpawnUnitForPlayer(parent.Unit.TemplateID, new Vector2(offset.X, offset.Z), CreepOwnerFor(parent.Owner), false, true);
             if (child.IsDead)
                 continue;
+            api.SetUnitColor(child, api.GetPlayerColor(parent.Owner));
             api.SetUnitMaxHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitCustomData(child, "tm_kind", "creep");
@@ -699,9 +700,10 @@ public partial class MapScript
 
     private void Resurrect(IGameAPI api, CreepState parent, Vector3 point)
     {
-        UnitId risen = api.SpawnUnitForPlayer(parent.Unit.TemplateID, new Vector2(point.X, point.Z), parent.Owner, false, true);
+        UnitId risen = api.SpawnUnitForPlayer(parent.Unit.TemplateID, new Vector2(point.X, point.Z), CreepOwnerFor(parent.Owner), false, true);
         if (risen.IsDead)
             return;
+        api.SetUnitColor(risen, api.GetPlayerColor(parent.Owner));
         api.SetUnitHealth(risen, risen.MaxHealth * 0.5f);
         api.SetUnitCustomData(risen, "tm_kind", "creep");
         api.IssueMoveOrder(risen, StepPoint(parent.Zone, parent.Waypoint));

@@ -131,9 +131,11 @@ public partial class MapScript
         CreepDef creep = MapContent.Creeps[tower.CreepIndex];
         Vector3 start = SpawnPoint(target);
 
-        UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), zone.Index, false, true);
+        UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), CreepOwnerFor(zone.Index), false, true);
         if (unit.IsDead)
             return;
+
+        api.SetUnitColor(unit, api.GetPlayerColor(zone.Index));
 
         int level = Math.Max(1, tower.Level);
         api.SetUnitLevel(unit, level);
@@ -646,13 +648,13 @@ public partial class MapScript
         // "no tower can reach the boss" from "the pool is simply too big".
         _diagBossHits++;
         _diagBossDamage += damage;
-        if (ZoneByIndex(attacker.Player) is { } credited)
+        if (ZoneOfPlayer(attacker.Player) is { } credited)
             credited.BossDamage += damage;
         if (TowerOf(attacker) != null)
             _diagBossTowerHits++;
 
         _boss.Pool = Math.Max(0f, _boss.Pool - damage);
-        ZoneState? owner = ZoneByIndex(attacker.Player);
+        ZoneState? owner = ZoneOfPlayer(attacker.Player);
 
         if (_boss.Pool > 0f)
         {
