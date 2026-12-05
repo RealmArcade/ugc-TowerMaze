@@ -284,6 +284,20 @@ public partial class MapScript
             return;
         }
 
+        // A tower or a footing that died comes out of the bookkeeping here. The engine reuses a unit id once its unit is
+        // gone, so an entry left behind would start pointing at somebody else's unit.
+        if (TowerOf(victim) is { } fallen)
+        {
+            _towers.Remove(fallen);
+            return;
+        }
+
+        if (BlueprintOf(victim) is { } demolished)
+        {
+            _blueprints.Remove(demolished);
+            return;
+        }
+
         CreepState? creep = CreepOf(victim);
         if (creep == null)
             return;

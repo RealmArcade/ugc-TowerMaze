@@ -23,10 +23,6 @@ public partial class MapScript : IWasmModule
     private const string SpawnStep = "Spawn";
     private const string BuilderStep = "BuilderStart";
 
-    // The pathing texture carries one sample per this many world units, so a scan of a zone steps by it and lands on
-    // a sample's centre rather than on the line between two of them.
-    private const float PathingTileSize = 2f;
-
     // ---- tuning dials -----------------------------------------------------------------------
     private const int StartingLives = 50;
     private const float LivesRegenSeconds = 60f;
@@ -191,6 +187,8 @@ public partial class MapScript : IWasmModule
         public Vector3 Builder;
         public Vector4 Bounds;
         public Coordinate[] Steps = System.Array.Empty<Coordinate>();
+
+        /// <summary>The authored build locations of this zone, one per tower a platform was made to hold.</summary>
         public Vector2[] Pads = System.Array.Empty<Vector2>();
     }
 
@@ -473,7 +471,7 @@ public partial class MapScript : IWasmModule
                 Builder = builder.Center,
                 Bounds = bounds,
                 Steps = steps,
-                Pads = FindBuildablePads(api, bounds),
+                Pads = BuildSpots.Of(zone),
             };
         }
     }
@@ -521,23 +519,50 @@ public partial class MapScript : IWasmModule
         api.IsPointPassable(position.X, position.Z, PathingFlags.Buildable);
 
     /// <summary>
-    /// Every point inside a zone's own bounds where the terrain carries the buildable flag, one sample per pathing
-    /// tile. The bot draws its build location from these, so a random pick is always somewhere a footing may stand.
+    /// Moves a freshly raised footing onto the centre of the build spot it was placed nearest to, skipping the spots
+    /// this player's own towers and footings already hold. False when the zone has no free spot left.
     /// </summary>
-    private static Vector2[] FindBuildablePads(IGameAPI api, Vector4 bounds)
+    private bool TrySnapToBuildSpot(IGameAPI api, ZoneState zone, UnitId unit, out Vector2 spot)
     {
-        var pads = new List<Vector2>();
-        float half = PathingTileSize * 0.5f;
-        for (float x = bounds.X + half; x < bounds.Z; x += PathingTileSize)
+        spot = default;
+        float best = float.MaxValue;
+        bool found = false;
+
+        foreach (Vector2 pad in _roads[zone.Zone].Pads)
         {
-            for (float z = bounds.Y + half; z < bounds.W; z += PathingTileSize)
-            {
-                if (api.IsPointPassable(x, z, PathingFlags.Buildable))
-                    pads.Add(new Vector2(x, z));
-            }
+            if (Occupied(zone.Index, pad))
+                continue;
+
+            float dx = pad.X - unit.Position.X;
+            float dz = pad.Y - unit.Position.Z;
+            float distance = (dx * dx) + (dz * dz);
+            if (distance >= best)
+                continue;
+
+            best = distance;
+            spot = pad;
+            found = true;
         }
 
-        return pads.ToArray();
+        if (!found)
+            return false;
+
+        api.TeleportUnit(unit, new Vector3(spot.X, api.GetTerrainHeight(spot.X, spot.Y), spot.Y));
+        return true;
+    }
+
+    /// <summary>How far a unit stands from the centre of the nearest of its zone's authored build spots.</summary>
+    private float DistanceToBuildSpot(ZoneState zone, Vector3 position)
+    {
+        float best = float.MaxValue;
+        foreach (Vector2 pad in _roads[zone.Zone].Pads)
+        {
+            float dx = pad.X - position.X;
+            float dz = pad.Y - position.Z;
+            best = MathF.Min(best, MathF.Sqrt((dx * dx) + (dz * dz)));
+        }
+
+        return best == float.MaxValue ? 0f : best;
     }
 
     private bool IsInsideZone(int zone, Vector3 position)

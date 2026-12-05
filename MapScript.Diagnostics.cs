@@ -70,7 +70,7 @@ public partial class MapScript
             api.SetUnitCustomData(_zones[0].Builder, DiagnosticsGlobalKey, BuildGlobalDiagnostics(api));
     }
 
-    /// <summary>States every buildable platform of every zone once, so a harness can place towers the way a player does.</summary>
+    /// <summary>States every authored build spot of every zone once, so a harness can place towers the way a player does.</summary>
     private void PublishPads(IGameAPI api)
     {
         foreach (ZoneState zone in _zones)
@@ -112,12 +112,20 @@ public partial class MapScript
 
         int towers = 0;
         int tier = 0;
+        int offSpot = 0;
+        float offDistance = 0f;
         foreach (TowerState tower in _towers)
         {
             if (tower.Owner != zone.Index || tower.Unit.IsDead)
                 continue;
             towers++;
             tier = Math.Max(tier, tower.Tier);
+            float offset = DistanceToBuildSpot(zone, tower.Unit.Position);
+            if (offset > 0.01f)
+            {
+                offSpot++;
+                offDistance = Math.Max(offDistance, offset);
+            }
         }
 
         int blueprints = 0;
@@ -149,6 +157,8 @@ public partial class MapScript
         text.Append(" pop=").Append(player.GetCurrentPopulation());
         text.Append(" waves=").Append(zone.Waves);
         text.Append(" towers=").Append(towers);
+        text.Append(" offSpot=").Append(offSpot);
+        text.Append(" offDist=").Append(Number(offDistance));
         text.Append(" blueprints=").Append(blueprints);
         text.Append(" creeps=").Append(creeps);
         text.Append(" leaks=").Append(zone.Leaks);

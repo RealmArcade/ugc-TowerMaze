@@ -14,8 +14,8 @@ public partial class MapScript
     /// <summary>How long a bot waits between drafts, so a full larder is spent one tower at a time.</summary>
     private const float AiDraftDelay = 1f;
 
-    /// <summary>How far apart two towers of one zone stand: their footprints are about this wide.</summary>
-    private const float AiTowerSpacing = 12f;
+    /// <summary>How close two towers have to be to be holding the same authored build spot.</summary>
+    private const float AiTowerSpacing = 2.5f;
 
     /// <summary>How many build locations a bot draws before it gives up on the food for this turn.</summary>
     private const int AiSpotTries = 24;
@@ -79,7 +79,7 @@ public partial class MapScript
         HandleCreepCard(api, site, MapContent.CreepCards[creep]);
     }
 
-    /// <summary>Draws a random buildable point in the zone that none of its own towers or footings already stands on.</summary>
+    /// <summary>Draws a random authored build spot that none of the zone's own towers or footings already holds.</summary>
     private bool TryPickBuildSpot(IGameAPI api, ZoneState zone, out Vector2 spot)
     {
         spot = default;

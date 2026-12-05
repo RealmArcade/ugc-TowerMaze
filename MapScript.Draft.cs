@@ -44,15 +44,17 @@ public partial class MapScript
             return null;
         }
 
-        if (!IsInsideZone(zone.Zone, unit.Position))
+        // A footing snaps onto the centre of the build spot it was raised nearest to, so towers sit dead centre on the
+        // terrain's authored platforms instead of wherever the click landed.
+        if (!TrySnapToBuildSpot(api, zone, unit, out _))
         {
-            api.SendMessageToPlayer(zone.Index, "Blueprints only stand in your own maze.");
+            api.SendMessageToPlayer(zone.Index, "Every build spot in your maze is taken.");
             api.DestroyUnit(unit, false, false);
             return null;
         }
 
-        // The footing itself also has to be on a platform the terrain marks as buildable, so a placement that
-        // slipped past the client's own check still cannot stand in a wall or on the road.
+        // The spot itself has to sit on ground the terrain marks buildable, which catches a spot list that drifted
+        // away from the terrain it was authored against.
         if (!OnBuildableGround(api, unit.Position))
         {
             api.SendMessageToPlayer(zone.Index, "Towers only stand on a buildable platform.");

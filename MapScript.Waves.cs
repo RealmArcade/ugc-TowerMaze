@@ -470,6 +470,12 @@ public partial class MapScript
                     creep.Unit.Destroy(false, false);
             }
 
+            // Whatever stood in the emptied maze leaves the bookkeeping too, so nothing keeps acting on a unit id the
+            // engine is free to hand to something else.
+            _towers.RemoveAll(tower => tower.Owner == zone.Index);
+            _blueprints.RemoveAll(blueprint => blueprint.Owner == zone.Index);
+            _creeps.RemoveAll(creep => creep.Zone == zone.Zone);
+
             api.TriggerPlayerDefeat(zone.Index, "Your maze was overrun.");
             api.BroadcastMessage(api.GetPlayerName(zone.Index) + " has been overrun.");
         }
