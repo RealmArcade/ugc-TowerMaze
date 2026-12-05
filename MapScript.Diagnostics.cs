@@ -32,6 +32,7 @@ public partial class MapScript
     private int _diagBossHits;
     private int _diagBossTowerHits;
     private float _diagBossDamage;
+    private int _diagProjectiles;
     private int _diagAiBuilds;
     private int _diagHumanBuilds;
 
@@ -194,6 +195,7 @@ public partial class MapScript
         text.Append(" bossHits=").Append(_diagBossHits);
         text.Append(" bossTowerHits=").Append(_diagBossTowerHits);
         text.Append(" bossDamage=").Append((int)_diagBossDamage);
+        text.Append(" projectiles=").Append(_diagProjectiles);
         text.Append(" leaks=").Append(_diagLeaks);
         text.Append(" leakJumps=").Append(_diagLeakZoneJumps);
         text.Append(" reorders=").Append(_diagUnstickReorders);

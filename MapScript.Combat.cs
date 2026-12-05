@@ -12,6 +12,8 @@ namespace Realm.Maps;
 public partial class MapScript
 {
     private const float AuraTick = 0.5f;
+    private const float ProjectileSpacing = 0.12f;
+    private const float ProjectileSpeed = 28f;
     private float _auraTimer;
 
     // The tower whose rider is being applied right now. A rider deals its own typed damage, and that damage is raised
@@ -300,6 +302,18 @@ public partial class MapScript
     {
         if (target.IsDead || !IsEnemyCreep(target, tower.Owner))
             return;
+
+        // Every tower draws its shot. The engine asks a building for its weapon list only from the unit registry, so a
+        // building's own projectile request is dropped and its attacks land invisibly; the map names the weapon itself
+        // and sends the flight as a presentation, which every client draws. A splash hit reports one damage event per
+        // body, so a short window keeps one volley to one projectile.
+        float now = api.GameElapsedTime;
+        if (now - tower.LastProjectileAt >= ProjectileSpacing)
+        {
+            tower.LastProjectileAt = now;
+            api.SpawnProjectile(tower.Def.Projectile, tower.Unit.Position, target.Position, ProjectileSpeed);
+            _diagProjectiles++;
+        }
 
         UnitId previous = _riderSource;
         _riderSource = tower.Unit;

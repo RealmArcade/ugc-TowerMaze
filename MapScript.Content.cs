@@ -146,7 +146,8 @@ public sealed class CreepDef
 /// <summary>One of the thirty towers: its recipe and the attribute its soulbound item grants a creep.</summary>
 public sealed class TowerDef
 {
-    public TowerDef(string slug, string name, TowerAbility ability, string grants, Recipe tier1, Recipe tier2)
+    public TowerDef(string slug, string name, TowerAbility ability, string grants, Recipe tier1, Recipe tier2,
+        string projectile = "weapon/arrow")
     {
         Slug = slug;
         Name = name;
@@ -154,6 +155,7 @@ public sealed class TowerDef
         Grants = grants;
         Tier1 = tier1;
         Tier2 = tier2;
+        Projectile = projectile;
     }
 
     public string Slug { get; }
@@ -162,6 +164,9 @@ public sealed class TowerDef
     public string Grants { get; }
     public Recipe Tier1 { get; }
     public Recipe Tier2 { get; }
+
+    /// <summary>The weapon whose model the tower's shot flies as; the map draws it because the engine cannot name a building's weapon for its own projectile request.</summary>
+    public string Projectile { get; }
     public string BuildingId => "building/tower_" + Slug;
     public string AbilityId => "ability/tower_" + Slug;
 
@@ -224,57 +229,57 @@ public static class MapContent
         new("snipers_roost", "Sniper's Roost", TowerAbility.LongShot, "Agility",
             new Recipe(0, 2, 1, 0), new Recipe(0, 2, 2, 0)),
         new("flintlock_battery", "Flintlock Battery", TowerAbility.Drill, "Agility",
-            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2)),
+            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2), "weapon/bolt"),
         new("glaive_launcher", "Glaive Launcher", TowerAbility.Ricochet, "Vitality",
-            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 1, 1)),
+            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 1, 1), "weapon/glaive"),
         new("stormrod", "Stormrod", TowerAbility.Arc, "Intelligence",
-            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 2, 1)),
+            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 2, 1), "weapon/orb"),
         new("mortar_pit", "Mortar Pit", TowerAbility.DeeperCrater, "Vitality",
-            new Recipe(1, 1, 0, 0), new Recipe(2, 1, 0, 0)),
+            new Recipe(1, 1, 0, 0), new Recipe(2, 1, 0, 0), "weapon/cannonball"),
         new("grenadier_post", "Grenadier Post", TowerAbility.Cluster, "Strength",
-            new Recipe(1, 0, 0, 0), new Recipe(2, 1, 0, 0)),
+            new Recipe(1, 0, 0, 0), new Recipe(2, 1, 0, 0), "weapon/bolt"),
         new("siege_ballista", "Siege Ballista", TowerAbility.Sunder, "Strength",
-            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 0, 2)),
+            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 0, 2), "weapon/bolt"),
         new("skull_battery", "Skull Battery", TowerAbility.BoneTide, "Wisdom",
-            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 0, 2)),
+            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 0, 2), "weapon/shock"),
         new("frost_spire", "Frost Spire", TowerAbility.Chill, "Strength",
-            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 2, 0)),
+            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 2, 0), "weapon/shock"),
         new("wardens_crossbow", "Warden's Crossbow", TowerAbility.Snare, "Strength",
             new Recipe(1, 1, 0, 0), new Recipe(1, 1, 1, 0)),
         new("tidecaller", "Tidecaller", TowerAbility.Undertow, "Intelligence",
-            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 1, 2)),
+            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 1, 2), "weapon/shock"),
         new("flame_caster", "Flame Caster", TowerAbility.Ignite, "Intelligence",
-            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 1, 2)),
+            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 1, 2), "weapon/shock"),
         new("poisoners_lodge", "Poisoner's Lodge", TowerAbility.Venom, "Wisdom",
-            new Recipe(0, 1, 0, 1), new Recipe(0, 2, 0, 1)),
+            new Recipe(0, 1, 0, 1), new Recipe(0, 2, 0, 1), "weapon/bolt"),
         new("hex_totem", "Hex Totem", TowerAbility.Hex, "Fortune",
-            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 1, 1)),
+            new Recipe(1, 0, 0, 1), new Recipe(1, 0, 1, 1), "weapon/orb"),
         new("ivory_prism", "Ivory Prism", TowerAbility.Prism, "Fortune",
-            new Recipe(1, 1, 0, 0), new Recipe(1, 1, 1, 0)),
+            new Recipe(1, 1, 0, 0), new Recipe(1, 1, 1, 0), "weapon/shock"),
         new("chrono_spire", "Chrono Spire", TowerAbility.Tempo, "Agility",
-            new Recipe(1, 0, 1, 0), new Recipe(2, 0, 1, 0)),
+            new Recipe(1, 0, 1, 0), new Recipe(2, 0, 1, 0), "weapon/orb"),
         new("void_cannon", "Void Cannon", TowerAbility.Collapse, "Intelligence",
-            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 2, 1)),
+            new Recipe(0, 0, 1, 1), new Recipe(0, 0, 2, 1), "weapon/orb"),
         new("spellbreaker_spire", "Spellbreaker Spire", TowerAbility.Shatter, "Vitality",
-            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2)),
+            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2), "weapon/orb"),
         new("writ_of_punishment", "Writ of Punishment", TowerAbility.Sentence, "Agility",
-            new Recipe(1, 0, 0, 1), new Recipe(0, 1, 0, 1)),
+            new Recipe(1, 0, 0, 1), new Recipe(0, 1, 0, 1), "weapon/orb"),
         new("beacon_of_judgement", "Beacon of Judgement", TowerAbility.Verdict, "Vitality",
             new Recipe(0, 1, 2, 0), new Recipe(0, 1, 2, 1)),
         new("banner_tower", "Banner Tower", TowerAbility.Standard, "Vitality",
             new Recipe(0, 1, 1, 0), new Recipe(0, 2, 1, 0)),
         new("war_drum_tower", "War Drum Tower", TowerAbility.Cadence, "Strength",
-            new Recipe(1, 0, 1, 0), new Recipe(2, 0, 1, 0)),
+            new Recipe(1, 0, 1, 0), new Recipe(2, 0, 1, 0), "weapon/shock"),
         new("shrine_of_warding", "Shrine of Warding", TowerAbility.Ward, "Intelligence",
-            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2)),
+            new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2), "weapon/orb"),
         new("ash_sentinel", "Ash Sentinel", TowerAbility.CinderMark, "Vitality",
-            new Recipe(0, 0, 1, 1), new Recipe(1, 0, 1, 1)),
+            new Recipe(0, 0, 1, 1), new Recipe(1, 0, 1, 1), "weapon/cannonball"),
         new("frenzy_totem", "Frenzy Totem", TowerAbility.Frenzy, "Agility",
-            new Recipe(1, 1, 0, 0), new Recipe(2, 1, 0, 0)),
+            new Recipe(1, 1, 0, 0), new Recipe(2, 1, 0, 0), "weapon/shock"),
         new("bounty_ledger", "Bounty Ledger", TowerAbility.Tithe, "Fortune",
             new Recipe(1, 1, 0, 0), new Recipe(1, 2, 0, 0)),
         new("twin_spire", "Twin Spire", TowerAbility.Split, "Wisdom",
-            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 2, 0)),
+            new Recipe(0, 1, 1, 0), new Recipe(0, 1, 2, 0), "weapon/bolt"),
     };
 
     public static CreepDef Creep(string slug)

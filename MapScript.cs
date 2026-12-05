@@ -124,6 +124,7 @@ public partial class MapScript : IWasmModule
         public UnitId LastTarget = UnitId.Invalid;
         public float ShredTimer;
         public int ShotCount;
+        public float LastProjectileAt;
         public float RampTimer;
         public int StarWoodSpent;
         public readonly List<int> CreepOffer = new();
