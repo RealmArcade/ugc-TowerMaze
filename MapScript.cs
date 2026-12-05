@@ -23,6 +23,10 @@ public partial class MapScript : IWasmModule
     private const string SpawnStep = "Spawn";
     private const string BuilderStep = "BuilderStart";
 
+    // The pathing texture carries one sample per this many world units, so a scan of a zone steps by it and lands on
+    // a sample's centre rather than on the line between two of them.
+    private const float PathingTileSize = 2f;
+
     // ---- tuning dials -----------------------------------------------------------------------
     private const int StartingLives = 50;
     private const float LivesRegenSeconds = 60f;
@@ -81,6 +85,7 @@ public partial class MapScript : IWasmModule
         public int Waves;
         public float FoodTimer = FoodBaseInterval;
         public float FoodInterval = FoodBaseInterval;
+        public float AiTimer;
         public int StarPurchases;
         public readonly int[] Traits = new int[4];
         public readonly bool[] DraftedTowers = new bool[MapContent.Towers.Length];
@@ -94,6 +99,8 @@ public partial class MapScript : IWasmModule
         public bool Resting = true;
         public readonly List<TowerState> Pending = new();
         public bool HasBossSmite;
+        public int Leaks;
+        public float LastLeakAt;
         public float HoldGateUntil;
         public float FervorUntil;
         public float SpurUntil;
@@ -159,6 +166,9 @@ public partial class MapScript : IWasmModule
         public int MarkStacks;
         public int Exposed;
         public float LastHitAt;
+        public Vector3 StallAnchor;
+        public float StallTime;
+        public bool StallReordered;
     }
 
     private sealed class BossState
@@ -177,6 +187,7 @@ public partial class MapScript : IWasmModule
         public Vector3 Builder;
         public Vector4 Bounds;
         public Coordinate[] Steps = System.Array.Empty<Coordinate>();
+        public Vector2[] Pads = System.Array.Empty<Vector2>();
     }
 
     private readonly List<ZoneState> _zones = new();
@@ -232,11 +243,13 @@ public partial class MapScript : IWasmModule
 
         _tick += delta;
         UpdateEconomy(api, delta);
+        UpdateAi(api, delta);
         UpdateSpawning(api, delta);
         UpdateTowers(api, delta);
         UpdateCreeps(api, delta);
         UpdateBoss(api, delta);
         UpdateLives(api, delta);
+        UpdateDiagnostics(api, delta);
         if (_tick > 1f)
         {
             _tick = 0f;
@@ -250,14 +263,19 @@ public partial class MapScript : IWasmModule
     {
         _started = true;
 
-        var seated = new List<int>(4);
-        for (int slot = 0; slot < ZoneCount && slot < 8; slot++)
+        // Slot zero is the engine's neutral seat, not a player's: the lobby fills the seats numbered from one, and the
+        // map offers one zone per filled seat, up to its four. Seating from zero took Neutral's zone and dropped the
+        // player in the last seat.
+        var seated = new List<int>(ZoneCount);
+        for (int slot = 1; slot <= ZoneCount; slot++)
         {
             PlayerId player = api.GetPlayer(slot);
             if (player.IsActive)
                 seated.Add(slot);
         }
 
+        // A lobby that states no teams leaves every seat on one team, and that is free-for-all: each seat is given its
+        // own team below. Only a lobby that really splits the seats (2v2, co-op) is played with allies.
         bool teamMode = false;
         for (int index = 1; index < seated.Count; index++)
         {
@@ -362,12 +380,14 @@ public partial class MapScript : IWasmModule
             Grow(spawn, ref minX, ref minZ, ref maxX, ref maxZ);
             Grow(builder, ref minX, ref minZ, ref maxX, ref maxZ);
 
+            var bounds = new Vector4(minX, minZ, maxX, maxZ);
             _roads[zone] = new ZoneRoad
             {
                 Spawn = spawn.Center,
                 Builder = builder.Center,
-                Bounds = new Vector4(minX, minZ, maxX, maxZ),
+                Bounds = bounds,
                 Steps = steps,
+                Pads = FindBuildablePads(api, bounds),
             };
         }
     }
@@ -413,6 +433,26 @@ public partial class MapScript : IWasmModule
     /// <summary>A footing may only be raised where the terrain carries the buildable flag.</summary>
     private static bool OnBuildableGround(IGameAPI api, Vector3 position) =>
         api.IsPointPassable(position.X, position.Z, PathingFlags.Buildable);
+
+    /// <summary>
+    /// Every point inside a zone's own bounds where the terrain carries the buildable flag, one sample per pathing
+    /// tile. The bot draws its build location from these, so a random pick is always somewhere a footing may stand.
+    /// </summary>
+    private static Vector2[] FindBuildablePads(IGameAPI api, Vector4 bounds)
+    {
+        var pads = new List<Vector2>();
+        float half = PathingTileSize * 0.5f;
+        for (float x = bounds.X + half; x < bounds.Z; x += PathingTileSize)
+        {
+            for (float z = bounds.Y + half; z < bounds.W; z += PathingTileSize)
+            {
+                if (api.IsPointPassable(x, z, PathingFlags.Buildable))
+                    pads.Add(new Vector2(x, z));
+            }
+        }
+
+        return pads.ToArray();
+    }
 
     private bool IsInsideZone(int zone, Vector3 position)
     {

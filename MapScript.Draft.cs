@@ -14,7 +14,9 @@ public partial class MapScript
         IGameAPI api = _api!;
         while (deck.Count > 0)
         {
-            int index = api.RandomInt(0, deck.Count);
+            // RandomInt is inclusive of both ends, so the last entry is Count - 1; asking for Count draws one past
+            // the deck and faults the script for the rest of the match.
+            int index = api.RandomInt(0, deck.Count - 1);
             int value = deck[index];
             deck.RemoveAt(index);
             if (!drafted[value])
@@ -65,6 +67,11 @@ public partial class MapScript
         var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index };
         _blueprints.Add(blueprint);
 
+        if (api.GetPlayer(zone.Index).IsComputer)
+            _diagAiBuilds++;
+        else
+            _diagHumanBuilds++;
+
         api.SetUnitCustomData(unit, "tm_kind", "blueprint");
         api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
         api.SetUnitInvulnerable(unit, true);
@@ -108,9 +115,13 @@ public partial class MapScript
 
         api.SetUnitHideHealthAndManaBars(unit, false);
         api.EnableUnitAutoCombat(unit, true);
+        api.SetUnitCustomData(unit, "tm_kind", "tower");
 
-        // The tower is a building now and the engine counts its food, so the footing's reservation is handed back.
-        ReleaseFood(api, tower.Owner);
+        // The tower is a building now and the engine counts its food, so the footing's reservation is handed back — but
+        // only for a footing the engine placed. A computer's footing is spawned outside the population count, so its
+        // reservation is the whole price of the tower and handing it back made every bot tower free.
+        if (!api.GetPlayer(tower.Owner).IsComputer)
+            ReleaseFood(api, tower.Owner);
         api.SetAbilityState(unit, "ability/buy_star", false, false);
         api.SetAbilityState(unit, "ability/buy_xp", false, false);
 
@@ -137,6 +148,7 @@ public partial class MapScript
             api.SetAbilityState(blueprint.Unit, MapContent.TowerCards[index], false, !blueprint.Options.Contains(index));
 
         api.SetAbilityState(blueprint.Unit, MapContent.RerollTowersAbility, false, blueprint.Options.Count >= MaxDraftOptions);
+        PublishOffer(api, blueprint.Unit, blueprint.Options, MapContent.TowerCards);
 
         if (blueprint.Options.Count > 0)
             SendTowerDraftMessage(api, zone, blueprint);
@@ -161,6 +173,7 @@ public partial class MapScript
             api.SetAbilityState(tower.Unit, MapContent.CreepCards[index], false, !tower.CreepOffer.Contains(index));
 
         api.SetAbilityState(tower.Unit, MapContent.RerollCreepsAbility, false, tower.CreepOffer.Count >= MaxDraftOptions);
+        PublishOffer(api, tower.Unit, tower.CreepOffer, MapContent.CreepCards);
 
         if (tower.CreepOffer.Count > 0)
             SendCreepDraftMessage(api, zone, tower);
@@ -345,6 +358,7 @@ public partial class MapScript
         }
 
         tower.CreepOffer.Clear();
+        PublishOffer(api, tower.Unit, tower.CreepOffer, MapContent.CreepCards);
         api.Shuffle(zone.CreepDeck);
         zone.DraftedCreeps[creepIndex] = true;
         zone.Traits[(int)creep.Faction]++;

@@ -14,6 +14,10 @@ public partial class MapScript
     private const float AuraTick = 0.5f;
     private float _auraTimer;
 
+    // The tower whose rider is being applied right now. A rider deals its own typed damage, and that damage is raised
+    // straight back into OnUnitDamaged with this tower as the attacker; without this the rider hits itself forever.
+    private UnitId _riderSource = UnitId.Invalid;
+
     private void RegisterStatKeys()
     {
         IGameAPI api = _api!;
@@ -81,7 +85,7 @@ public partial class MapScript
                 foreach (UnitId victim in api.GetUnitsInRadius(target.Position, radius))
                 {
                     if (IsEnemyCreep(victim, tower.Owner))
-                        api.DealTypedDamage(attacker, victim, Math.Max(6f, victim.MaxHealth * 0.06f), "pierce");
+                        api.DealTypedDamage(attacker, victim, Math.Max(6f, victim.MaxHealth * 0.06f), "physical");
                 }
                 api.SpawnVisualEffect("vfx/burst_iron", target.Position, radius * 0.5f);
                 break;
@@ -243,7 +247,7 @@ public partial class MapScript
             case TowerAbility.Pierce:
             {
                 if (tower.Tier >= 2 && tower.ShotCount % 3 == 0)
-                    api.DealTypedDamage(attacker, target, Math.Max(8f, target.Armor * 2f), "pierce");
+                    api.DealTypedDamage(attacker, target, Math.Max(8f, target.Armor * 2f), "physical");
                 break;
             }
         }
@@ -261,7 +265,7 @@ public partial class MapScript
         }
 
         TowerState? tower = TowerOf(attacker);
-        if (tower != null && tower.Active && tower.Tier > 0)
+        if (tower != null && tower.Active && tower.Tier > 0 && attacker != _riderSource)
             OnTowerHit(api, tower, victim, damage);
 
         CreepState? creep = CreepOf(victim);
@@ -297,6 +301,20 @@ public partial class MapScript
         if (target.IsDead || !IsEnemyCreep(target, tower.Owner))
             return;
 
+        UnitId previous = _riderSource;
+        _riderSource = tower.Unit;
+        try
+        {
+            ApplyTowerRider(api, tower, target, damage);
+        }
+        finally
+        {
+            _riderSource = previous;
+        }
+    }
+
+    private void ApplyTowerRider(IGameAPI api, TowerState tower, UnitId target, float damage)
+    {
         switch (tower.Def.Ability)
         {
             case TowerAbility.Marked:
@@ -313,7 +331,7 @@ public partial class MapScript
                 break;
             }
             case TowerAbility.LongShot:
-                api.DealTypedDamage(tower.Unit, target, tower.Level * (tower.Tier >= 2 ? 4f : 2f), "pierce");
+                api.DealTypedDamage(tower.Unit, target, tower.Level * (tower.Tier >= 2 ? 4f : 2f), "physical");
                 break;
             case TowerAbility.Drill:
                 if (tower.LastTarget == target)

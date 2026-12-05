@@ -8,6 +8,13 @@ namespace Realm.Maps;
 /// <summary>Waves: the spawn order, the walk down the road, leaks, lives, elimination and the boss.</summary>
 public partial class MapScript
 {
+    // A creep only gets a new order when it enters the next box, so one pinned on a maze corner would stand there for
+    // the rest of the match. This much movement clears it; this long without any gets its order again, and this long
+    // without any still sets it down on the box it was walking to, which is road by construction.
+    private const float StallMoveDistance = 0.35f;
+    private const float StallReorderSeconds = 3f;
+    private const float StallRecoverSeconds = 8f;
+
     private void UpdateSpawning(IGameAPI api, float delta)
     {
         foreach (ZoneState zone in _zones)
@@ -142,7 +149,42 @@ public partial class MapScript
             Def = creep,
             Level = level,
             CreatedAt = api.GameElapsedTime,
+            StallAnchor = start,
         });
+    }
+
+    /// <summary>
+    /// Walks a creep that has stopped moving back onto its road: a shove that cost it its order is answered by giving
+    /// the order again, and a body still standing where it was is set down on the box it was walking to.
+    /// </summary>
+    private void RecoverStalledCreep(IGameAPI api, CreepState creep, float delta, Vector3 here)
+    {
+        if (Vector3.Distance(here, creep.StallAnchor) > StallMoveDistance)
+        {
+            creep.StallAnchor = here;
+            creep.StallTime = 0f;
+            creep.StallReordered = false;
+            return;
+        }
+
+        creep.StallTime += delta;
+        if (creep.StallTime >= StallRecoverSeconds)
+        {
+            Vector3 point = StepPoint(creep.Zone, creep.Waypoint);
+            api.TeleportUnit(creep.Unit, point);
+            creep.StallAnchor = point;
+            creep.StallTime = 0f;
+            creep.StallReordered = false;
+            _diagUnstickTeleports++;
+            return;
+        }
+
+        if (creep.StallTime >= StallReorderSeconds && !creep.StallReordered)
+        {
+            creep.StallReordered = true;
+            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
+            _diagUnstickReorders++;
+        }
     }
 
     /// <summary>The zone this player is pointed at: the next seated zone that is not an ally.</summary>
@@ -160,6 +202,27 @@ public partial class MapScript
         }
 
         return -1;
+    }
+
+    /// <summary>
+    /// The maze a leaked creep walks next: the next zone of the maze it just leaked out of, or that zone again when it
+    /// has no ally. A creep is only ever walked into an enemy's maze, so a leak never hands it to anyone on its own
+    /// side; in free-for-all it simply runs the same maze again.
+    /// </summary>
+    private int NextLeakZone(ZoneState defender)
+    {
+        for (int offset = 1; offset <= ZoneCount; offset++)
+        {
+            int candidate = (defender.Zone + offset) % ZoneCount;
+            ZoneState? other = ZoneByZone(candidate);
+            if (other == null || other.Eliminated)
+                continue;
+            if (other.Team != defender.Team)
+                continue;
+            return candidate;
+        }
+
+        return defender.Zone;
     }
 
     private void UpdateCreeps(IGameAPI api, float delta)
@@ -183,7 +246,10 @@ public partial class MapScript
             if (!creep.IsBoss)
                 ApplyCreepPassive(api, creep, now);
 
-            if (!ReachedStep(creep.Zone, creep.Waypoint, creep.Unit.Position))
+            Vector3 position = creep.Unit.Position;
+            RecoverStalledCreep(api, creep, delta, position);
+
+            if (!ReachedStep(creep.Zone, creep.Waypoint, position))
                 continue;
 
             creep.Waypoint++;
@@ -213,8 +279,10 @@ public partial class MapScript
 
         if (creep.IsBoss)
         {
-            int bossNext = PickTargetZone(ZoneByZone(creep.Zone) ?? _zones[0]);
-            int zone = bossNext >= 0 ? bossNext : creep.Zone;
+            _diagLeaks++;
+            int zone = defender != null ? NextLeakZone(defender) : creep.Zone;
+            if (zone != creep.Zone)
+                _diagLeakZoneJumps++;
             creep.Zone = zone;
             creep.Waypoint = 0;
             api.TeleportUnit(creep.Unit, SpawnPoint(zone));
@@ -224,12 +292,15 @@ public partial class MapScript
 
         int damage = 1 << Math.Min(creep.Laps, 3);
         creep.Laps++;
+        _diagLeaks++;
 
         if (defender != null)
         {
             ApplyLeakDamage(api, defender, damage);
             defender.CleanTimer = 0f;
             defender.Streak = 0;
+            defender.Leaks++;
+            defender.LastLeakAt = now;
         }
 
         ZoneState? owner = ZoneByIndex(creep.Owner);
@@ -240,9 +311,9 @@ public partial class MapScript
         }
 
         ZoneState? from = ZoneByZone(creep.Zone);
-        int nextZone = from != null ? PickTargetZone(from) : -1;
-        if (nextZone < 0)
-            nextZone = creep.Zone;
+        int nextZone = from != null ? NextLeakZone(from) : creep.Zone;
+        if (nextZone != creep.Zone)
+            _diagLeakZoneJumps++;
 
         creep.Zone = nextZone;
         creep.Waypoint = 0;
@@ -331,6 +402,11 @@ public partial class MapScript
         if (_bossPlayer < 0 || !api.GetPlayer(_bossPlayer).IsActive)
             return;
 
+        // Every zone reaches a boss wave on its own clock, and each of them used to summon a whole new boss while the
+        // last one still walked: four bosses a round, each pooled from the health of the ones before it.
+        if (_boss.Alive)
+            return;
+
         var drafted = new List<int>(4);
         foreach (ZoneState other in _zones)
         {
@@ -343,7 +419,8 @@ public partial class MapScript
 
         if (drafted.Count == 0)
             return;
-        int creepIndex = drafted[api.RandomInt(0, drafted.Count)];
+        // RandomInt is inclusive of both ends, so the last entry is Count - 1.
+        int creepIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
 
         float pool = 0f;
         foreach (CreepState creep in _creeps)
@@ -371,6 +448,7 @@ public partial class MapScript
         foreach (ZoneState other in _zones)
             other.HasBossSmite = true;
 
+        _diagBossSpawns++;
         api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Creeps[creepIndex].Name + " (" + (int)pool + " health, shared by every copy).");
     }
 
@@ -391,6 +469,7 @@ public partial class MapScript
         api.IssueMoveOrder(unit, StepPoint(zone, 0));
 
         _boss.Copies.Add(unit);
+        _diagBossCopies++;
         _creeps.Add(new CreepState
         {
             Unit = unit,
@@ -401,6 +480,7 @@ public partial class MapScript
             Level = 1,
             IsBoss = true,
             CreatedAt = api.GameElapsedTime,
+            StallAnchor = start,
         });
     }
 
