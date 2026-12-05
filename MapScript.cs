@@ -39,6 +39,9 @@ public partial class MapScript : IWasmModule
     // Food is the match's supply: this many towers' worth at the start, one more on the timer or bought with wood.
     // Smite's wait is started by the script, so a smite that found no boss costs nothing.
     private const float SmiteCooldownSeconds = 45f;
+    // One swap clock covers every tower a seat owns, so the card is unavailable everywhere until it runs out.
+    private const float SwapCooldownSeconds = 60f;
+    private const float SwapTowerRange = 3f;
 
     private const int StartingFood = 2;
     private const float FoodBaseInterval = 20f;
@@ -87,6 +90,7 @@ public partial class MapScript : IWasmModule
         public float FoodInterval = FoodBaseInterval;
         public float AiTimer;
         public float AiFoodDelay = -1f;
+        public float SwapReadyAt;
         public int StarPurchases;
         public readonly int[] Traits = new int[4];
         public readonly bool[] DraftedTowers = new bool[MapContent.Towers.Length];
@@ -244,6 +248,7 @@ public partial class MapScript : IWasmModule
             api.AddUnitTypeAbility(tower.BuildingId, MapContent.RerollCreepsAbility);
             api.AddUnitTypeAbility(tower.BuildingId, "ability/buy_star");
             api.AddUnitTypeAbility(tower.BuildingId, "ability/buy_xp");
+            api.AddUnitTypeAbility(tower.BuildingId, MapContent.SwapTowersAbility);
         }
 
         api.AddUnitTypeAbility("unit/builder_avatar", "ability/buy_food");

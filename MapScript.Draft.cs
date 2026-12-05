@@ -128,7 +128,15 @@ public partial class MapScript
         api.SetAbilityState(unit, "ability/buy_xp", false, false);
 
         if (ZoneByIndex(tower.Owner) is { } zone)
+        {
             RecomputeTier(api, zone, tower);
+
+            // The swap card is one clock per seat, so a tower finished while that clock runs joins the wait instead of
+            // arriving with a ready card that would let the seat swap twice out of one cooldown.
+            float remaining = zone.SwapReadyAt - api.GameElapsedTime;
+            if (remaining > 0f)
+                api.SetAbilityCooldown(unit, MapContent.SwapTowersAbility, remaining);
+        }
     }
 
     /// <summary>Draws up to <paramref name="count"/> more towers for one blueprint and shows exactly the ones it holds.</summary>
@@ -345,6 +353,78 @@ public partial class MapScript
 
         api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
         RollCreepOptions(api, tower, DraftOptionCount);
+    }
+
+    /// <summary>
+    /// Exchanges the place of the tower the card was cast from with the seat's finished tower nearest the clicked point.
+    /// The seat's swap clock starts on the cast, and every tower it owns carries the cooldown, so one card cast puts the
+    /// card on hold across the whole maze rather than on the tower that spent it.
+    /// </summary>
+    private void HandleSwapTowers(IGameAPI api, UnitId caster, Vector3 point)
+    {
+        TowerState? source = TowerOf(caster);
+        if (source == null)
+            return;
+
+        ZoneState? zone = ZoneByIndex(source.Owner);
+        if (zone == null || zone.Eliminated)
+            return;
+
+        if (!source.Active)
+        {
+            api.SendMessageToPlayer(zone.Index, "Only a finished tower can swap places.");
+            return;
+        }
+
+        float now = api.GameElapsedTime;
+        float remaining = zone.SwapReadyAt - now;
+        if (remaining > 0f)
+        {
+            api.SetAbilityCooldown(caster, MapContent.SwapTowersAbility, remaining);
+            api.SendMessageToPlayer(zone.Index, "Tower swap is recharging: " + (int)MathF.Ceiling(remaining) + "s.");
+            return;
+        }
+
+        TowerState? target = NearestOwnTower(source, point);
+        if (target == null)
+        {
+            api.SendMessageToPlayer(zone.Index, "Point at another of your finished towers to swap places with it.");
+            return;
+        }
+
+        api.SwapUnitPositions(source.Unit, target.Unit);
+        zone.SwapReadyAt = now + SwapCooldownSeconds;
+        foreach (TowerState tower in _towers)
+        {
+            if (tower.Owner == source.Owner && !tower.Unit.IsDead)
+                api.SetAbilityCooldown(tower.Unit, MapContent.SwapTowersAbility, SwapCooldownSeconds);
+        }
+
+        api.SendMessageToPlayer(zone.Index, source.Def.Name + " and " + target.Def.Name + " swapped places.");
+    }
+
+    /// <summary>The seat's own finished tower closest to the click, or null when the click lands on none of them.</summary>
+    private TowerState? NearestOwnTower(TowerState source, Vector3 point)
+    {
+        TowerState? nearest = null;
+        float best = SwapTowerRange * SwapTowerRange;
+        foreach (TowerState tower in _towers)
+        {
+            if (tower == source || !tower.Active || tower.Unit.IsDead || tower.Owner != source.Owner)
+                continue;
+
+            Vector3 at = tower.Unit.Position;
+            float dx = at.X - point.X;
+            float dz = at.Z - point.Z;
+            float distance = (dx * dx) + (dz * dz);
+            if (distance > best)
+                continue;
+
+            best = distance;
+            nearest = tower;
+        }
+
+        return nearest;
     }
 
     private void BindCreep(IGameAPI api, ZoneState zone, TowerState tower, int creepIndex)

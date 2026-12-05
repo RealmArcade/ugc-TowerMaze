@@ -37,6 +37,10 @@ public partial class MapScript
             + "so the real choice is which moment you spend it on. Defence lands in your zone, the two offence "
             + "spells only in your opponent's zone, and smite only executes a boss.");
 
+        api.AddInstructionsSection("Tower swap",
+            "Every tower carries one swap card: cast it on another of your finished towers to exchange their places. "
+            + "One cast starts a 60 second clock that covers every tower you own, so pick the pair worth moving.");
+
         api.AddInstructionsSection("The boss",
             "Every fifth wave a clone of a creep somebody drafted walks all four mazes at four times size on one "
             + "shared health pool. Any damage to any copy comes off that pool. The team that lands the killing "

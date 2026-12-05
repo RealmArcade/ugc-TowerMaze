@@ -409,4 +409,7 @@ public static class MapContent
     public const string RerollTowersAbility = "ability/reroll_towers";
 
     public const string RerollCreepsAbility = "ability/reroll_creeps";
+
+    /// <summary>The card every tower carries: it exchanges this tower's place with another of the player's towers.</summary>
+    public const string SwapTowersAbility = "ability/swap_towers";
 }

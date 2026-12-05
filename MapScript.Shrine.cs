@@ -46,6 +46,12 @@ public partial class MapScript
                 return;
             }
 
+            if (spellId == MapContent.SwapTowersAbility)
+            {
+                HandleSwapTowers(api, caster, point);
+                return;
+            }
+
             HandleCreepCard(api, caster, spellId);
             return;
         }
