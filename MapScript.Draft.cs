@@ -356,7 +356,7 @@ public partial class MapScript
     }
 
     /// <summary>
-    /// Exchanges the place of the tower the card was cast from with the seat's finished tower nearest the clicked point.
+    /// Exchanges the place of the tower the card was cast from with the seat's finished tower the player pointed at.
     /// The seat's swap clock starts on the cast, and every tower it owns carries the cooldown, so one card cast puts the
     /// card on hold across the whole maze rather than on the tower that spent it.
     /// </summary>
