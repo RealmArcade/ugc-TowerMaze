@@ -188,30 +188,61 @@ public partial class MapScript
     }
 
     /// <summary>
-    /// Gives every live player one designated target: the next opponent in seat order, walking the ring past every ally
-    /// and every emptied zone. In free-for-all that is the next seat (0 -> 1 -> 2 -> 3 -> 0); with teams the allies are
-    /// stepped over, so both members of a team face the same enemy maze on the far side of their own seats, and the
-    /// creeps that leak out of it walk on into the teammate's maze.
+    /// Pairs every live player with one opponent: the next one round the seat ring that neither an ally nor another
+    /// player's target. Every player therefore attacks exactly one player and is attacked by exactly one, which turns
+    /// the ring into a matching instead of stacking a whole team onto one maze. Free-for-all keeps its 0 -> 1 -> 2 -> 3
+    /// -> 0 ring, and a 2v2 pairs each ally with a different enemy. Seat order decides who draws first, so the earliest
+    /// seat takes the nearest enemy it can reach and the next one takes the enemy still free.
     /// </summary>
     private void RecomputeTargets()
     {
         foreach (ZoneState zone in _zones)
-        {
             zone.Target = -1;
-            if (zone.Eliminated)
-                continue;
 
-            for (int offset = 1; offset <= ZoneCount; offset++)
-            {
-                int candidate = (zone.Zone + offset) % ZoneCount;
-                ZoneState? other = ZoneByZone(candidate);
-                if (other == null || other.Eliminated || other.Team == zone.Team)
-                    continue;
-
-                zone.Target = candidate;
-                break;
-            }
+        foreach (ZoneState zone in _zones)
+        {
+            if (!zone.Eliminated)
+                zone.Target = NearestFreeOpponent(zone, true);
         }
+
+        // Uneven teams cannot be paired one-to-one, and the surplus player must still have somewhere to send its
+        // creeps: it joins the attack on the nearest enemy maze rather than sitting the round out.
+        foreach (ZoneState zone in _zones)
+        {
+            if (!zone.Eliminated && zone.Target < 0)
+                zone.Target = NearestFreeOpponent(zone, false);
+        }
+    }
+
+    /// <summary>
+    /// The closest live enemy zone walking the ring, counting a zone as free only when <paramref name="freeOnly"/> is
+    /// set and no other player already attacks it. -1 leaves the player with no opponent at all.
+    /// </summary>
+    private int NearestFreeOpponent(ZoneState zone, bool freeOnly)
+    {
+        for (int offset = 1; offset <= ZoneCount; offset++)
+        {
+            int candidate = (zone.Zone + offset) % ZoneCount;
+            ZoneState? other = ZoneByZone(candidate);
+            if (other == null || other.Eliminated || other.Team == zone.Team)
+                continue;
+            if (freeOnly && TargetedByAnyoneElse(candidate, zone))
+                continue;
+            return candidate;
+        }
+
+        return -1;
+    }
+
+    private bool TargetedByAnyoneElse(int candidate, ZoneState zone)
+    {
+        foreach (ZoneState other in _zones)
+        {
+            if (other != zone && other.Target == candidate)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>The zone this player is pointed at, or -1 when every other team is gone.</summary>
