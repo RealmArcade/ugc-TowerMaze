@@ -10,7 +10,7 @@
     "TOWER_FLINTLOCK_BATTERY": "Drill: attack speed rises while it keeps firing, reset by a pause. At tier 2 the ramp no longer resets.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#5aa9ff]Human[/color] + 1x [color=#ff6b6b]Demon[/color]\r\nTier 2: 1x [color=#5aa9ff]Human[/color] + 2x [color=#ff6b6b]Demon[/color]\r\n\r\nCreep Grant: Agility",
     "TOWER_GLAIVE_LAUNCHER": "Ricochet: the glaive bounces to one more target. At tier 2 it bounces twice and loses less damage per bounce.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#5aa9ff]Human[/color] + 1x [color=#b39ddb]Elf[/color]\r\nTier 2: 1x [color=#5aa9ff]Human[/color] + 1x [color=#b39ddb]Elf[/color] + 1x [color=#ff6b6b]Demon[/color]\r\n\r\nCreep Grant: Vitality",
     "TOWER_STORMROD": "Arc: chains to one extra target. At tier 2 it chains to two more and each link keeps more of the damage.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#b39ddb]Elf[/color] + 1x [color=#ff6b6b]Demon[/color]\r\nTier 2: 2x [color=#b39ddb]Elf[/color] + 1x [color=#ff6b6b]Demon[/color]\r\n\r\nCreep Grant: Intelligence",
-    "TOWER_MORTAR_PIT": "Deeper Crater: a larger inner splash. At tier 2 the splash is wider again and the outer ring no longer loses damage. Ground targets only.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#5aa9ff]Human[/color] + 1x [color=#9acd32]Orc[/color]\r\nTier 2: 1x [color=#5aa9ff]Human[/color] + 2x [color=#9acd32]Orc[/color]\r\n\r\nCreep Grant: Vitality",
+    "TOWER_MORTAR_PIT": "Deeper Crater: a larger inner splash. At tier 2 the splash is wider again and the outer ring no longer loses damage.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#5aa9ff]Human[/color] + 1x [color=#9acd32]Orc[/color]\r\nTier 2: 1x [color=#5aa9ff]Human[/color] + 2x [color=#9acd32]Orc[/color]\r\n\r\nCreep Grant: Vitality",
     "TOWER_GRENADIER_POST": "Cluster: three charges land around the target. At tier 2, five charges.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#9acd32]Orc[/color]\r\nTier 2: 1x [color=#5aa9ff]Human[/color] + 2x [color=#9acd32]Orc[/color]\r\n\r\nCreep Grant: Strength",
     "TOWER_SIEGE_BALLISTA": "Sunder: each hit strips a stacking flat chunk of armour. At tier 2 it stacks higher and hits nearby creeps too.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#9acd32]Orc[/color] + 1x [color=#ff6b6b]Demon[/color]\r\nTier 2: 1x [color=#9acd32]Orc[/color] + 2x [color=#ff6b6b]Demon[/color]\r\n\r\nCreep Grant: Strength",
     "TOWER_SKULL_BATTERY": "Bone Tide: splash radius grows with each creep in range. At tier 2 the damage grows as well, up to a cap.\r\n\r\nRecipe:\r\nTier 1: 1x [color=#9acd32]Orc[/color] + 1x [color=#ff6b6b]Demon[/color]\r\nTier 2: 1x [color=#9acd32]Orc[/color] + 2x [color=#ff6b6b]Demon[/color]\r\n\r\nCreep Grant: Wisdom",
@@ -3377,8 +3377,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -3484,8 +3483,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -3580,7 +3578,9 @@
         "MaxLevel": 30,
         "Level": 1,
         "PathingCapabilities": null,
-        "Targets": null,
+        "Targets": [
+          "Ground"
+        ],
         "Weapons": null,
         "ProjectileModelPath": null,
         "Animations": null,
@@ -3683,8 +3683,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -3790,8 +3789,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/bolt"
@@ -3897,8 +3895,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/glaive"
@@ -4004,8 +4001,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -4217,8 +4213,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/bolt"
@@ -4324,8 +4319,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/bolt"
@@ -4431,8 +4425,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -4538,8 +4531,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -4645,8 +4637,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -4752,8 +4743,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -4859,8 +4849,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -4966,8 +4955,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/bolt"
@@ -5073,8 +5061,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -5180,8 +5167,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -5287,8 +5273,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -5394,8 +5379,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -5501,8 +5485,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -5608,8 +5591,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -5715,8 +5697,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -5822,8 +5803,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -5929,8 +5909,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -6036,8 +6015,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/orb"
@@ -6143,8 +6121,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/cannonball"
@@ -6250,8 +6227,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/shock"
@@ -6357,8 +6333,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/arrow"
@@ -6464,8 +6439,7 @@
         "Level": 1,
         "PathingCapabilities": null,
         "Targets": [
-          "Ground",
-          "Air"
+          "Ground"
         ],
         "Weapons": [
           "weapon/bolt"
