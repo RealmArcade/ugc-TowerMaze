@@ -18,14 +18,24 @@ public partial class MapScript
 
     // A site is not a building yet, so the engine's count leaves it out while it stands unfinished. Holding its food by
     // lowering the cap keeps what the header shows honest, and the point comes back as the finished tower starts to count.
-    private static void ReserveFood(IGameAPI api, int playerIndex)
+    // Returns false when there was no point to take, which is how a release knows not to hand one out: clamping the take
+    // at zero meant a footing placed at a cap of zero came with a free point when it finished.
+    private static bool ReserveFood(IGameAPI api, int playerIndex)
     {
         PlayerId player = api.GetPlayer(playerIndex);
-        player.SetMaxPopulation(Math.Max(0, player.GetMaxPopulation() - 1));
+        int cap = player.GetMaxPopulation();
+        if (cap <= 0)
+            return false;
+
+        player.SetMaxPopulation(cap - 1);
+        return true;
     }
 
-    private static void ReleaseFood(IGameAPI api, int playerIndex)
+    private static void ReleaseFood(IGameAPI api, int playerIndex, bool reserved)
     {
+        if (!reserved)
+            return;
+
         PlayerId player = api.GetPlayer(playerIndex);
         player.SetMaxPopulation(player.GetMaxPopulation() + 1);
     }
@@ -92,8 +102,7 @@ public partial class MapScript
         api.AdjustPlayerWood(zone.Index, -cost);
         zone.StarPurchases++;
         tower.Stars++;
-        tower.StarWoodSpent += (int)cost;
-        api.SetUnitOverheadBadge(tower.Unit, tower.Stars, api.GetPlayerColor(zone.Index));
+        api.SetUnitOverheadBadge(tower.Unit, tower.Stars, zone.Color);
         api.CreateFloatingText(tower.Stars + " star", tower.Unit.Position + new Vector3(0f, 3.5f, 0f), new Vector3(1f, 0.9f, 0.4f), 1.5f);
         api.SendMessageToPlayer(zone.Index, tower.Def.Name + " is now " + tower.Stars + " stars: it sends " + tower.Stars + " creeps a wave.");
     }

@@ -262,8 +262,10 @@ public static class MapContent
             new Recipe(0, 0, 1, 1), new Recipe(0, 0, 2, 1), "weapon/orb"),
         new("spellbreaker_spire", "Spellbreaker Spire", TowerAbility.Shatter, "Vitality",
             new Recipe(0, 1, 0, 1), new Recipe(0, 1, 0, 2), "weapon/orb"),
+        // Tier two adds the Human to tier one's Orc and Demon. A tier two that shares only one component of its tier
+        // one is not a higher tier: it would unlock the stronger ability without ever meeting the weaker recipe.
         new("writ_of_punishment", "Writ of Punishment", TowerAbility.Sentence, "Agility",
-            new Recipe(1, 0, 0, 1), new Recipe(0, 1, 0, 1), "weapon/orb"),
+            new Recipe(1, 0, 0, 1), new Recipe(1, 1, 0, 1), "weapon/orb"),
         new("beacon_of_judgement", "Beacon of Judgement", TowerAbility.Verdict, "Vitality",
             new Recipe(0, 1, 2, 0), new Recipe(0, 1, 2, 1)),
         new("banner_tower", "Banner Tower", TowerAbility.Standard, "Vitality",

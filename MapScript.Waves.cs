@@ -15,6 +15,9 @@ public partial class MapScript
     private const float StallReorderSeconds = 3f;
     private const float StallRecoverSeconds = 8f;
 
+    /// <summary>How close a tower has to stand to a build location to be the tower that location sends for.</summary>
+    private const float BuildSpotRadius = 2.5f;
+
     private void UpdateSpawning(IGameAPI api, float delta)
     {
         foreach (ZoneState zone in _zones)
@@ -35,32 +38,74 @@ public partial class MapScript
             if (zone.SpawnTimer > 0f)
                 continue;
 
-            if (zone.PendingIndex < zone.Pending.Count)
-            {
-                SpawnFromTower(api, zone, zone.Pending[zone.PendingIndex]);
-                zone.PendingIndex++;
-                zone.SpawnTimer = SlotDelay;
-                continue;
-            }
-
-            zone.Pending.Clear();
-            zone.PendingIndex = 0;
-            EndWave(api, zone);
-            continue;
+            AdvanceWave(api, zone);
         }
     }
 
-    private void FillPending(ZoneState zone)
+    /// <summary>
+    /// Walks the wave cursor one step: the platforms in authored order, each platform's build locations in order, and
+    /// each tower's star copies one after another. A creep leaves every slot cadence and the cursor pauses a platform
+    /// cadence when it moves to the next platform, which is the rhythm the map's dials are written against; an empty
+    /// location costs nothing, so a sparse board sends its wave sooner instead of waiting out slots nobody filled.
+    /// </summary>
+    private void AdvanceWave(IGameAPI api, ZoneState zone)
     {
-        zone.Pending.Clear();
-        zone.PendingIndex = 0;
+        ZoneRoad road = _roads[zone.Zone];
+        while (true)
+        {
+            if (zone.SpawnPlatform >= road.Platforms.Length)
+            {
+                EndWave(api, zone);
+                return;
+            }
+
+            Vector2[] platform = road.Platforms[zone.SpawnPlatform];
+            if (zone.SpawnPad >= platform.Length)
+            {
+                zone.SpawnPlatform++;
+                zone.SpawnPad = 0;
+                zone.SpawnCopy = 0;
+
+                if (zone.SpawnPlatform >= road.Platforms.Length)
+                {
+                    EndWave(api, zone);
+                    return;
+                }
+
+                zone.SpawnTimer = PlatformDelay;
+                return;
+            }
+
+            TowerState? tower = TowerOnPad(zone, platform[zone.SpawnPad]);
+            if (tower == null || zone.SpawnCopy >= tower.Stars)
+            {
+                zone.SpawnPad++;
+                zone.SpawnCopy = 0;
+                continue;
+            }
+
+            SpawnCreepOfTower(api, zone, tower);
+            zone.SpawnCopy++;
+            zone.SpawnTimer = SlotDelay;
+            return;
+        }
+    }
+
+    /// <summary>The finished tower standing on one authored build location, or null when that location is empty.</summary>
+    private TowerState? TowerOnPad(ZoneState zone, Vector2 pad)
+    {
         foreach (TowerState tower in _towers)
         {
-            if (tower.Owner == zone.Index && tower.Active && !tower.Unit.IsDead)
-                zone.Pending.Add(tower);
+            if (tower.Owner != zone.Index || !tower.Active || tower.Unit.IsDead)
+                continue;
+
+            float dx = tower.Unit.Position.X - pad.X;
+            float dz = tower.Unit.Position.Z - pad.Y;
+            if ((dx * dx) + (dz * dz) < BuildSpotRadius * BuildSpotRadius)
+                return tower;
         }
 
-        zone.Pending.Sort(static (a, b) => a.Unit.Value.CompareTo(b.Unit.Value));
+        return null;
     }
 
     private void BeginWave(IGameAPI api, ZoneState zone)
@@ -68,8 +113,9 @@ public partial class MapScript
         zone.Resting = false;
         zone.Waves++;
         zone.LeakedThisWave = false;
-        zone.Pending.Clear();
-        zone.PendingIndex = 0;
+        zone.SpawnPlatform = 0;
+        zone.SpawnPad = 0;
+        zone.SpawnCopy = 0;
         zone.SpawnTimer = 0f;
 
         float gold = GoldPerWave * zone.Waves * (1f + StreakGoldBonus * zone.Streak);
@@ -86,8 +132,6 @@ public partial class MapScript
 
         RecomputeAllTiers(api);
 
-        FillPending(zone);
-
         if (zone.Waves % BossEveryWaves == 0)
             SpawnBoss(api, zone);
     }
@@ -96,27 +140,23 @@ public partial class MapScript
     {
         zone.Resting = true;
         zone.RestTimer = RestBetweenWaves;
-        zone.Pending.Clear();
-        zone.PendingIndex = 0;
 
         // A wave survived without a leak lengthens the streak, which is the bonus the next wave's gold is paid at.
         // Nothing ever lengthened it before, so the bonus on being leak free never actually paid anything.
         if (!zone.LeakedThisWave)
             zone.Streak++;
 
+        // Interest is one percent of what each purse is still holding, paid in the currency that was banked: gold earns
+        // gold and wood earns wood. Paying one percent of the combined total into both purses charged the player for
+        // every coin twice and minted wood — the scarcest resource in the match — out of gold, which also made star and
+        // food purchases cheaper than the design's economy intends.
         PlayerId player = api.GetPlayer(zone.Index);
-        float interest = (player.Gold + player.Wood) * InterestRate;
-        if (interest > 0f)
-        {
-            api.AdjustPlayerGold(zone.Index, interest);
-            api.AdjustPlayerWood(zone.Index, interest);
-        }
-    }
-
-    private void SpawnFromTower(IGameAPI api, ZoneState zone, TowerState tower)
-    {
-        for (int copy = 0; copy < tower.Stars; copy++)
-            SpawnCreepOfTower(api, zone, tower);
+        float goldInterest = player.Gold * InterestRate;
+        float woodInterest = player.Wood * InterestRate;
+        if (goldInterest > 0f)
+            api.AdjustPlayerGold(zone.Index, goldInterest);
+        if (woodInterest > 0f)
+            api.AdjustPlayerWood(zone.Index, woodInterest);
     }
 
     private void SpawnCreepOfTower(IGameAPI api, ZoneState zone, TowerState tower)
@@ -135,7 +175,12 @@ public partial class MapScript
         if (unit.IsDead)
             return;
 
-        api.SetUnitColor(unit, api.GetPlayerColor(zone.Index));
+        // The creep is stated in the sending seat's colour, not left to its stand-in's palette colour. The statement only
+        // holds until the client finishes loading the model, when it paints the owner's colour again, so UpdateCreeps keeps
+        // restating it for a few seconds after the spawn. The mesh has to carry a player mask for the colour to show at all:
+        // IgnorePlayerColor only decides whether a mask the model has is used, so every draftable mesh must be team-coloured.
+        float now = api.GameElapsedTime;
+        api.SetUnitColor(unit, zone.Color);
 
         int level = Math.Max(1, tower.Level);
         api.SetUnitLevel(unit, level);
@@ -157,7 +202,9 @@ public partial class MapScript
             Waypoint = 0,
             Def = creep,
             Level = level,
-            CreatedAt = api.GameElapsedTime,
+            CreatedAt = now,
+            ColorUntil = now + CreepColorSeconds,
+            ColorNextAt = now + CreepColorInterval,
             StallAnchor = start,
         });
     }
@@ -166,7 +213,7 @@ public partial class MapScript
     /// Walks a creep that has stopped moving back onto its road: a shove that cost it its order is answered by giving
     /// the order again, and a body still standing where it was is set down on the box it was walking to.
     /// </summary>
-    private void RecoverStalledCreep(IGameAPI api, CreepState creep, float delta, Vector3 here)
+    private void RecoverStalledCreep(IGameAPI api, CreepState creep, float delta, float now, Vector3 here)
     {
         if (Vector3.Distance(here, creep.StallAnchor) > StallMoveDistance)
         {
@@ -179,6 +226,16 @@ public partial class MapScript
         creep.StallTime += delta;
         if (creep.StallTime >= StallRecoverSeconds)
         {
+            // A creep under control is standing still because a tower is holding it there, and a rooted or muted body
+            // covers less than StallMoveDistance in the window by design. Teleporting it to the next box handed the
+            // control board's work straight back to the creep it had stopped, so while anything is holding the body the
+            // clock is cleared and the creep is left where the towers put it.
+            if (IsHeld(creep, now))
+            {
+                creep.StallTime = 0f;
+                return;
+            }
+
             Vector3 point = StepPoint(creep.Zone, creep.Waypoint);
             api.TeleportUnit(creep.Unit, point);
             creep.StallAnchor = point;
@@ -194,6 +251,29 @@ public partial class MapScript
             api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
             _diagUnstickReorders++;
         }
+    }
+
+    /// <summary>
+    /// True while a control effect, rather than the terrain, is what keeps the creep from moving: a stun still running, or
+    /// one of the map's slow buffs on the body.
+    /// </summary>
+    private static bool IsHeld(CreepState creep, float now)
+    {
+        if (now < creep.HeldUntil)
+            return true;
+
+        return creep.Unit.HasBuff("tm_slow") || creep.Unit.HasBuff("tm_heavy");
+    }
+
+    /// <summary>
+    /// Stuns a creep and records how long the body is meant to stand still, so the unstick heuristic does not read a hold
+    /// as a stuck creep and undo the control that put it there.
+    /// </summary>
+    private void HoldCreep(IGameAPI api, UnitId unit, float seconds)
+    {
+        api.StunUnit(unit, seconds);
+        if (CreepOf(unit) is { } creep)
+            creep.HeldUntil = Math.Max(creep.HeldUntil, api.GameElapsedTime + seconds);
     }
 
     /// <summary>
@@ -300,6 +380,14 @@ public partial class MapScript
                 continue;
             }
 
+            // The client repaints a unit's player colour when its model finishes loading, which lands after the spawn order,
+            // so the seat's colour is said again until the model is surely in place.
+            if (now < creep.ColorUntil && now >= creep.ColorNextAt)
+            {
+                api.SetUnitColor(creep.Unit, SeatColorOf(api, creep.Owner));
+                creep.ColorNextAt = now + CreepColorInterval;
+            }
+
             if (creep.VeilUntil > 0f && now > creep.VeilUntil)
             {
                 api.SetUnitInvulnerable(creep.Unit, false);
@@ -310,7 +398,7 @@ public partial class MapScript
                 ApplyCreepPassive(api, creep, now);
 
             Vector3 position = creep.Unit.Position;
-            RecoverStalledCreep(api, creep, delta, position);
+            RecoverStalledCreep(api, creep, delta, now, position);
 
             if (!ReachedStep(creep.Zone, creep.Waypoint, position))
                 continue;
@@ -466,8 +554,14 @@ public partial class MapScript
 
             eliminatedAny = true;
             zone.Eliminated = true;
+
+            // An open book freezes the avatar's orders, and a cast from an eliminated seat is ignored, so the page has
+            // to be put away here or the avatar stays frozen with no card left to close it.
+            ApplySpellBookState(api, zone, false);
             zone.Lives = 0;
-            zone.Pending.Clear();
+            zone.SpawnPlatform = 0;
+            zone.SpawnPad = 0;
+            zone.SpawnCopy = 0;
 
             foreach (TowerState tower in _towers)
             {
@@ -530,8 +624,18 @@ public partial class MapScript
 
         // Every zone reaches a boss wave on its own clock, and each of them used to summon a whole new boss while the
         // last one still walked: four bosses a round, each pooled from the health of the ones before it.
+        //
+        // A boss nothing can reach — a pool the mazes' towers cannot touch, or copies stuck off the walk — used to block
+        // every later boss wave for the rest of the match, because this is the only place a boss is ever summoned and it
+        // refused while one was alive. A boss nobody has hit for a minute is treated as unkillable and withdrawn, so the
+        // next boss wave is still a boss wave; a boss that is actually being fought is never cut short.
         if (_boss.Alive)
-            return;
+        {
+            if (api.GameElapsedTime - _boss.LastDamageAt < BossIdleSeconds)
+                return;
+
+            WithdrawBoss(api);
+        }
 
         var drafted = new List<int>(4);
         foreach (ZoneState other in _zones)
@@ -562,6 +666,7 @@ public partial class MapScript
         _boss.Pool = pool;
         _boss.PoolMax = pool;
         _boss.KillerTeam = -1;
+        _boss.LastDamageAt = api.GameElapsedTime;
         _boss.Copies.Clear();
 
         foreach (ZoneState target in _zones)
@@ -570,9 +675,6 @@ public partial class MapScript
                 continue;
             SpawnBossCopy(api, creepIndex, target.Zone, pool);
         }
-
-        foreach (ZoneState other in _zones)
-            other.HasBossSmite = true;
 
         _diagBossSpawns++;
         api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Creeps[creepIndex].Name + " (" + (int)pool + " health, shared by every copy).");
@@ -646,6 +748,7 @@ public partial class MapScript
 
         // Boss pressure is only real if towers actually land hits on it; both totals are published so a run can tell
         // "no tower can reach the boss" from "the pool is simply too big".
+        _boss.LastDamageAt = api.GameElapsedTime;
         _diagBossHits++;
         _diagBossDamage += damage;
         if (ZoneOfPlayer(attacker.Player) is { } credited)
@@ -679,6 +782,25 @@ public partial class MapScript
         AwardBossBounty(api);
     }
 
+    /// <summary>
+    /// Ends a boss that has gone unhit for a whole minute. The copies leave without a kill and nobody is paid a bounty,
+    /// because an unkillable boss is a map failure rather than a victory: the point is to free the one boss slot so the
+    /// next boss wave can walk.
+    /// </summary>
+    private void WithdrawBoss(IGameAPI api)
+    {
+        _boss.Alive = false;
+        _boss.Pool = 0f;
+        _boss.KillerTeam = -1;
+        foreach (UnitId copy in _boss.Copies)
+        {
+            if (!copy.IsDead)
+                copy.Kill(false, false);
+        }
+        _boss.Copies.Clear();
+        api.BroadcastMessage("The boss withdraws from the mazes, unbroken.");
+    }
+
     private void AwardBossBounty(IGameAPI api)
     {
         if (_boss.KillerTeam < 0)
@@ -709,7 +831,6 @@ public partial class MapScript
             }
 
             api.SendMessageToPlayer(zone.Index, "Boss slain: +" + (int)goldEach + " gold, +" + (int)woodEach + " wood, +" + (int)BossXp + " XP per tower.");
-            zone.HasBossSmite = false;
         }
 
         api.BroadcastMessage("The boss is down. Bounty paid to team " + (_boss.KillerTeam + 1) + ".");

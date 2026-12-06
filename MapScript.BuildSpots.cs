@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Realm.MapAPI;
 
 namespace Realm.Maps;
@@ -20,16 +20,21 @@ internal static class BuildSpots
         [3, 2, 4, 2, 1, 3, 2, 3, 3], // zone 4
     ];
 
-    /// <summary>Finds a zone’s build locations by reading its authored coordinates; an index the board never uses answers none.</summary>
-    public static Vector2[] Of(IGameAPI api, int zone)
+    /// <summary>
+    /// Finds a zone’s build locations grouped by platform: the outer array is the platforms in authored order and each
+    /// inner array is that platform’s slots. The wave walks the outer index with its own pause and the inner one at the
+    /// slot cadence, so the grouping is what the spawn order is built on; an index the board never uses answers none.
+    /// </summary>
+    public static Vector2[][] PlatformsOf(IGameAPI api, int zone)
     {
         if (zone < 0 || zone >= Counts.Length)
             return [];
 
         int[] counts = Counts[zone];
-        var spots = new List<Vector2>();
+        var platforms = new Vector2[counts.Length][];
         for (int platform = 0; platform < counts.Length; platform++)
         {
+            var spots = new List<Vector2>(counts[platform]);
             for (int index = 0; index < counts[platform]; index++)
             {
                 string name = Name(zone, platform, index);
@@ -42,9 +47,11 @@ internal static class BuildSpots
                 Vector3 center = api.GetCoordinate(name).Center;
                 spots.Add(new Vector2(center.X, center.Z));
             }
+
+            platforms[platform] = spots.ToArray();
         }
 
-        return spots.ToArray();
+        return platforms;
     }
 
     /// <summary>The coordinate a zone’s spot is authored under, such as <c>Zone1_Platform2_Build3</c>.</summary>

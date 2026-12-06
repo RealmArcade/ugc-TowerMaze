@@ -63,10 +63,9 @@ public partial class MapScript
         }
 
         // The engine refuses a placement at the cap, and it counts no site as a building yet, so the food the footing
-        // holds is taken off the cap here and handed back when the finished tower starts to count.
-        ReserveFood(api, zone.Index);
-
-        var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index };
+        // holds is taken off the cap here and handed back when the finished tower starts to count. Whether a point was
+        // actually taken is remembered, so a footing raised with nothing to take gives nothing back.
+        var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index, FoodReserved = ReserveFood(api, zone.Index) };
         _blueprints.Add(blueprint);
 
         if (api.GetPlayer(zone.Index).IsComputer)
@@ -123,7 +122,7 @@ public partial class MapScript
         // only for a footing the engine placed. A computer's footing is spawned outside the population count, so its
         // reservation is the whole price of the tower and handing it back made every bot tower free.
         if (!api.GetPlayer(tower.Owner).IsComputer)
-            ReleaseFood(api, tower.Owner);
+            ReleaseFood(api, tower.Owner, tower.FoodReserved);
         api.SetAbilityState(unit, "ability/buy_star", false, false);
         api.SetAbilityState(unit, "ability/buy_xp", false, false);
 
@@ -255,6 +254,17 @@ public partial class MapScript
         if (towerIndex < 0 || !blueprint.Options.Contains(towerIndex))
             return;
 
+        TowerDef def = MapContent.Towers[towerIndex];
+
+        // The site has to accept the tower before the draft is spent. Paying the offer out first meant a reveal the engine
+        // refused still refunded the other two towers to the deck and cleared the options, leaving a blueprint that could
+        // never offer anything while it held its food and its pad, and three towers lost for a tower nobody raised.
+        if (!api.RevealBuildingSite(blueprintUnit, def.BuildingId, TowerBuildSeconds))
+        {
+            api.SendMessageToPlayer(zone.Index, "That tower could not be raised here.");
+            return;
+        }
+
         // The towers this blueprint did not raise go back into the deck, so another footing can still draw them.
         foreach (int option in blueprint.Options)
         {
@@ -264,13 +274,6 @@ public partial class MapScript
 
         blueprint.Options.Clear();
         api.Shuffle(zone.TowerDeck);
-
-        TowerDef def = MapContent.Towers[towerIndex];
-        if (!api.RevealBuildingSite(blueprintUnit, def.BuildingId, TowerBuildSeconds))
-        {
-            api.SendMessageToPlayer(zone.Index, "That tower could not be raised here.");
-            return;
-        }
 
         // The site now stands as the tower and keeps its dark silhouette: it is still held at no progress until the
         // creep that switches it on has been chosen.
@@ -292,13 +295,36 @@ public partial class MapScript
             Def = def,
             Stars = 1,
             Level = 1,
+            // The tower's own crit stats, which is the number Fortune feeds and the crit abilities read. The type
+            // declares them, so the map carries no second copy of the figure.
+            CritChance = Math.Clamp(api.GetUnitTypeStat(def.BuildingId, "CritChance"), 0f, 1f),
+            CritMultiplier = Math.Max(1f, api.GetUnitTypeStat(def.BuildingId, "CritMultiplier")),
+            FoodReserved = blueprint.FoodReserved,
         };
         _towers.Add(tower);
         zone.DraftedTowers[towerIndex] = true;
 
         RollCreepOptions(api, tower, DraftOptionCount);
-        api.SetUnitOverheadBadge(blueprintUnit, 1, api.GetPlayerColor(zone.Index));
-        api.CreateFloatingText(def.Name, blueprintUnit.Position + new Vector3(0f, 3f, 0f), api.GetPlayerColor(zone.Index), 1.5f);
+        // The seat's resolved colour, not the palette colour of its index: in a lobby where the player picked a colour the
+        // two differ, and the badge and the line that names the tower are what the player reads the board by.
+        api.SetUnitOverheadBadge(blueprintUnit, 1, zone.Color);
+        api.CreateFloatingText(def.Name, blueprintUnit.Position + new Vector3(0f, 3f, 0f), zone.Color, 1.5f);
+    }
+
+    /// <summary>
+    /// What this seat's next reroll costs: the base price, up by half again for each reroll it has already bought this
+    /// match. The price never falls back, so rerolling is a standing spend rather than a flat fee.
+    /// </summary>
+    private static float RerollCost(ZoneState zone)
+    {
+        return RerollGoldCost * MathF.Pow(RerollCostGrowth, zone.RerollPurchases);
+    }
+
+    /// <summary>Takes one reroll's gold off the seat and makes its next reroll dearer.</summary>
+    private void SpendReroll(IGameAPI api, ZoneState zone)
+    {
+        api.AdjustPlayerGold(zone.Index, -RerollCost(zone));
+        zone.RerollPurchases++;
     }
 
     private void HandleTowerReroll(IGameAPI api, UnitId blueprintUnit)
@@ -310,13 +336,14 @@ public partial class MapScript
         if (zone == null)
             return;
 
-        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
+        float cost = RerollCost(zone);
+        if (api.GetPlayer(zone.Index).Gold < cost)
         {
-            api.SendMessageToPlayer(zone.Index, "A tower reroll costs " + (int)RerollGoldCost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "A tower reroll costs " + (int)cost + " gold.");
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        SpendReroll(api, zone);
         RollTowerOptions(api, blueprint, DraftOptionCount);
     }
 
@@ -345,13 +372,14 @@ public partial class MapScript
         if (zone == null)
             return;
 
-        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
+        float cost = RerollCost(zone);
+        if (api.GetPlayer(zone.Index).Gold < cost)
         {
-            api.SendMessageToPlayer(zone.Index, "A creep reroll costs " + (int)RerollGoldCost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "A creep reroll costs " + (int)cost + " gold.");
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        SpendReroll(api, zone);
         RollCreepOptions(api, tower, DraftOptionCount);
     }
 
@@ -439,7 +467,7 @@ public partial class MapScript
         RecomputeTier(api, zone, tower);
 
         Vector3 point = tower.Unit.Position;
-        api.CreateFloatingText(creep.Name, point + new Vector3(0f, 3f, 0f), api.GetPlayerColor(zone.Index), 1.5f);
+        api.CreateFloatingText(creep.Name, point + new Vector3(0f, 3f, 0f), zone.Color, 1.5f);
         api.SendMessageToPlayer(zone.Index, tower.Def.Name + " now sends " + creep.Name + " (" + creep.Faction + ").");
     }
 

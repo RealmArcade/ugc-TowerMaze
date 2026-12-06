@@ -35,7 +35,9 @@ public partial class MapScript
         api.AddInstructionsSection("The shrine",
             "Your builder avatar carries a spell book of ten spells and one smite. They all draw on one mana bar, "
             + "so the real choice is which moment you spend it on. Defence lands in your zone, the two offence "
-            + "spells only in your opponent's zone, and smite only executes a boss.");
+            + "spells only in your opponent's zone, and smite only executes a boss. The spell book opens its own "
+            + "page of cards, and holds the avatar still until the cancel card, or the book card again, puts the "
+            + "page away and gives the move orders back.");
 
         api.AddInstructionsSection("Tower swap",
             "Every tower carries one swap card: cast it on another of your finished towers to exchange their places. "

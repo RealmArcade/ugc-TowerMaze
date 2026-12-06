@@ -27,7 +27,6 @@
       "dark_monolith_tower.rmesh": "2359c823ed3395d450464d712123e0df0991fe3c228f00d318eee58d6434425c",
       "dark_tower_fortress.rmesh": "9198ee04f2cd11cbce626c13482f2250c25c81979fe06ade59df9e6f7cd14f8b",
       "dark_tower_keep.rmesh": "de35add5928138e2aafbbe6a773091773e98a47aa062b859f81622d85231a061",
-      "defense_tower.rmesh": "757e75d6e34ed31327c7ec7887cb8ae8ebf608a51cba0c913403ac6b91277ff7",
       "fantasy_shrine_tower.rmesh": "957f356904b87d8b6f8f45383518b5eea20db6bc9b6ecfc5dad1f1942f9ef3cf",
       "fort_tower.rmesh": "c01c16ae80c41dbf08e7222a023ab7e79faddf6fa536a0fe3336cfebcd6fc7ca",
       "fort_tower_1.rmesh": "61547dcb3d4d5754b27080928406d4d8e611a5277f04dd789a1fbe4b6560271f",
@@ -67,6 +66,7 @@
       "dryad_warrior.rmesh": "bc52d6aec3adcb5d9a984ee6e6418feec03c82bd7d61064d9309e4c9b9ad0798",
       "elven_sorceress_character.rmesh": "21e31463e3c6a1e6e1fc6ae0cd1beffc0c28e543b01158d0bec95ccc6cf5a893",
       "fantasy_warrior_scout.rmesh": "6854d14a0694519e5bb46c9df19203fd12ada308779112b1e8dfd62c39badcfa",
+      "fantasy_warrior_unit_1.rmesh": "c0e16b9c16871a5d2e4ff820d6d25138ba1121feda3db1327bfa7a7116363b6d",
       "forest_spirit_entity_1.rmesh": "23646c8b9eaa68ce515bc972a928bc5ded10987bbf302bdfdbf34316009d1c80",
       "forest_troll_warrior.rmesh": "c4a238258ecc3b2fdd23f33439a65e3eb9557caa7d8fe64ad3011eb666cd34de",
       "frost_spirit_warrior.rmesh": "927041e298975154c36e463b1fe8cf511c7ab21925c5013eace086a0e70d2e79",
@@ -81,7 +81,6 @@
       "orc_warrior_4.rmesh": "ba96125e2f3884cfc645a813a8e068f82341d8a762fbd029796e5b431c66c5b2",
       "skeleton_warrior_1.rmesh": "0a8eaeeba30d8dd452bd0434c7cc4cc1c4eb1b21990b0eca16787ff5d9f1b27c",
       "skeleton_warrior_4.rmesh": "773551d95d97b7fe92fb152c33cde035b3dcff233406e2b65bbf185089399f76",
-      "warrior_captain_unit.rmesh": "a956f79dedb30818656695adcc4f1a14bd0b79931cdfb6562823c896a742ae7c",
       "warrior_soldier.rmesh": "13a06f0d28a3e837d2e422751be4bd9fc1e8cbaa8235b08ddcee6ae2d19e4bd2",
       "winged_demon_warrior.rmesh": "96777463cf619b89e88211ba28a1ee724a146aef472ba59b6a0522300c290e82"
     },

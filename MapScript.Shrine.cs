@@ -71,13 +71,14 @@ public partial class MapScript
 
         if (spellId == MapContent.SpellBookAbility)
         {
-            ApplySpellBookState(api, caster, true);
+            // The book card stays on its own page, so it is also the way back: casting it again puts the page away.
+            ApplySpellBookState(api, zone, !zone.SpellBookOpen);
             return;
         }
 
         if (spellId == MapContent.SpellBookCloseAbility)
         {
-            ApplySpellBookState(api, caster, false);
+            ApplySpellBookState(api, zone, false);
             return;
         }
 
@@ -92,17 +93,28 @@ public partial class MapScript
 
     /// <summary>
     /// The builder's card holds one page, and the spell book is a second page reached from it. Opening the book hides
-    /// its own card together with smite and the food purchase, and shows the ten spells beside the card that backs out;
-    /// backing out puts the page back exactly as it was. A hidden ability is dropped from the grid by the client, so
-    /// the two pages never show a card in the same place.
+    /// smite, the build card and the food purchase, and shows the ten spells beside the card that backs out; backing out
+    /// puts the page back exactly as it was. The book card itself stays on both pages, in the one cell the ten spells and
+    /// the cancel card leave free, so a second cast is always a way back even if the cancel card is not where the player
+    /// expects it. A hidden ability is dropped from the grid by the client, so the two pages never show a card twice.
+    ///
+    /// The client draws a unit's own order commands on whatever page the unit happens to be, which would push the ten
+    /// spells and the card that backs out past the grid's page break. Freezing the builder's commands while the book is
+    /// open leaves the page holding only the twelve shrine cards (the builder offers no build options of its own), and it
+    /// is safe to freeze them here because a frozen command grid still casts abilities: only movement and attack orders
+    /// are refused until the book closes. Putting the page away unfreezes the builder, and elimination closes it.
     /// </summary>
-    private static void ApplySpellBookState(IGameAPI api, UnitId builder, bool open)
+    private static void ApplySpellBookState(IGameAPI api, ZoneState zone, bool open)
     {
+        UnitId builder = zone.Builder;
+        zone.SpellBookOpen = open;
+        api.SetUnitCommandsFrozen(builder, open);
+
         foreach (string spell in MapContent.ShrineSpells)
             api.SetAbilityState(builder, spell, false, !open);
 
         api.SetAbilityState(builder, MapContent.SmiteAbility, false, open);
-        api.SetAbilityState(builder, MapContent.SpellBookAbility, false, open);
+        api.SetAbilityState(builder, MapContent.SpellBookAbility, false, false);
         api.SetAbilityState(builder, MapContent.SpellBookCloseAbility, false, !open);
         api.SetAbilityState(builder, MapContent.BuildBlueprintAbility, false, open);
         api.SetAbilityState(builder, "ability/buy_food", false, open);
@@ -180,14 +192,17 @@ public partial class MapScript
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 3f))
                 {
                     if (IsEnemyCreep(unit, zone.Index))
-                        api.StunUnit(unit, 2.5f);
+                        HoldCreep(api, unit, 2.5f);
                 }
                 break;
             case "ability/shrine_unmake":
             {
+                // Enemy creeps only. This used to walk everything in radius, including the caster's own builder and raised
+                // blueprints, and switch off the invulnerability the map leans on for both: casting it beside your own
+                // units quietly deleted their damage immunity for the rest of the match.
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
                 {
-                    if (unit.IsDead)
+                    if (!IsEnemyCreep(unit, zone.Index))
                         continue;
                     api.RemoveBuff(unit, "tm_banner");
                     api.RemoveBuff(unit, "tm_heavy");
@@ -235,7 +250,6 @@ public partial class MapScript
                         continue;
                     api.AddBuff(unit, "tm_spur", 6f);
                 }
-                zone.SpurUntil = now + 6f;
                 break;
             }
         }
