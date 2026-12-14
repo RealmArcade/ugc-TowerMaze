@@ -5,17 +5,12 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>Waves: the spawn order, the walk down the road, leaks, lives, elimination and the boss.</summary>
 public partial class MapScript
 {
-    // A creep only gets a new order when it enters the next box, so one pinned on a maze corner would stand there for
-    // the rest of the match. This much movement clears it; this long without any gets its order again, and this long
-    // without any still sets it down on the box it was walking to, which is road by construction.
     private const float StallMoveDistance = 0.35f;
     private const float StallReorderSeconds = 3f;
     private const float StallRecoverSeconds = 8f;
 
-    /// <summary>How close a tower has to stand to a build location to be the tower that location sends for.</summary>
     private const float BuildSpotRadius = 2.5f;
 
     private void UpdateSpawning(IGameAPI api, float delta)
@@ -42,12 +37,6 @@ public partial class MapScript
         }
     }
 
-    /// <summary>
-    /// Walks the wave cursor one step: the platforms in authored order, each platform's build locations in order, and
-    /// each tower's star copies one after another. A creep leaves every slot cadence and the cursor pauses a platform
-    /// cadence when it moves to the next platform, which is the rhythm the map's dials are written against; an empty
-    /// location costs nothing, so a sparse board sends its wave sooner instead of waiting out slots nobody filled.
-    /// </summary>
     private void AdvanceWave(IGameAPI api, ZoneState zone)
     {
         ZoneRoad road = _roads[zone.Zone];
@@ -76,33 +65,32 @@ public partial class MapScript
                 return;
             }
 
-            TowerState? tower = TowerOnPad(zone, platform[zone.SpawnPad]);
-            if (tower == null || zone.SpawnCopy >= tower.Stars)
+            SoldierState? soldier = SoldierOnPad(zone, platform[zone.SpawnPad]);
+            if (soldier == null || zone.SpawnCopy >= soldier.Stars)
             {
                 zone.SpawnPad++;
                 zone.SpawnCopy = 0;
                 continue;
             }
 
-            SpawnCreepOfTower(api, zone, tower);
+            SendClone(api, zone, soldier);
             zone.SpawnCopy++;
             zone.SpawnTimer = SlotDelay;
             return;
         }
     }
 
-    /// <summary>The finished tower standing on one authored build location, or null when that location is empty.</summary>
-    private TowerState? TowerOnPad(ZoneState zone, Vector2 pad)
+    private SoldierState? SoldierOnPad(ZoneState zone, Vector2 pad)
     {
-        foreach (TowerState tower in _towers)
+        foreach (SoldierState soldier in _soldiers)
         {
-            if (tower.Owner != zone.Index || !tower.Active || tower.Unit.IsDead)
+            if (soldier.Owner != zone.Index || !soldier.Active || soldier.Unit.IsDead)
                 continue;
 
-            float dx = tower.Unit.Position.X - pad.X;
-            float dz = tower.Unit.Position.Z - pad.Y;
+            float dx = soldier.Unit.Position.X - pad.X;
+            float dz = soldier.Unit.Position.Z - pad.Y;
             if ((dx * dx) + (dz * dz) < BuildSpotRadius * BuildSpotRadius)
-                return tower;
+                return soldier;
         }
 
         return null;
@@ -122,12 +110,12 @@ public partial class MapScript
         api.AdjustPlayerGold(zone.Index, gold);
         api.AdjustPlayerWood(zone.Index, WoodPerWave);
 
-        foreach (TowerState tower in _towers)
+        foreach (SoldierState soldier in _soldiers)
         {
-            if (tower.Owner != zone.Index || tower.Unit.IsDead)
+            if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                 continue;
-            api.SetUnitExperience(tower.Unit, tower.Unit.Experience + XpPerWave);
-            tower.Level = tower.Unit.Level;
+            api.SetUnitExperience(soldier.Unit, soldier.Unit.Experience + XpPerWave);
+            soldier.Level = soldier.Unit.Level;
         }
 
         RecomputeAllTiers(api);
@@ -141,15 +129,9 @@ public partial class MapScript
         zone.Resting = true;
         zone.RestTimer = RestBetweenWaves;
 
-        // A wave survived without a leak lengthens the streak, which is the bonus the next wave's gold is paid at.
-        // Nothing ever lengthened it before, so the bonus on being leak free never actually paid anything.
         if (!zone.LeakedThisWave)
             zone.Streak++;
 
-        // Interest is one percent of what each purse is still holding, paid in the currency that was banked: gold earns
-        // gold and wood earns wood. Paying one percent of the combined total into both purses charged the player for
-        // every coin twice and minted wood — the scarcest resource in the match — out of gold, which also made star and
-        // food purchases cheaper than the design's economy intends.
         PlayerId player = api.GetPlayer(zone.Index);
         float goldInterest = player.Gold * InterestRate;
         float woodInterest = player.Wood * InterestRate;
@@ -159,48 +141,48 @@ public partial class MapScript
             api.AdjustPlayerWood(zone.Index, woodInterest);
     }
 
-    private void SpawnCreepOfTower(IGameAPI api, ZoneState zone, TowerState tower)
+    private void SendClone(IGameAPI api, ZoneState zone, SoldierState soldier)
     {
-        if (tower.CreepIndex < 0)
-            return;
-
         int target = PickTargetZone(zone);
         if (target < 0)
             return;
 
-        CreepDef creep = MapContent.Creeps[tower.CreepIndex];
+        SoldierDef def = soldier.Def;
+        int soldierIndex = MapContent.SoldierIndex(def.Slug);
         Vector3 start = SpawnPoint(target);
 
-        UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), CreepOwnerFor(zone.Index), false, true);
+        UnitId unit = api.SpawnUnitForPlayer(def.UnitId, new Vector2(start.X, start.Z), CreepOwnerFor(zone.Index), false, true);
         if (unit.IsDead)
             return;
 
-        // The creep is stated in the sending seat's colour, not left to its stand-in's palette colour. The statement only
-        // holds until the client finishes loading the model, when it paints the owner's colour again, so UpdateCreeps keeps
-        // restating it for a few seconds after the spawn. The mesh has to carry a player mask for the colour to show at all:
-        // IgnorePlayerColor only decides whether a mask the model has is used, so every draftable mesh must be team-coloured.
         float now = api.GameElapsedTime;
         api.SetUnitColor(unit, zone.Color);
 
-        int level = Math.Max(1, tower.Level);
+        int level = Math.Max(1, soldier.Level);
         api.SetUnitLevel(unit, level);
         api.SetUnitCustomData(unit, "tm_kind", "creep");
         api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
+        api.SetUnitCustomData(unit, "tm_army", zone.Index.ToString());
+        api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
+        _spawnedAs[unit] = def.UnitId;
 
-        // The tower's soulbound item: one attribute, one stack per tower hero level.
-        api.AddItemToUnitWithCharges(unit, tower.Def.SoulItemId, level);
-        api.AddStatModifier(unit, tower.Def.Grants, false, MapContent.SoulboundPerLevel * level, "tm_soulbound");
+        if (soldier.Tier > 0)
+            SetSignature(api, unit, true);
 
         api.IssueMoveOrder(unit, StepPoint(target, 0));
         zone.Sent++;
+
+        if (!soldier.SentPreview && zone.TargetZone is { } enemy && enemy.Index == target)
+            StartPreviewLap(api, zone, soldier, enemy);
 
         _creeps.Add(new CreepState
         {
             Unit = unit,
             Owner = zone.Index,
+            Army = zone.Index,
             Zone = target,
             Waypoint = 0,
-            Def = creep,
+            SoldierIndex = soldierIndex,
             Level = level,
             CreatedAt = now,
             ColorUntil = now + CreepColorSeconds,
@@ -209,10 +191,9 @@ public partial class MapScript
         });
     }
 
-    /// <summary>
-    /// Walks a creep that has stopped moving back onto its road: a shove that cost it its order is answered by giving
-    /// the order again, and a body still standing where it was is set down on the box it was walking to.
-    /// </summary>
+    private CreepPassive PassiveOf(CreepState creep) =>
+        creep.SoldierIndex >= 0 ? MapContent.Soldiers[creep.SoldierIndex].Passive : CreepPassive.None;
+
     private void RecoverStalledCreep(IGameAPI api, CreepState creep, float delta, float now, Vector3 here)
     {
         if (Vector3.Distance(here, creep.StallAnchor) > StallMoveDistance)
@@ -226,10 +207,6 @@ public partial class MapScript
         creep.StallTime += delta;
         if (creep.StallTime >= StallRecoverSeconds)
         {
-            // A creep under control is standing still because a tower is holding it there, and a rooted or muted body
-            // covers less than StallMoveDistance in the window by design. Teleporting it to the next box handed the
-            // control board's work straight back to the creep it had stopped, so while anything is holding the body the
-            // clock is cleared and the creep is left where the towers put it.
             if (IsHeld(creep, now))
             {
                 creep.StallTime = 0f;
@@ -253,10 +230,6 @@ public partial class MapScript
         }
     }
 
-    /// <summary>
-    /// True while a control effect, rather than the terrain, is what keeps the creep from moving: a stun still running, or
-    /// one of the map's slow buffs on the body.
-    /// </summary>
     private static bool IsHeld(CreepState creep, float now)
     {
         if (now < creep.HeldUntil)
@@ -265,10 +238,6 @@ public partial class MapScript
         return creep.Unit.HasBuff("tm_slow") || creep.Unit.HasBuff("tm_heavy");
     }
 
-    /// <summary>
-    /// Stuns a creep and records how long the body is meant to stand still, so the unstick heuristic does not read a hold
-    /// as a stuck creep and undo the control that put it there.
-    /// </summary>
     private void HoldCreep(IGameAPI api, UnitId unit, float seconds)
     {
         api.StunUnit(unit, seconds);
@@ -276,13 +245,6 @@ public partial class MapScript
             creep.HeldUntil = Math.Max(creep.HeldUntil, api.GameElapsedTime + seconds);
     }
 
-    /// <summary>
-    /// Pairs every live player with one opponent: the next one round the seat ring that neither an ally nor another
-    /// player's target. Every player therefore attacks exactly one player and is attacked by exactly one, which turns
-    /// the ring into a matching instead of stacking a whole team onto one maze. Free-for-all keeps its 0 -> 1 -> 2 -> 3
-    /// -> 0 ring, and a 2v2 pairs each ally with a different enemy. Seat order decides who draws first, so the earliest
-    /// seat takes the nearest enemy it can reach and the next one takes the enemy still free.
-    /// </summary>
     private void RecomputeTargets()
     {
         foreach (ZoneState zone in _zones)
@@ -294,8 +256,6 @@ public partial class MapScript
                 zone.Target = NearestFreeOpponent(zone, true);
         }
 
-        // Uneven teams cannot be paired one-to-one, and the surplus player must still have somewhere to send its
-        // creeps: it joins the attack on the nearest enemy maze rather than sitting the round out.
         foreach (ZoneState zone in _zones)
         {
             if (!zone.Eliminated && zone.Target < 0)
@@ -303,10 +263,6 @@ public partial class MapScript
         }
     }
 
-    /// <summary>
-    /// The closest live enemy zone walking the ring, counting a zone as free only when <paramref name="freeOnly"/> is
-    /// set and no other player already attacks it. -1 leaves the player with no opponent at all.
-    /// </summary>
     private int NearestFreeOpponent(ZoneState zone, bool freeOnly)
     {
         for (int offset = 1; offset <= ZoneCount; offset++)
@@ -334,7 +290,6 @@ public partial class MapScript
         return false;
     }
 
-    /// <summary>The zone this player is pointed at, or -1 when every other team is gone.</summary>
     private int PickTargetZone(ZoneState zone)
     {
         ZoneState? target = zone.Target >= 0 ? ZoneByZone(zone.Target) : null;
@@ -347,11 +302,6 @@ public partial class MapScript
         return target != null && !target.Eliminated ? zone.Target : -1;
     }
 
-    /// <summary>
-    /// The maze a leaked creep walks next: the next zone of the maze it just leaked out of, or that zone again when it
-    /// has no ally. A creep is only ever walked into an enemy's maze, so a leak never hands it to anyone on its own
-    /// side; in free-for-all it simply runs the same maze again.
-    /// </summary>
     private int NextLeakZone(ZoneState defender)
     {
         for (int offset = 1; offset <= ZoneCount; offset++)
@@ -380,8 +330,6 @@ public partial class MapScript
                 continue;
             }
 
-            // The client repaints a unit's player colour when its model finishes loading, which lands after the spawn order,
-            // so the seat's colour is said again until the model is surely in place.
             if (now < creep.ColorUntil && now >= creep.ColorNextAt)
             {
                 api.SetUnitColor(creep.Unit, SeatColorOf(api, creep.Owner));
@@ -421,7 +369,6 @@ public partial class MapScript
 
         if (defender != null && now < defender.HoldGateUntil)
         {
-            // Hold the Gate: the creep is stopped at the exit and cannot leak for the spell's window.
             creep.Waypoint = RoadSteps.Length - 2;
             api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
             api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, RoadSteps.Length - 1));
@@ -473,11 +420,6 @@ public partial class MapScript
         api.IssueMoveOrder(creep.Unit, StepPoint(nextZone, 0));
     }
 
-    /// <summary>
-    /// A leak costs the defending team, not one of its zones: the pool is one counter the whole team shares, so a leak
-    /// is subtracted once and every zone of that team states the same number. Spending the last of it clears every zone
-    /// the team owns at once.
-    /// </summary>
     private void ApplyLeakDamage(IGameAPI api, ZoneState defender, int damage)
     {
         ZoneState? leader = null;
@@ -515,7 +457,6 @@ public partial class MapScript
             if (zone.Eliminated)
                 continue;
 
-            // One clock and one counter answer for a whole team, so only its first live zone runs the regen.
             bool firstOfTeam = true;
             for (int other = 0; other < index; other++)
             {
@@ -543,7 +484,6 @@ public partial class MapScript
         }
     }
 
-    /// <summary>Losing clears every zone the team owns and stops its spawns, exactly as one player losing clears its one zone.</summary>
     private void EliminateTeam(IGameAPI api, int team)
     {
         bool eliminatedAny = false;
@@ -555,19 +495,20 @@ public partial class MapScript
             eliminatedAny = true;
             zone.Eliminated = true;
 
-            // An open book freezes the avatar's orders, and a cast from an eliminated seat is ignored, so the page has
-            // to be put away here or the avatar stays frozen with no card left to close it.
             ApplySpellBookState(api, zone, false);
             zone.Lives = 0;
             zone.SpawnPlatform = 0;
             zone.SpawnPad = 0;
             zone.SpawnCopy = 0;
 
-            foreach (TowerState tower in _towers)
+            foreach (SoldierState soldier in _soldiers)
             {
-                if (tower.Owner == zone.Index && !tower.Unit.IsDead)
-                    tower.Unit.Destroy(false, false);
+                if (soldier.Owner == zone.Index && !soldier.Unit.IsDead)
+                    soldier.Unit.Destroy(false, false);
             }
+
+            if (zone.Preview.IsValid && !zone.Preview.IsDead)
+                zone.Preview.Destroy(false, false);
 
             foreach (CreepState creep in _creeps)
             {
@@ -575,9 +516,7 @@ public partial class MapScript
                     creep.Unit.Destroy(false, false);
             }
 
-            // Whatever stood in the emptied maze leaves the bookkeeping too, so nothing keeps acting on a unit id the
-            // engine is free to hand to something else.
-            _towers.RemoveAll(tower => tower.Owner == zone.Index);
+            _soldiers.RemoveAll(soldier => soldier.Owner == zone.Index);
             _blueprints.RemoveAll(blueprint => blueprint.Owner == zone.Index);
             _creeps.RemoveAll(creep => creep.Zone == zone.Zone);
 
@@ -588,7 +527,6 @@ public partial class MapScript
         if (!eliminatedAny)
             return;
 
-        // The board changed: everyone still playing is pointed at a fresh target that is not the empty zone.
         RecomputeTargets();
         RefreshLeaderboard(api);
         CheckVictory(api);
@@ -615,20 +553,11 @@ public partial class MapScript
         }
     }
 
-    // ---- boss ------------------------------------------------------------------------------
-
     private void SpawnBoss(IGameAPI api, ZoneState zone)
     {
         if (_bossPlayer < 0 || !api.GetPlayer(_bossPlayer).IsActive)
             return;
 
-        // Every zone reaches a boss wave on its own clock, and each of them used to summon a whole new boss while the
-        // last one still walked: four bosses a round, each pooled from the health of the ones before it.
-        //
-        // A boss nothing can reach — a pool the mazes' towers cannot touch, or copies stuck off the walk — used to block
-        // every later boss wave for the rest of the match, because this is the only place a boss is ever summoned and it
-        // refused while one was alive. A boss nobody has hit for a minute is treated as unkillable and withdrawn, so the
-        // next boss wave is still a boss wave; a boss that is actually being fought is never cut short.
         if (_boss.Alive)
         {
             if (api.GameElapsedTime - _boss.LastDamageAt < BossIdleSeconds)
@@ -640,17 +569,16 @@ public partial class MapScript
         var drafted = new List<int>(4);
         foreach (ZoneState other in _zones)
         {
-            for (int index = 0; index < other.DraftedCreeps.Length; index++)
+            for (int index = 0; index < other.DraftedSoldiers.Length; index++)
             {
-                if (other.DraftedCreeps[index] && !drafted.Contains(index))
+                if (other.DraftedSoldiers[index] && !drafted.Contains(index))
                     drafted.Add(index);
             }
         }
 
         if (drafted.Count == 0)
             return;
-        // RandomInt is inclusive of both ends, so the last entry is Count - 1.
-        int creepIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
+        int soldierIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
 
         float pool = 0f;
         foreach (CreepState creep in _creeps)
@@ -673,16 +601,16 @@ public partial class MapScript
         {
             if (target.Eliminated)
                 continue;
-            SpawnBossCopy(api, creepIndex, target.Zone, pool);
+            SpawnBossCopy(api, soldierIndex, target.Zone, pool);
         }
 
         _diagBossSpawns++;
-        api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Creeps[creepIndex].Name + " (" + (int)pool + " health, shared by every copy).");
+        api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Soldiers[soldierIndex].Name + " (" + (int)pool + " health, shared by every copy).");
     }
 
-    private void SpawnBossCopy(IGameAPI api, int creepIndex, int zone, float pool)
+    private void SpawnBossCopy(IGameAPI api, int soldierIndex, int zone, float pool)
     {
-        CreepDef creep = MapContent.Creeps[creepIndex];
+        SoldierDef creep = MapContent.Soldiers[soldierIndex];
         Vector3 start = SpawnPoint(zone);
         UnitId unit = api.SpawnUnitForPlayer(creep.UnitId, new Vector2(start.X, start.Z), _bossPlayer, false, true);
         if (unit.IsDead)
@@ -704,7 +632,7 @@ public partial class MapScript
             Owner = _bossPlayer,
             Zone = zone,
             Waypoint = 0,
-            Def = creep,
+            SoldierIndex = soldierIndex,
             Level = 1,
             IsBoss = true,
             CreatedAt = api.GameElapsedTime,
@@ -740,20 +668,17 @@ public partial class MapScript
         return UnitId.Invalid;
     }
 
-    /// <summary>Every point of damage on any copy comes off one pool, and every copy shows the pool.</summary>
     private void DamageBoss(IGameAPI api, UnitId copy, UnitId attacker, float damage)
     {
         if (!_boss.Alive || damage <= 0f)
             return;
 
-        // Boss pressure is only real if towers actually land hits on it; both totals are published so a run can tell
-        // "no tower can reach the boss" from "the pool is simply too big".
         _boss.LastDamageAt = api.GameElapsedTime;
         _diagBossHits++;
         _diagBossDamage += damage;
         if (ZoneOfPlayer(attacker.Player) is { } credited)
             credited.BossDamage += damage;
-        if (TowerOf(attacker) != null)
+        if (SoldierSent(attacker))
             _diagBossTowerHits++;
 
         _boss.Pool = Math.Max(0f, _boss.Pool - damage);
@@ -782,11 +707,6 @@ public partial class MapScript
         AwardBossBounty(api);
     }
 
-    /// <summary>
-    /// Ends a boss that has gone unhit for a whole minute. The copies leave without a kill and nobody is paid a bounty,
-    /// because an unkillable boss is a map failure rather than a victory: the point is to free the one boss slot so the
-    /// next boss wave can walk.
-    /// </summary>
     private void WithdrawBoss(IGameAPI api)
     {
         _boss.Alive = false;
@@ -822,15 +742,15 @@ public partial class MapScript
         {
             api.AdjustPlayerGold(zone.Index, goldEach);
             api.AdjustPlayerWood(zone.Index, woodEach);
-            foreach (TowerState tower in _towers)
+            foreach (SoldierState soldier in _soldiers)
             {
-                if (tower.Owner != zone.Index || tower.Unit.IsDead)
+                if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                     continue;
-                api.SetUnitExperience(tower.Unit, tower.Unit.Experience + BossXp);
-                tower.Level = tower.Unit.Level;
+                api.SetUnitExperience(soldier.Unit, soldier.Unit.Experience + BossXp);
+                soldier.Level = soldier.Unit.Level;
             }
 
-            api.SendMessageToPlayer(zone.Index, "Boss slain: +" + (int)goldEach + " gold, +" + (int)woodEach + " wood, +" + (int)BossXp + " XP per tower.");
+            api.SendMessageToPlayer(zone.Index, "Boss slain: +" + (int)goldEach + " gold, +" + (int)woodEach + " wood, +" + (int)BossXp + " XP per soldier.");
         }
 
         api.BroadcastMessage("The boss is down. Bounty paid to team " + (_boss.KillerTeam + 1) + ".");

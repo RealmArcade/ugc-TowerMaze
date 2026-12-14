@@ -7,11 +7,6 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>
-/// Test instrumentation: while cheats are on, the map states what only it knows — lives, food, waves, leaks, the boss
-/// and the counters behind them — in unit custom data, so a headless match can read the whole board without a screen.
-/// A normal match never pays for any of it, and nothing here changes how the map plays.
-/// </summary>
 public partial class MapScript
 {
     private const float DiagnosticsInterval = 1f;
@@ -54,7 +49,6 @@ public partial class MapScript
         PublishDiagnosticsNow(api);
     }
 
-    /// <summary>States the board at once, so a state change that ends the match is never reported a second late.</summary>
     private void PublishDiagnosticsNow(IGameAPI api)
     {
         if (!api.CheatsEnabled)
@@ -70,7 +64,6 @@ public partial class MapScript
             api.SetUnitCustomData(_zones[0].Builder, DiagnosticsGlobalKey, BuildGlobalDiagnostics(api));
     }
 
-    /// <summary>States every authored build spot of every zone once, so a harness can place towers the way a player does.</summary>
     private void PublishPads(IGameAPI api)
     {
         foreach (ZoneState zone in _zones)
@@ -87,7 +80,6 @@ public partial class MapScript
         }
     }
 
-    /// <summary>States the cards one unit is offering, so a harness picks from the same three a player would see.</summary>
     private static void PublishOffer(IGameAPI api, UnitId unit, List<int> options, string[] cards)
     {
         if (!api.CheatsEnabled)
@@ -110,17 +102,19 @@ public partial class MapScript
     {
         PlayerId player = api.GetPlayer(zone.Index);
 
-        int towers = 0;
+        int soldiers = 0;
+        int stars = 0;
         int tier = 0;
         int offSpot = 0;
         float offDistance = 0f;
-        foreach (TowerState tower in _towers)
+        foreach (SoldierState soldier in _soldiers)
         {
-            if (tower.Owner != zone.Index || tower.Unit.IsDead)
+            if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                 continue;
-            towers++;
-            tier = Math.Max(tier, tower.Tier);
-            float offset = DistanceToBuildSpot(zone, tower.Unit.Position);
+            soldiers++;
+            stars += soldier.Stars;
+            tier = Math.Max(tier, soldier.Tier);
+            float offset = DistanceToBuildSpot(zone, soldier.Unit.Position);
             if (offset > 0.01f)
             {
                 offSpot++;
@@ -156,7 +150,7 @@ public partial class MapScript
         text.Append(" cap=").Append(player.GetMaxPopulation());
         text.Append(" pop=").Append(player.GetCurrentPopulation());
         text.Append(" waves=").Append(zone.Waves);
-        text.Append(" towers=").Append(towers);
+        text.Append(" soldiers=").Append(soldiers);
         text.Append(" offSpot=").Append(offSpot);
         text.Append(" offDist=").Append(Number(offDistance));
         text.Append(" blueprints=").Append(blueprints);
@@ -165,9 +159,9 @@ public partial class MapScript
         text.Append(" eliminated=").Append(zone.Eliminated ? 1 : 0);
         text.Append(" streak=").Append(zone.Streak);
         text.Append(" tier=").Append(tier);
-        text.Append(" stars=").Append(zone.StarPurchases);
+        text.Append(" stars=").Append(stars);
         text.Append(" resting=").Append(zone.Resting ? 1 : 0);
-        text.Append(" start=").Append(zone.StartTower).Append(':').Append(zone.StartCreep);
+        text.Append(" start=").Append(zone.StartSoldier);
         text.Append(" builder=").Append(zone.Builder.IsValid && !zone.Builder.IsDead ? 1 : 0);
         return text.ToString();
     }
@@ -181,11 +175,11 @@ public partial class MapScript
                 creeps++;
         }
 
-        int towers = 0;
-        foreach (TowerState tower in _towers)
+        int soldiers = 0;
+        foreach (SoldierState soldier in _soldiers)
         {
-            if (!tower.Unit.IsDead)
-                towers++;
+            if (!soldier.Unit.IsDead)
+                soldiers++;
         }
 
         var text = new StringBuilder(256);
@@ -198,7 +192,7 @@ public partial class MapScript
         }
 
         text.Append(" creeps=").Append(creeps);
-        text.Append(" towers=").Append(towers);
+        text.Append(" soldiers=").Append(soldiers);
         text.Append(" targets=");
         foreach (ZoneState zone in _zones)
         {

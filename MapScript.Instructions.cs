@@ -2,33 +2,42 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>The rules page the help panel opens on.</summary>
 public partial class MapScript
 {
     private void AddInstructions(IGameAPI api)
     {
         api.AddInstructionsSection("Tower Maze",
-            "Four identical mazes in a ring. You defend yours and send creeps down somebody else's. "
-            + "The only way to lose is to let too many creeps leave your maze alive.");
+            "Four identical mazes in a ring. You defend yours and send soldiers down somebody else's. "
+            + "The only way to lose is to let too many soldiers leave your maze alive.");
 
         api.AddInstructionsSection("Drafting",
             "Use the build command to raise a blueprint anywhere the ground allows one. Selecting the blueprint "
-            + "offers three towers on its card, each drawn from your remaining deck, and picking one raises that "
-            + "tower where the blueprint stood. The tower then drafts the creep it will send, and a tower that has "
-            + "not picked its creep is disabled and does nothing.");
+            + "offers three soldiers on its card. Picking one raises that soldier on the spot - it stands up "
+            + "immediately, no site and no waiting. That single pick is the whole draft: one soldier, one choice. "
+            + "Each soldier comes up once per pass through your roster; the two you passed on wait for the next blueprint.");
+
+        api.AddInstructionsSection("Your soldier",
+            "A drafted soldier does two jobs with the same stats. It stands where you raised it, forever, and "
+            + "fights whatever comes down your maze with its own damage, reach and attack speed; nothing can hurt "
+            + "it while it stands guard, and it cannot be walked off its pad. Every wave, it also sends clones of "
+            + "itself down the maze of the opponent you are pointed at, and those clones carry the same health, "
+            + "armour, speed, passive and ability into the enemy's maze.");
 
         api.AddInstructionsSection("Food, wood, gold",
-            "Food is the supply in your header: every tower holds one of it, you start with two, and the cap "
-            + "grows on a timer or with wood. Wood also buys star levels (a star makes the tower send one more "
-            + "creep each wave). Gold buys experience for the selected tower and rerolls.");
+            "Food is the supply in your header: every soldier holds one of it, and you start with two. It never arrives "
+            + "on its own - your builder's buy food card is the only way to get more. The first purchase costs 100 wood, "
+            + "each later one costs half again as much as the one before, and every purchase is two more food. Wood also "
+            + "buys stars on a soldier you already own (a star is one more clone each wave). Gold pays for rerolls of an "
+            + "open draft.");
 
         api.AddInstructionsSection("Traits and recipes",
-            "Every creep you bind adds its faction to your board permanently. Each tower's ability stays off "
-            + "until you have drafted the factions its recipe asks for; the recipe is written on the tower's card. "
-            + "Your counts are on the leaderboard board.");
+            "Every soldier you draft adds its faction to your board permanently. Each soldier's ability stays off "
+            + "until you have drafted the factions its recipe asks for, and the recipe is written on its card. "
+            + "The ability then rides the swings of that soldier and of every clone it sends. Your counts are on "
+            + "the leaderboard board.");
 
         api.AddInstructionsSection("Leaks and lives",
-            "A creep that reaches the end of your road leaks, costs your team lives, and pays its owner a small "
+            "A clone that reaches the end of your road leaks, costs your team lives, and pays its owner a small "
             + "bounty, then teleports into the next maze on the circuit. Every lap makes the next leak hurt more. "
             + "Lives come back slowly while you stay leak free.");
 
@@ -39,12 +48,13 @@ public partial class MapScript
             + "page of cards, and holds the avatar still until the cancel card, or the book card again, puts the "
             + "page away and gives the move orders back.");
 
-        api.AddInstructionsSection("Tower swap",
-            "Every tower carries one swap card: cast it on another of your finished towers to exchange their places. "
-            + "One cast starts a 60 second clock that covers every tower you own, so pick the pair worth moving.");
+        api.AddInstructionsSection("Soldier swap",
+            "Every soldier carries one swap card: cast it on another of your finished soldiers to exchange their "
+            + "places. One cast starts a 60 second clock that covers every soldier you own, so pick the pair worth "
+            + "moving.");
 
         api.AddInstructionsSection("The boss",
-            "Every fifth wave a clone of a creep somebody drafted walks all four mazes at four times size on one "
+            "Every fifth wave a clone of a soldier somebody drafted walks all four mazes at four times size on one "
             + "shared health pool. Any damage to any copy comes off that pool. The team that lands the killing "
             + "blow takes the bounty.");
     }

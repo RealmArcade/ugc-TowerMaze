@@ -5,28 +5,23 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>
-/// The shrine sits on the builder avatar as a spell book. Its ten spells share one mana bar, and its
-/// reach is the anti-kingmaking rule: defence lands in your own or an ally's zone, offence only in the
-/// zone of the opponent you are pointed at.
-/// </summary>
 public partial class MapScript
 {
     private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point, UnitId target)
     {
         if (caster.TemplateID == MapContent.BlueprintBuildingId)
         {
-            if (spellId == MapContent.RerollTowersAbility)
+            if (spellId == MapContent.RerollSoldiersAbility)
             {
-                HandleTowerReroll(api, caster);
+                HandleSoldierReroll(api, caster);
                 return;
             }
 
-            HandleTowerCard(api, caster, spellId);
+            HandleSoldierCard(api, caster, spellId);
             return;
         }
 
-        if (TowerOf(caster) is { } tower)
+        if (SoldierOf(caster) is { } soldier)
         {
             if (spellId == "ability/buy_star")
             {
@@ -34,30 +29,24 @@ public partial class MapScript
                 return;
             }
 
-            if (spellId == "ability/buy_xp")
+            if (spellId == MapContent.SwapSoldiersAbility)
             {
-                HandleBuyXp(api, caster);
+                HandleSwapSoldiers(api, caster, target);
                 return;
             }
 
-            if (spellId == MapContent.RerollCreepsAbility)
-            {
-                HandleCreepReroll(api, caster);
-                return;
-            }
-
-            if (spellId == MapContent.SwapTowersAbility)
-            {
-                HandleSwapTowers(api, caster, target);
-                return;
-            }
-
-            HandleCreepCard(api, caster, spellId);
+            _ = soldier;
             return;
         }
 
-        if (caster.TemplateID != "unit/builder_avatar")
+        if (caster.TemplateID != MapContent.BuilderUnitId)
             return;
+
+        if (spellId == MapContent.GiftAbility)
+        {
+            HandleGift(api, caster);
+            return;
+        }
 
         ZoneState? zone = ZoneOfCaster(caster);
         if (zone == null || zone.Eliminated)
@@ -71,7 +60,6 @@ public partial class MapScript
 
         if (spellId == MapContent.SpellBookAbility)
         {
-            // The book card stays on its own page, so it is also the way back: casting it again puts the page away.
             ApplySpellBookState(api, zone, !zone.SpellBookOpen);
             return;
         }
@@ -91,19 +79,6 @@ public partial class MapScript
         CastShrineSpell(api, zone, spellId, point);
     }
 
-    /// <summary>
-    /// The builder's card holds one page, and the spell book is a second page reached from it. Opening the book hides
-    /// smite, the build card and the food purchase, and shows the ten spells beside the card that backs out; backing out
-    /// puts the page back exactly as it was. The book card itself stays on both pages, in the one cell the ten spells and
-    /// the cancel card leave free, so a second cast is always a way back even if the cancel card is not where the player
-    /// expects it. A hidden ability is dropped from the grid by the client, so the two pages never show a card twice.
-    ///
-    /// The client draws a unit's own order commands on whatever page the unit happens to be, which would push the ten
-    /// spells and the card that backs out past the grid's page break. Freezing the builder's commands while the book is
-    /// open leaves the page holding only the twelve shrine cards (the builder offers no build options of its own), and it
-    /// is safe to freeze them here because a frozen command grid still casts abilities: only movement and attack orders
-    /// are refused until the book closes. Putting the page away unfreezes the builder, and elimination closes it.
-    /// </summary>
     private static void ApplySpellBookState(IGameAPI api, ZoneState zone, bool open)
     {
         UnitId builder = zone.Builder;
@@ -156,7 +131,7 @@ public partial class MapScript
                 float damage = 30f + (api.GetUnitSpellPower(zone.Builder) * 20f);
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
                 {
-                    if (IsEnemyCreep(unit, zone.Index))
+                    if (IsHitTarget(unit, zone.Index))
                         api.DealTypedDamage(zone.Builder, unit, damage, "fire");
                 }
                 api.SpawnVisualEffect("vfx/burst_ember", point, 4f);
@@ -165,14 +140,14 @@ public partial class MapScript
             case "ability/shrine_graveweight":
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
-                    if (IsEnemyCreep(unit, zone.Index))
+                    if (IsHitTarget(unit, zone.Index))
                         api.AddBuff(unit, "tm_heavy", 6f);
                 }
                 break;
             case "ability/shrine_sunder":
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
                 {
-                    if (!IsEnemyCreep(unit, zone.Index))
+                    if (!IsHitTarget(unit, zone.Index))
                         continue;
                     api.AddBuff(unit, "tm_shred", 6f);
                     api.AddBuff(unit, "tm_dread", 6f);
@@ -191,18 +166,15 @@ public partial class MapScript
             case "ability/shrine_chains_of_the_deep":
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 3f))
                 {
-                    if (IsEnemyCreep(unit, zone.Index))
+                    if (IsHitTarget(unit, zone.Index))
                         HoldCreep(api, unit, 2.5f);
                 }
                 break;
             case "ability/shrine_unmake":
             {
-                // Enemy creeps only. This used to walk everything in radius, including the caster's own builder and raised
-                // blueprints, and switch off the invulnerability the map leans on for both: casting it beside your own
-                // units quietly deleted their damage immunity for the rest of the match.
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
                 {
-                    if (!IsEnemyCreep(unit, zone.Index))
+                    if (!IsHitTarget(unit, zone.Index))
                         continue;
                     api.RemoveBuff(unit, "tm_banner");
                     api.RemoveBuff(unit, "tm_heavy");
@@ -277,11 +249,8 @@ public partial class MapScript
             return;
         }
 
-        // The card's own cooldown is off in metadata: a smite that found no boss spent nothing, and only a targeted
-        // one starts the wait.
         api.SetAbilityCooldown(caster, MapContent.SmiteAbility, SmiteCooldownSeconds);
 
-        // Smite is an execution: it only pays out if the blow finishes the shared pool.
         if (_boss.Pool <= _boss.PoolMax * 0.15f)
         {
             DamageBoss(api, target, zone.Builder, _boss.Pool);

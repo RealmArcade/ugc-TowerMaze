@@ -4,12 +4,6 @@ using Realm.MapAPI;
 
 namespace Realm.Maps;
 
-/// <summary>
-/// The match's scoreboard: six boards. Four rank every seat on one part of play, so the same panel answers "who is
-/// winning", "who is sending the most creeps", "who is actually holding their maze" and "who has the money". The last
-/// two are grouped by seat and open on the viewer's own group, so they answer "what traits have I collected" and "what
-/// do my towers still need before their next tier unlocks".
-/// </summary>
 public partial class MapScript
 {
     private const string StandingsBoard = "tm_standings";
@@ -19,7 +13,6 @@ public partial class MapScript
     private const string FactionBoard = "tm_factions";
     private const string TierBoard = "tm_tiers";
 
-    /// <summary>The factions in the order recipes are written, which is the order both trait boards read them in.</summary>
     private static readonly Faction[] FactionOrder =
     {
         Faction.Human,
@@ -28,10 +21,6 @@ public partial class MapScript
         Faction.Demon,
     };
 
-    /// <summary>
-    /// Declares the boards once at match start. Rows are ungrouped, so every player sees the whole table rather than
-    /// only their own line, which is what makes each board a leaderboard instead of a personal sheet.
-    /// </summary>
     private void SetupLeaderboard(IGameAPI api)
     {
         api.SetLeaderboardBoard(StandingsBoard, "Standings", true);
@@ -43,10 +32,6 @@ public partial class MapScript
         RefreshLeaderboard(api);
     }
 
-    /// <summary>
-    /// Rewrites every board from the live state. Boards are cleared and rebuilt because a row can only be appended, and
-    /// a seat that climbed to the top should be at the top rather than where it was last tick.
-    /// </summary>
     private void RefreshLeaderboard(IGameAPI api)
     {
         if (_zones.Count == 0)
@@ -88,12 +73,12 @@ public partial class MapScript
         }))
         {
             api.AddLeaderboardBoardRow(DefenseBoard, -1, string.Empty, RowLabel(api, zone),
-                zone.Kills + " kills | " + zone.Leaks + " leaked | " + ActiveTowers(zone.Index) + " towers");
+                zone.Kills + " kills | " + zone.Leaks + " leaked | " + ActiveSoldiers(zone.Index) + " soldiers");
         }
 
         foreach (ZoneState zone in Ranked((left, right) =>
         {
-            int order = right.TowersBuilt.CompareTo(left.TowersBuilt);
+            int order = right.SoldiersBuilt.CompareTo(left.SoldiersBuilt);
             return order != 0 ? order : api.GetPlayer(right.Index).Gold.CompareTo(api.GetPlayer(left.Index).Gold);
         }))
         {
@@ -106,10 +91,6 @@ public partial class MapScript
         RefreshTraitBoards(api);
     }
 
-    /// <summary>
-    /// Writes the two boards a seat reads about its own towers. Both are grouped by seat, which is what makes each
-    /// client open them on its own line: the board carries every seat so the group selector still lists them all.
-    /// </summary>
     private void RefreshTraitBoards(IGameAPI api)
     {
         foreach (ZoneState zone in _zones)
@@ -124,33 +105,28 @@ public partial class MapScript
                     zone.Traits[(int)faction].ToString());
             }
 
-            // Two towers of one kind are told apart by their count, so a seat can read a line per tower it has raised.
             var named = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (TowerState tower in _towers)
+            foreach (SoldierState soldier in _soldiers)
             {
-                if (tower.Owner != zone.Index || tower.Unit.IsDead)
+                if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                     continue;
 
-                string name = tower.Def.Name;
+                string name = soldier.Def.Name;
                 int seen = named.TryGetValue(name, out int before) ? before + 1 : 1;
                 named[name] = seen;
 
-                string label = name + (seen > 1 ? " #" + seen : string.Empty) + " (T" + tower.Tier + ")";
-                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(tower, zone));
+                string label = name + (seen > 1 ? " #" + seen : string.Empty) + " (T" + soldier.Tier + ")";
+                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(soldier, zone));
             }
         }
     }
 
-    /// <summary>
-    /// What one tower still needs from each faction before its next tier unlocks, such as "1x Human + 2x Orc". A tower
-    /// that already holds the recipe reads "ready", and one at the last tier reads "maxed".
-    /// </summary>
-    private static string NextTierNeed(TowerState tower, ZoneState zone)
+    private static string NextTierNeed(SoldierState soldier, ZoneState zone)
     {
-        if (tower.Tier >= 2)
+        if (soldier.Tier >= 2)
             return "maxed";
 
-        Recipe next = tower.Tier == 0 ? tower.Def.Tier1 : tower.Def.Tier2;
+        Recipe next = soldier.Tier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
         var parts = new List<string>(4);
         AddNeed(parts, Faction.Human, next.Human - zone.Traits[(int)Faction.Human]);
         AddNeed(parts, Faction.Orc, next.Orc - zone.Traits[(int)Faction.Orc]);
@@ -165,7 +141,6 @@ public partial class MapScript
             parts.Add(missing + "x " + faction);
     }
 
-    /// <summary>A copy of the seats in the order the board wants them; the comparisons above only read state.</summary>
     private List<ZoneState> Ranked(Comparison<ZoneState> order)
     {
         var ranked = new List<ZoneState>(_zones);
@@ -176,12 +151,12 @@ public partial class MapScript
     private static string RowLabel(IGameAPI api, ZoneState zone) =>
         "P" + (zone.Zone + 1) + " " + api.GetPlayerName(zone.Index);
 
-    private int ActiveTowers(int seat)
+    private int ActiveSoldiers(int seat)
     {
         int count = 0;
-        foreach (TowerState tower in _towers)
+        foreach (SoldierState soldier in _soldiers)
         {
-            if (tower.Owner == seat && !tower.Unit.IsDead)
+            if (soldier.Owner == seat && !soldier.Unit.IsDead)
                 count++;
         }
 
