@@ -8,21 +8,6 @@ namespace Realm.Maps;
 
 public partial class MapScript
 {
-    private int DrawFrom(List<int> deck, bool[] drafted)
-    {
-        IGameAPI api = _api!;
-        while (deck.Count > 0)
-        {
-            int index = api.RandomInt(0, deck.Count - 1);
-            int value = deck[index];
-            deck.RemoveAt(index);
-            if (!drafted[value])
-                return value;
-        }
-
-        return -1;
-    }
-
     private BlueprintState? EnsureBlueprint(IGameAPI api, UnitId unit)
     {
         if (BlueprintOf(unit) is { } existing)
@@ -68,10 +53,12 @@ public partial class MapScript
 
         HideCards(api, unit, MapContent.SoldierCards);
         api.SetAbilityState(unit, MapContent.RerollSoldiersAbility, false, true);
-        api.SetAbilityState(unit, "ability/buy_star", false, true);
         api.SetAbilityState(unit, MapContent.BuildBlueprintAbility, false, true);
 
-        RollSoldierOptions(api, blueprint, DraftOptionCount);
+        ShuffleSoldierDeck(api);
+        blueprint.Deck.AddRange(_soldierDeck);
+        ShuffleSoldierDeck(api);
+        RevealSoldierGroup(api, blueprint, DraftOptionCount);
         return blueprint;
     }
 
@@ -102,9 +89,11 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_kind", "tower");
         api.SetUnitScale(unit, TowerScale);
         api.EnableUnitAutoCombat(unit, false);
-        api.SetUnitPlayerOrdersLocked(unit, true);
+        api.SetUnitCommandsFrozen(unit, true);
         api.IssueHoldPositionOrder(unit);
-        api.SetAbilityState(unit, "ability/buy_star", false, false);
+        api.SetUnitLevel(unit, 1);
+        api.SetUnitExperience(unit, 0);
+        ApplyInventorySlots(api, soldier);
 
         soldier.SwingTimer = SoldierSettleSeconds;
 
@@ -119,34 +108,30 @@ public partial class MapScript
         }
     }
 
-    private void RollSoldierOptions(IGameAPI api, BlueprintState blueprint, int count)
+    private void ShuffleSoldierDeck(IGameAPI api)
+    {
+        api.Shuffle(_soldierDeck);
+    }
+
+    private void RevealSoldierGroup(IGameAPI api, BlueprintState blueprint, int count)
     {
         ZoneState? zone = ZoneByIndex(blueprint.Owner);
         if (zone == null)
             return;
 
-        for (int drawn = 0; drawn < count && blueprint.Options.Count < MaxDraftOptions; drawn++)
-        {
-            int soldier = DrawFrom(zone.SoldierDeck, zone.DraftedSoldiers);
-            if (soldier < 0)
-            {
-                Array.Clear(zone.DraftedSoldiers, 0, zone.DraftedSoldiers.Length);
-                for (int index = 0; index < MapContent.Soldiers.Length; index++)
-                    zone.SoldierDeck.Add(index);
-                api.Shuffle(zone.SoldierDeck);
-                soldier = DrawFrom(zone.SoldierDeck, zone.DraftedSoldiers);
-                if (soldier < 0)
-                    break;
-            }
+        blueprint.Options.Clear();
+        AddSoldierOptions(api, blueprint, zone, count);
+    }
 
-            blueprint.Options.Add(soldier);
-            zone.DraftedSoldiers[soldier] = true;
-        }
+    private void AddSoldierOptions(IGameAPI api, BlueprintState blueprint, ZoneState zone, int count)
+    {
+        for (int taken = 0; taken < count && blueprint.Cursor < blueprint.Deck.Count; taken++)
+            blueprint.Options.Add(blueprint.Deck[blueprint.Cursor++]);
 
         for (int index = 0; index < MapContent.SoldierCards.Length; index++)
             api.SetAbilityState(blueprint.Unit, MapContent.SoldierCards[index], false, !blueprint.Options.Contains(index));
 
-        api.SetAbilityState(blueprint.Unit, MapContent.RerollSoldiersAbility, false, blueprint.Options.Count >= MaxDraftOptions);
+        api.SetAbilityState(blueprint.Unit, MapContent.RerollSoldiersAbility, false, blueprint.Cursor >= blueprint.Deck.Count);
         if (blueprint.Options.Count > 0)
             SendSoldierDraftMessage(api, zone, blueprint);
     }
@@ -185,7 +170,9 @@ public partial class MapScript
             line.Append(def.Name).Append(" (").Append(def.Faction).Append(')');
         }
 
-        line.Append(" - food ").Append(FreeFood(api, zone.Index)).Append(", traits ");
+        line.Append(" - food ").Append(FreeFood(api, zone.Index))
+            .Append(", gold ").Append((int)api.GetPlayer(zone.Index).Gold)
+            .Append(" (a tower costs ").Append((int)TowerGoldPrice).Append("), traits ");
         line.Append(zone.Traits[(int)Faction.Orc]).Append(" Orc / ")
             .Append(zone.Traits[(int)Faction.Human]).Append(" Human / ")
             .Append(zone.Traits[(int)Faction.Elf]).Append(" Elf / ")
@@ -208,18 +195,13 @@ public partial class MapScript
 
         SoldierDef def = MapContent.Soldiers[soldierIndex];
 
-        for (int index = 0; index < blueprint.Options.Count; index++)
+        PlayerId player = api.GetPlayer(zone.Index);
+        if (player.Gold < TowerGoldPrice)
         {
-            int option = blueprint.Options[index];
-            if (option == soldierIndex)
-                continue;
-            zone.DraftedSoldiers[option] = false;
-            zone.SoldierDeck.Add(option);
+            api.SendMessageToPlayer(zone.Index, def.Name + " costs " + (int)TowerGoldPrice
+                + " gold. You have " + (int)player.Gold + ".");
+            return;
         }
-
-        blueprint.Options.Clear();
-        blueprint.SoldierIndex = soldierIndex;
-        api.Shuffle(zone.SoldierDeck);
 
         Vector2 pad = new(blueprintUnit.Position.X, blueprintUnit.Position.Z);
         bool hadPreview = blueprint.Preview.IsValid && !blueprint.Preview.IsDead;
@@ -231,6 +213,10 @@ public partial class MapScript
             return;
         }
 
+        blueprint.Options.Clear();
+        blueprint.SoldierIndex = soldierIndex;
+        api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
+
         _blueprints.Remove(blueprint);
         HideCards(api, blueprintUnit, MapContent.SoldierCards);
         api.DestroyUnit(blueprintUnit, false, false);
@@ -241,11 +227,8 @@ public partial class MapScript
             Owner = zone.Index,
             Def = def,
             Pad = pad,
-            Stars = 1,
-            Level = 1,
+            PaidGold = TowerGoldPrice,
             HadPreview = hadPreview,
-            CritChance = Math.Clamp(api.GetUnitTypeStat(def.UnitId, "CritChance"), 0f, 1f),
-            CritMultiplier = Math.Max(1f, api.GetUnitTypeStat(def.UnitId, "CritMultiplier")),
         };
         _soldiers.Add(soldier);
         _spawnedAs[unit] = def.UnitId;
@@ -258,40 +241,29 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         api.SetUnitOverheadBadge(unit, 1, zone.Color);
         api.CreateFloatingText(def.Name, unit.Position + new Vector3(0f, 3f, 0f), zone.Color, 1.5f);
-        api.SendMessageToPlayer(zone.Index, def.Name + " (" + def.Faction + ") raised: " + def.Passive + ", and " + def.Ability + " once " + def.Tier1 + ".");
+        api.SendMessageToPlayer(zone.Index, def.Name + " (" + def.Faction + ") raised for " + (int)TowerGoldPrice
+            + " gold: " + def.Passive + ", and " + def.Ability + " once " + def.Tier1 + ".");
 
         RaiseSoldier(api, unit, soldier);
-    }
-
-    private static float RerollCost(ZoneState zone)
-    {
-        return RerollGoldCost * MathF.Pow(RerollCostGrowth, zone.RerollPurchases);
-    }
-
-    private void SpendReroll(IGameAPI api, ZoneState zone)
-    {
-        api.AdjustPlayerGold(zone.Index, -RerollCost(zone));
-        zone.RerollPurchases++;
     }
 
     private void HandleSoldierReroll(IGameAPI api, UnitId blueprintUnit)
     {
         BlueprintState? blueprint = BlueprintOf(blueprintUnit);
-        if (blueprint == null || blueprint.Options.Count >= MaxDraftOptions)
+        if (blueprint == null || blueprint.Cursor >= blueprint.Deck.Count)
             return;
         ZoneState? zone = ZoneByIndex(blueprint.Owner);
         if (zone == null)
             return;
 
-        float cost = RerollCost(zone);
-        if (api.GetPlayer(zone.Index).Gold < cost)
+        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
         {
-            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)cost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)RerollGoldCost + " gold.");
             return;
         }
 
-        SpendReroll(api, zone);
-        RollSoldierOptions(api, blueprint, DraftOptionCount);
+        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        AddSoldierOptions(api, blueprint, zone, DraftOptionCount);
     }
 
     private void HandleSwapSoldiers(IGameAPI api, UnitId caster, UnitId target)
@@ -444,10 +416,10 @@ public partial class MapScript
         else if (soldier.Def.Tier1.MetBy(zone.Traits))
             tier = 1;
 
-        if (tier == soldier.Tier)
+        if (tier == soldier.RecipeTier)
             return;
 
-        soldier.Tier = tier;
+        soldier.RecipeTier = tier;
         ApplySignature(api, soldier);
 
         if (tier > 0)
@@ -459,7 +431,7 @@ public partial class MapScript
 
     private void ApplySignature(IGameAPI api, SoldierState soldier)
     {
-        bool on = soldier.Tier > 0;
+        bool on = soldier.RecipeTier > 0;
         if (!soldier.Unit.IsDead)
             SetSignature(api, soldier.Unit, on);
 

@@ -66,7 +66,7 @@ public partial class MapScript
             }
 
             SoldierState? soldier = SoldierOnPad(zone, platform[zone.SpawnPad]);
-            if (soldier == null || zone.SpawnCopy >= soldier.Stars)
+            if (soldier == null || zone.SpawnCopy >= UnitLevel(soldier.Unit))
             {
                 zone.SpawnPad++;
                 zone.SpawnCopy = 0;
@@ -110,14 +110,6 @@ public partial class MapScript
         api.AdjustPlayerGold(zone.Index, gold);
         api.AdjustPlayerWood(zone.Index, WoodPerWave);
 
-        foreach (SoldierState soldier in _soldiers)
-        {
-            if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
-                continue;
-            api.SetUnitExperience(soldier.Unit, soldier.Unit.Experience + XpPerWave);
-            soldier.Level = soldier.Unit.Level;
-        }
-
         RecomputeAllTiers(api);
 
         if (zone.Waves % BossEveryWaves == 0)
@@ -144,7 +136,7 @@ public partial class MapScript
     private void SendClone(IGameAPI api, ZoneState zone, SoldierState soldier)
     {
         int target = PickTargetZone(zone);
-        if (target < 0)
+        if (target < 0 || !HasRoad(target))
             return;
 
         SoldierDef def = soldier.Def;
@@ -158,7 +150,7 @@ public partial class MapScript
         float now = api.GameElapsedTime;
         api.SetUnitColor(unit, zone.Color);
 
-        int level = Math.Max(1, soldier.Level);
+        int level = UnitLevel(soldier.Unit);
         api.SetUnitLevel(unit, level);
         api.SetUnitCustomData(unit, "tm_kind", "creep");
         api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
@@ -166,7 +158,7 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         _spawnedAs[unit] = def.UnitId;
 
-        if (soldier.Tier > 0)
+        if (soldier.RecipeTier > 0)
             SetSignature(api, unit, true);
 
         api.IssueMoveOrder(unit, StepPoint(target, 0));
@@ -330,6 +322,37 @@ public partial class MapScript
                 continue;
             }
 
+            // A creep is spawned from the child-side proxy player but carries the zone player as its owner, so an
+            // owner who runs a maze that is no longer there (an eliminated seat that still counts as active) or a
+            // creep left in a zone without a road would index a maze that does not exist.
+            ZoneState? home = ZoneByIndex(creep.Owner);
+            if (home != null && home.Eliminated)
+            {
+                _creeps.RemoveAt(index);
+                if (!creep.IsBoss)
+                    creep.Unit.Destroy(false, false);
+                continue;
+            }
+
+            if (!HasRoad(creep.Zone))
+            {
+                if (home == null || home.Eliminated)
+                {
+                    _creeps.RemoveAt(index);
+                    if (!creep.IsBoss)
+                        creep.Unit.Destroy(false, false);
+                    continue;
+                }
+
+                creep.Zone = home.Zone;
+                creep.Waypoint = 0;
+                creep.StallAnchor = SpawnPoint(home.Zone);
+                api.TeleportUnit(creep.Unit, creep.StallAnchor);
+                if (!creep.IsBoss)
+                    api.IssueMoveOrder(creep.Unit, StepPoint(home.Zone, 0));
+                continue;
+            }
+
             if (now < creep.ColorUntil && now >= creep.ColorNextAt)
             {
                 api.SetUnitColor(creep.Unit, SeatColorOf(api, creep.Owner));
@@ -367,7 +390,26 @@ public partial class MapScript
         ZoneState? defender = ZoneByZone(creep.Zone);
         float now = api.GameElapsedTime;
 
-        if (defender != null && now < defender.HoldGateUntil)
+        // Once a maze is eliminated its road still exists, but nothing may leak into it or be handed on to its
+        // teammates, so the creep is dropped instead of jumping zones that are no longer in play.
+        if (defender == null || defender.Eliminated)
+        {
+            if (creep.IsBoss)
+            {
+                int zone = defender != null ? NextLeakZone(defender) : creep.Zone;
+                creep.Zone = zone;
+                creep.Waypoint = 0;
+                api.TeleportUnit(creep.Unit, SpawnPoint(zone));
+                api.IssueMoveOrder(creep.Unit, StepPoint(zone, 0));
+                return;
+            }
+
+            _creeps.Remove(creep);
+            creep.Unit.Destroy(false, false);
+            return;
+        }
+
+        if (now < defender.HoldGateUntil)
         {
             creep.Waypoint = RoadSteps.Length - 2;
             api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
@@ -378,7 +420,7 @@ public partial class MapScript
         if (creep.IsBoss)
         {
             _diagLeaks++;
-            int zone = defender != null ? NextLeakZone(defender) : creep.Zone;
+            int zone = NextLeakZone(defender);
             if (zone != creep.Zone)
                 _diagLeakZoneJumps++;
             creep.Zone = zone;
@@ -392,15 +434,12 @@ public partial class MapScript
         creep.Laps++;
         _diagLeaks++;
 
-        if (defender != null)
-        {
-            ApplyLeakDamage(api, defender, damage);
-            defender.CleanTimer = 0f;
-            defender.Streak = 0;
-            defender.LeakedThisWave = true;
-            defender.Leaks++;
-            defender.LastLeakAt = now;
-        }
+        ApplyLeakDamage(api, defender, damage);
+        defender.CleanTimer = 0f;
+        defender.Streak = 0;
+        defender.LeakedThisWave = true;
+        defender.Leaks++;
+        defender.LastLeakAt = now;
 
         ZoneState? owner = ZoneByIndex(creep.Owner);
         if (owner != null && !owner.Eliminated)
@@ -409,8 +448,9 @@ public partial class MapScript
             api.AdjustPlayerWood(creep.Owner, LeakWood);
         }
 
-        ZoneState? from = ZoneByZone(creep.Zone);
-        int nextZone = from != null ? NextLeakZone(from) : creep.Zone;
+        int nextZone = NextLeakZone(defender);
+        if (!HasRoad(nextZone))
+            nextZone = creep.Zone;
         if (nextZone != creep.Zone)
             _diagLeakZoneJumps++;
 
@@ -493,6 +533,7 @@ public partial class MapScript
                 continue;
 
             eliminatedAny = true;
+            api.BroadcastMessage("TMPELIM pre zone=" + zone.Zone + " traits=" + zone.Traits.Length + " deck=" + _soldierDeck.Count + " copies=" + _boss.Copies.Count + " creeps=" + _creeps.Count + " soldiers=" + _soldiers.Count + " blueprints=" + _blueprints.Count);
             zone.Eliminated = true;
 
             ApplySpellBookState(api, zone, false);
@@ -522,15 +563,21 @@ public partial class MapScript
 
             api.TriggerPlayerDefeat(zone.Index, "Your maze was overrun.");
             api.BroadcastMessage(api.GetPlayerName(zone.Index) + " has been overrun.");
+            api.BroadcastMessage("TMPELIM post zone=" + zone.Zone + " creeps=" + _creeps.Count + " soldiers=" + _soldiers.Count + " blueprints=" + _blueprints.Count + " zones=" + _zones.Count);
         }
 
         if (!eliminatedAny)
             return;
 
+        api.BroadcastMessage("TMPELIM recompute");
         RecomputeTargets();
+        api.BroadcastMessage("TMPELIM leaderboard");
         RefreshLeaderboard(api);
+        api.BroadcastMessage("TMPELIM victory");
         CheckVictory(api);
+        api.BroadcastMessage("TMPELIM publish");
         PublishDiagnosticsNow(api);
+        api.BroadcastMessage("TMPELIM done");
     }
 
     private void CheckVictory(IGameAPI api)
@@ -549,7 +596,11 @@ public partial class MapScript
         foreach (ZoneState zone in _zones)
         {
             if (!zone.Eliminated)
+            {
+                api.BroadcastMessage("TMPVIC pre zone=" + zone.Zone + " deck=" + _soldierDeck.Count + " copies=" + _boss.Copies.Count);
                 api.TriggerPlayerVictory(zone.Index);
+                api.BroadcastMessage("TMPVIC post");
+            }
         }
     }
 
@@ -567,17 +618,22 @@ public partial class MapScript
         }
 
         var drafted = new List<int>(4);
-        foreach (ZoneState other in _zones)
+        foreach (SoldierState soldier in _soldiers)
         {
-            for (int index = 0; index < other.DraftedSoldiers.Length; index++)
-            {
-                if (other.DraftedSoldiers[index] && !drafted.Contains(index))
-                    drafted.Add(index);
-            }
+            if (soldier.Unit.IsDead)
+                continue;
+
+            int index = MapContent.SoldierIndex(soldier.Def.Slug);
+            if (index >= 0 && !drafted.Contains(index))
+                drafted.Add(index);
         }
 
         if (drafted.Count == 0)
-            return;
+        {
+            for (int index = 0; index < MapContent.Soldiers.Length; index++)
+                drafted.Add(index);
+        }
+
         int soldierIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
 
         float pool = 0f;
@@ -742,15 +798,7 @@ public partial class MapScript
         {
             api.AdjustPlayerGold(zone.Index, goldEach);
             api.AdjustPlayerWood(zone.Index, woodEach);
-            foreach (SoldierState soldier in _soldiers)
-            {
-                if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
-                    continue;
-                api.SetUnitExperience(soldier.Unit, soldier.Unit.Experience + BossXp);
-                soldier.Level = soldier.Unit.Level;
-            }
-
-            api.SendMessageToPlayer(zone.Index, "Boss slain: +" + (int)goldEach + " gold, +" + (int)woodEach + " wood, +" + (int)BossXp + " XP per soldier.");
+            api.SendMessageToPlayer(zone.Index, "Boss slain: +" + (int)goldEach + " gold, +" + (int)woodEach + " wood.");
         }
 
         api.BroadcastMessage("The boss is down. Bounty paid to team " + (_boss.KillerTeam + 1) + ".");

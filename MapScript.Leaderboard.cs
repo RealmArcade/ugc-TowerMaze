@@ -85,7 +85,7 @@ public partial class MapScript
             PlayerId player = api.GetPlayer(zone.Index);
             api.AddLeaderboardBoardRow(EconomyBoard, -1, string.Empty, RowLabel(api, zone),
                 (int)player.Gold + " gold | " + (int)player.Wood + " wood | " + FreeFood(api, zone.Index) + " food"
-                + " | " + zone.StarPurchases + " stars");
+                + " | " + MergeLevels(zone.Index) + " tower levels");
         }
 
         RefreshTraitBoards(api);
@@ -115,7 +115,7 @@ public partial class MapScript
                 int seen = named.TryGetValue(name, out int before) ? before + 1 : 1;
                 named[name] = seen;
 
-                string label = name + (seen > 1 ? " #" + seen : string.Empty) + " (T" + soldier.Tier + ")";
+                string label = name + (seen > 1 ? " #" + seen : string.Empty) + " (T" + soldier.RecipeTier + ")";
                 api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(soldier, zone));
             }
         }
@@ -123,10 +123,10 @@ public partial class MapScript
 
     private static string NextTierNeed(SoldierState soldier, ZoneState zone)
     {
-        if (soldier.Tier >= 2)
+        if (soldier.RecipeTier >= 2)
             return "maxed";
 
-        Recipe next = soldier.Tier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
+        Recipe next = soldier.RecipeTier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
         var parts = new List<string>(4);
         AddNeed(parts, Faction.Human, next.Human - zone.Traits[(int)Faction.Human]);
         AddNeed(parts, Faction.Orc, next.Orc - zone.Traits[(int)Faction.Orc]);
@@ -161,5 +161,17 @@ public partial class MapScript
         }
 
         return count;
+    }
+
+    private int MergeLevels(int seat)
+    {
+        int levels = 0;
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (soldier.Owner == seat && !soldier.Unit.IsDead)
+                levels += UnitLevel(soldier.Unit);
+        }
+
+        return levels;
     }
 }

@@ -26,7 +26,7 @@ public partial class MapScript
 
     private const float AiFervorRadius = 7f;
 
-    private const float AiSpellManaShare = 0.35f;
+    private const float AiSpellManaShare = 0.02f;
 
     private const int AiMaxRerolls = 2;
 
@@ -94,7 +94,7 @@ public partial class MapScript
         if (FreeFood(api, zone.Index) > 0 || player.Wood < FoodWoodCost(zone))
             return;
 
-        if (zone.SoldierDeck.Count == 0 || !HasFreeSpot(zone))
+        if (!HasFreeSpot(zone))
             return;
 
         HandleBuyFood(api, zone.Builder);
@@ -102,6 +102,9 @@ public partial class MapScript
 
     private bool HasFreeSpot(ZoneState zone)
     {
+        if (!HasRoad(zone.Zone))
+            return false;
+
         foreach (Vector2 pad in _roads[zone.Zone].Pads)
         {
             if (!Occupied(zone.Index, pad))
@@ -249,7 +252,7 @@ public partial class MapScript
         if (FreeFood(api, zone.Index) <= 0)
             return;
 
-        if (zone.SoldierDeck.Count == 0)
+        if (api.GetPlayer(zone.Index).Gold < TowerGoldPrice)
             return;
 
         if (!TryPickBuildSpot(api, zone, out Vector2 spot))
@@ -270,7 +273,8 @@ public partial class MapScript
         if (SoldierFitScore(zone, soldier) == 0
             && zone.SoldiersBuilt > 0
             && blueprint.Rerolls < AiMaxRerolls
-            && api.GetPlayer(zone.Index).Gold >= RerollCost(zone))
+            && blueprint.Cursor < blueprint.Deck.Count
+            && api.GetPlayer(zone.Index).Gold >= RerollGoldCost + TowerGoldPrice)
         {
             blueprint.Rerolls++;
             HandleSoldierReroll(api, site);
@@ -310,10 +314,10 @@ public partial class MapScript
         after[(int)def.Faction]++;
         foreach (SoldierState soldier in _soldiers)
         {
-            if (soldier.Owner != zone.Index || !soldier.Active || soldier.Unit.IsDead || soldier.Tier >= 2)
+            if (soldier.Owner != zone.Index || !soldier.Active || soldier.Unit.IsDead || soldier.RecipeTier >= 2)
                 continue;
 
-            Recipe recipe = soldier.Tier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
+            Recipe recipe = soldier.RecipeTier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
             int before = RecipeProgress(zone.Traits, recipe);
             int now = RecipeProgress(after, recipe);
             if (now > before)
@@ -334,6 +338,9 @@ public partial class MapScript
     private bool TryPickBuildSpot(IGameAPI api, ZoneState zone, out Vector2 spot)
     {
         spot = default;
+        if (!HasRoad(zone.Zone))
+            return false;
+
         Vector2[] pads = _roads[zone.Zone].Pads;
         if (pads.Length == 0)
             return false;

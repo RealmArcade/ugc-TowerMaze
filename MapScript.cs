@@ -37,19 +37,21 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
+    // A tower is paid for when it is raised, and its sell card returns most of that gold. A merged tower carries
+    // every tower it consumed, so its refund counts 1, 2 or 4 towers.
+    private const float TowerGoldPrice = 40f;
+    private const float SellRefundShare = 0.75f;
+
     private const int StartingFood = 2;
     private const int CreepOwnerFood = 1000;
     private const float FoodWoodBaseCost = 100f;
     private const float FoodCostGrow = 1.5f;
     private const int FoodSupplyPerBuy = 2;
-    private const float StarWoodBaseCost = 25f;
-    private const float StarCostGrow = 1.5f;
     private const int DraftOptionCount = 3;
-    private const int MaxDraftOptions = 9;
+
+    // Keep this equal to the CostGold shown on ability/reroll_towers.
     private const float RerollGoldCost = 100f;
-    private const float RerollCostGrowth = 1.5f;
     private const float BlueprintBuildSeconds = 2f;
-    private const float XpPerWave = 100f;
     private const int BossEveryWaves = 5;
 
     private const float SoldierSwingSeconds = 0.5f;
@@ -58,7 +60,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float StrikeFalloff = 0.55f;
 
     private const float CloneReach = 7f;
-    private const int MaxClonesPerSoldier = 4;
 
     private const float RoadReach = 4.5f;
     private const int RoadStepsPerSwing = 3;
@@ -77,20 +78,24 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float TowerScale = 2f;
     private const float BossGold = 100f;
     private const float BossWood = 100f;
-    private const float BossXp = 100f;
 
     private const float CoinDropChance = 0.05f;
     private const float WoodDropChance = 0.05f;
     private const float SigilDropChance = 0.01f;
     private static readonly float[] DropTierChances = { 0.89f, 0.10f, 0.01f };
-    private const float DropScatter = 1.2f;
-    private const float CurrencyLifetimeSeconds = 90f;
-    private const float SigilLifetimeSeconds = 240f;
-    private const float GiftRange = 6f;
+    // Zero means the drop never times out: it leaves the ground only when a unit takes it. A timer here is what made
+    // coins disappear from a platform the builder had not reached yet.
+    private const float CurrencyLifetimeSeconds = 0f;
+    private const float SigilLifetimeSeconds = 0f;
 
-    private const int MaxStars = 3;
+    // A merge triples the hero level of the two towers it joins: 1x + 1x makes 3x, and 3x + 3x makes 9x.
+    private const int MaxHeroLevel = 9;
+    private const int MergeLevelFactor = 3;
     private const float AuraRadius = 2f;
     private const float LeakOracleRange = 2.5f;
+
+    // An engine unit starts at level 1, and a missing level reads as zero; every map rule treats it as level 1.
+    private static int UnitLevel(UnitId unit) => Math.Max(1, unit.Level);
 
     private IGameAPI? _api;
     private readonly uint[] _seatColors = new uint[ZoneCount + 1];
@@ -118,8 +123,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float AiSpendTimer;
         public readonly int[] Traits = new int[4];
 
-        public readonly bool[] DraftedSoldiers = new bool[MapContent.Soldiers.Length];
-        public readonly List<int> SoldierDeck = new();
         public UnitId Builder = UnitId.Invalid;
 
         public float SwapReadyAt;
@@ -141,9 +144,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float LastLeakAt;
         public float HoldGateUntil;
 
-        public int RerollPurchases;
-
-        public int StarPurchases;
         public int StartSoldier = -1;
 
         public int Sent;
@@ -163,12 +163,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public bool Active;
 
         public Vector2 Pad;
-        public int Level;
-        public int Stars = 1;
 
-        public float CritChance;
-        public float CritMultiplier = 1f;
-        public int Tier;
+        public float PaidGold;
+
+        public int RecipeTier;
         public float SwingTimer;
         public float AbilityTimer;
         public int Stacks;
@@ -187,7 +185,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public UnitId Unit = UnitId.Invalid;
         public int Owner;
 
+        public readonly List<int> Deck = new();
         public readonly List<int> Options = new();
+        public int Cursor;
 
         public int SoldierIndex = -1;
 
@@ -209,6 +209,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int SoldierIndex = -1;
 
         public int Army = -1;
+
+        // A creep's level never changes after it spawns, and the death effects that split or raise it run after its
+        // health has reached zero, so the level is cached when the creep is placed.
         public int Level = 1;
         public bool IsBoss;
         public float PassiveTimer;
@@ -271,6 +274,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private readonly ZoneRoad[] _roads = new ZoneRoad[ZoneCount];
     private readonly List<SoldierState> _soldiers = new();
     private readonly List<BlueprintState> _blueprints = new();
+    private readonly List<int> _soldierDeck = new();
     private readonly List<CreepState> _creeps = new();
 
     private readonly Dictionary<UnitId, string> _spawnedAs = new();
@@ -298,19 +302,14 @@ public partial class MapScript : IWasmModule, ILobbyScript
         api.OnUnitCreated += unit => OnBlueprintCreated(api, unit);
         api.OnConstructionFinished += unit => OnSoldierSiteFinished(api, unit);
 
-        // A drafted soldier carries only its own card: the tower ability its template already names. The builder-side
-        // cards - the spell book, the shrine spells, smite, build blueprint and reroll - belong to the builder, whose
-        // template declares them, so they are never added to a soldier.
-        foreach (SoldierDef soldier in MapContent.Soldiers)
-            api.AddUnitTypeAbility(soldier.UnitId, "ability/buy_star");
-
-        // The blueprint declares the thirty soldier cards itself; the three it drives its draft with are added here.
+        // A soldier template names its passive, its tower ability, its swap card and its merge card.
+        // The spell book, shrine spells, smite and build blueprint belong to the builder template, and reroll belongs
+        // to the blueprint, so none of them are added to a soldier.
+        // The blueprint declares the thirty soldier cards itself; the two it drives its draft with are added here.
         api.AddUnitTypeAbility(MapContent.BlueprintBuildingId, MapContent.RerollSoldiersAbility);
         api.AddUnitTypeAbility(MapContent.BlueprintBuildingId, MapContent.BuildBlueprintAbility);
-        api.AddUnitTypeAbility(MapContent.BlueprintBuildingId, "ability/buy_star");
 
         api.AddUnitTypeAbility("unit/builder_avatar", "ability/buy_food");
-        api.AddUnitTypeAbility(MapContent.BuilderUnitId, MapContent.GiftAbility);
 
         RegisterStatKeys();
     }
@@ -327,15 +326,16 @@ public partial class MapScript : IWasmModule, ILobbyScript
         }
 
         _tick += delta;
-        UpdateAi(api, delta);
         UpdatePreviews(api);
         UpdateSpawning(api, delta);
         UpdateSoldiers(api, delta);
         UpdateCreeps(api, delta);
         UpdateBoss(api, delta);
         UpdateLives(api, delta);
+        UpdateDrops(api);
         UpdateDiagnostics(api, delta);
-        if (_tick > 1f)
+        bool refresh = _tick > 1f;
+        if (refresh)
         {
             _tick = 0f;
             RefreshLeaderboard(api);
@@ -345,6 +345,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private void StartMatch(IGameAPI api)
     {
         _started = true;
+
+        _soldierDeck.Clear();
+        for (int index = 0; index < MapContent.Soldiers.Length; index++)
+            _soldierDeck.Add(index);
 
         var seated = new List<int>(ZoneCount);
         for (int slot = 1; slot <= ZoneCount; slot++)
@@ -379,8 +383,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
                 Seated = true,
                 AiSpendTimer = 0.25f * (zone + 1),
             };
-            for (int index = 0; index < MapContent.Soldiers.Length; index++)
-                state.SoldierDeck.Add(index);
             _zones.Add(state);
         }
 
@@ -573,10 +575,11 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private void SeatZone(IGameAPI api, ZoneState zone)
     {
-        Vector3 anchor = _roads[zone.Zone].Builder;
+        Vector3 anchor = zone.Zone >= 0 && zone.Zone < ZoneCount ? _roads[zone.Zone].Builder : Vector3.Zero;
 
         UnitId builder = api.SpawnUnitForPlayer("unit/builder_avatar", new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
         zone.Builder = builder;
+        api.SetUnitMana(builder, 0f);
         ApplySpellBookState(api, zone, false);
         api.SetUnitInvulnerable(builder, true);
         api.SetUnitCustomData(builder, "tm_owner", zone.Index.ToString());
@@ -587,7 +590,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private void GrantStartingDrafts(IGameAPI api)
     {
-        if (_zones.Count == 0 || _roads[0].Pads.Length == 0)
+        if (_zones.Count == 0 || !HasRoad(0) || _roads[0].Pads.Length == 0)
         {
             api.BroadcastMessage("Tower Maze: the terrain marks no buildable platform, so no starting soldier could stand.");
             return;
@@ -597,7 +600,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         foreach (ZoneState zone in _zones)
         {
-            if (zone.Eliminated)
+            if (zone.Eliminated || !HasRoad(zone.Zone))
                 continue;
 
             ZoneRoad road = _roads[zone.Zone];
@@ -715,22 +718,38 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private Vector3 StepPoint(int zone, int step)
     {
-        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, RoadSteps.Length - 1)];
+        if (!HasRoad(zone))
+            return ZoneCenterOf(zone);
+
+        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, _roads[zone].Steps.Length - 1)];
         return new Vector3(box.Center.X, 0f, box.Center.Z);
     }
 
     private Vector3 SpawnPoint(int zone)
     {
+        if (!HasRoad(zone))
+            return ZoneCenterOf(zone);
+
         Vector3 spawn = _roads[zone].Spawn;
         return new Vector3(spawn.X, 0f, spawn.Z);
     }
 
     private bool ReachedStep(int zone, int step, Vector3 position)
     {
-        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, RoadSteps.Length - 1)];
+        if (!HasRoad(zone))
+            return false;
+
+        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, _roads[zone].Steps.Length - 1)];
         return position.X >= box.Min.X && position.X <= box.Max.X
             && position.Z >= box.Min.Z && position.Z <= box.Max.Z;
     }
+
+    private bool HasRoad(int zone) =>
+        zone >= 0 && zone < ZoneCount && _roads[zone] != null && _roads[zone].Steps.Length > 0;
+
+    private Vector3 ZoneCenterOf(int zone) => HasRoad(zone)
+        ? new Vector3((_roads[zone].Bounds.X + _roads[zone].Bounds.Z) * 0.5f, 0f, (_roads[zone].Bounds.Y + _roads[zone].Bounds.W) * 0.5f)
+        : Vector3.Zero;
 
     private static bool OnBuildableGround(IGameAPI api, Vector3 position) =>
         api.IsPointPassable(position.X, position.Z, PathingFlags.Buildable);

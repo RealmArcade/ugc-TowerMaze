@@ -2891,6 +2891,23 @@
                 "description": "How fast the projectile travels. Zero hits its target immediately.",
                 "x-realm-unit": "m/s"
               },
+              "DefeatMode": {
+                "type": "integer",
+                "title": "DefeatMode",
+                "description": "Homing follows the target and hits it wherever it stands on landing; SkillShot flies to the target's position at the moment of firing, so it hits only a unit still standing there.",
+                "minimum": 0,
+                "maximum": 1,
+                "x-realm-enum-labels": [
+                  {
+                    "value": 0,
+                    "label": "Homing"
+                  },
+                  {
+                    "value": 1,
+                    "label": "SkillShot"
+                  }
+                ]
+              },
               "VisualEffect": {
                 "type": [
                   "string",

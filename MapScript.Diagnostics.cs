@@ -69,6 +69,12 @@ public partial class MapScript
         foreach (ZoneState zone in _zones)
         {
             var text = new StringBuilder();
+            if (!HasRoad(zone.Zone))
+            {
+                api.SetUnitCustomData(zone.Builder, DiagnosticsPadsKey, string.Empty);
+                continue;
+            }
+
             foreach (Vector2 pad in _roads[zone.Zone].Pads)
             {
                 if (text.Length > 0)
@@ -103,7 +109,7 @@ public partial class MapScript
         PlayerId player = api.GetPlayer(zone.Index);
 
         int soldiers = 0;
-        int stars = 0;
+        int levels = 0;
         int tier = 0;
         int offSpot = 0;
         float offDistance = 0f;
@@ -112,8 +118,8 @@ public partial class MapScript
             if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                 continue;
             soldiers++;
-            stars += soldier.Stars;
-            tier = Math.Max(tier, soldier.Tier);
+            levels += UnitLevel(soldier.Unit);
+            tier = Math.Max(tier, soldier.RecipeTier);
             float offset = DistanceToBuildSpot(zone, soldier.Unit.Position);
             if (offset > 0.01f)
             {
@@ -159,7 +165,7 @@ public partial class MapScript
         text.Append(" eliminated=").Append(zone.Eliminated ? 1 : 0);
         text.Append(" streak=").Append(zone.Streak);
         text.Append(" tier=").Append(tier);
-        text.Append(" stars=").Append(stars);
+        text.Append(" levels=").Append(levels);
         text.Append(" resting=").Append(zone.Resting ? 1 : 0);
         text.Append(" start=").Append(zone.StartSoldier);
         text.Append(" builder=").Append(zone.Builder.IsValid && !zone.Builder.IsDead ? 1 : 0);

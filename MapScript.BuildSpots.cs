@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Realm.MapAPI;
 
@@ -16,7 +17,7 @@ internal static class BuildSpots
     public static Vector2[][] PlatformsOf(IGameAPI api, int zone)
     {
         if (zone < 0 || zone >= Counts.Length)
-            return [];
+            return Array.Empty<Vector2[]>();
 
         int[] counts = Counts[zone];
         var platforms = new Vector2[counts.Length][];

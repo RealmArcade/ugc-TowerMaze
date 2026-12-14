@@ -75,11 +75,11 @@ public partial class MapScript
         IGameAPI api = _api!;
         api.RegisterBuffModifier("tm_slow", "MovementSpeed", true, -0.35f);
         api.RegisterBuffModifier("tm_heavy", "MovementSpeed", true, -0.55f);
-        api.RegisterBuffModifier("tm_shred", "Armor", false, -8f);
-        api.RegisterBuffModifier("tm_dread", "MagicResistance", false, -8f);
+        api.RegisterBuffModifier("tm_shred", "Armor", false, -10f);
+        api.RegisterBuffModifier("tm_dread", "MagicResistance", false, -10f);
         api.RegisterBuffModifier("tm_mark", "Armor", false, -6f);
-        api.RegisterBuffModifier("tm_fervor", "AttackSpeed", true, 0.6f);
-        api.RegisterBuffModifier("tm_spur", "MovementSpeed", true, 0.4f);
+        api.RegisterBuffModifier("tm_fervor", "AttackSpeed", true, 0.8f);
+        api.RegisterBuffModifier("tm_spur", "MovementSpeed", true, 0.6f);
     }
 
     private void UpdateSoldiers(IGameAPI api, float delta)
@@ -95,18 +95,17 @@ public partial class MapScript
             if (soldier.Unit.IsDead)
                 continue;
 
-            soldier.Level = soldier.Unit.Level;
             if (!soldier.Active)
                 continue;
 
-            if (auraTick && soldier.Tier > 0 && soldier.Def.IsSupportAura)
+            if (auraTick && soldier.RecipeTier > 0 && soldier.Def.IsSupportAura)
                 ApplySoldierAura(api, soldier);
 
             soldier.SwingTimer -= delta;
             if (soldier.SwingTimer > 0f)
                 continue;
 
-            soldier.SwingTimer = SwingSeconds(api, soldier.Def);
+            soldier.SwingTimer = SwingSeconds(soldier.Unit);
             Swing(api, soldier, soldier.Unit, soldier.Owner);
         }
 
@@ -127,17 +126,35 @@ public partial class MapScript
                 continue;
             }
 
-            creep.SwingTimer = SwingSeconds(api, soldier.Def);
+            creep.SwingTimer = SwingSeconds(creep.Unit);
             Swing(api, soldier, creep.Unit, creep.Owner);
         }
 
         _ = now;
     }
 
-    private static float SwingSeconds(IGameAPI api, SoldierDef def)
+    private static float SwingSeconds(UnitId unit)
     {
-        float cooldown = api.GetUnitTypeStat(def.UnitId, "AttackCooldown");
+        float cooldown = unit.IsDead ? 0f : unit.AttackSpeed;
         return Math.Max(SoldierSwingSeconds, cooldown);
+    }
+
+    private static unsafe float CritChanceOf(UnitId unit)
+    {
+        int id = unit.Value;
+        if (id <= 0 || id >= EcsSharedMemory.MAX_ENTITIES || EcsSharedMemory.Alive[id] == 0) return 0f;
+        if (!EcsSharedMemory.HasComponent(id, ComponentIds.Attack)) return 0f;
+
+        return Math.Clamp(EcsSharedMemory.Attack[id].CritChance, 0f, 1f);
+    }
+
+    private static unsafe float CritMultiplierOf(UnitId unit)
+    {
+        int id = unit.Value;
+        if (id <= 0 || id >= EcsSharedMemory.MAX_ENTITIES || EcsSharedMemory.Alive[id] == 0) return 1f;
+        if (!EcsSharedMemory.HasComponent(id, ComponentIds.Attack)) return 1f;
+
+        return Math.Max(1f, EcsSharedMemory.Attack[id].CritMultiplier);
     }
 
     private void Swing(IGameAPI api, SoldierState soldier, UnitId body, int owner)
@@ -158,8 +175,9 @@ public partial class MapScript
 
         float baseDamage = Math.Max(1f, body.Damage);
         float damage = baseDamage;
-        if (soldier.CritChance > 0f && api.RandomFloat(0f, 1f) < soldier.CritChance)
-            damage *= soldier.CritMultiplier;
+        float critChance = CritChanceOf(body);
+        if (critChance > 0f && api.RandomFloat(0f, 1f) < critChance)
+            damage *= CritMultiplierOf(body);
 
         UnitId previous = _riderSource;
         _riderSource = body;
@@ -170,7 +188,7 @@ public partial class MapScript
             if (SoldierOf(body) != null)
                 StrikeCrew(api, soldier, body, target, baseDamage);
 
-            if (soldier.Tier > 0 && target.IsValid && !target.IsDead)
+            if (soldier.RecipeTier > 0 && target.IsValid && !target.IsDead)
                 ApplySoldierRider(api, soldier, body, target, damage);
         }
         finally
@@ -271,7 +289,7 @@ public partial class MapScript
 
     private void ApplySoldierRider(IGameAPI api, SoldierState soldier, UnitId body, UnitId target, float damage)
     {
-        int tier = soldier.Tier;
+        int tier = soldier.RecipeTier;
         switch (soldier.Def.Ability)
         {
             case TowerAbility.Marked:
@@ -288,7 +306,7 @@ public partial class MapScript
                 break;
             }
             case TowerAbility.LongShot:
-                api.DealTypedDamage(body, target, soldier.Level * (tier >= 2 ? 4f : 2f), "physical");
+                api.DealTypedDamage(body, target, UnitLevel(soldier.Unit) * (tier >= 2 ? 4f : 2f), "physical");
                 break;
             case TowerAbility.Drill:
                 if (soldier.LastTarget == target)
@@ -462,7 +480,7 @@ public partial class MapScript
                 if (creep != null)
                 {
                     creep.BurnUntil = api.GameElapsedTime + 3f;
-                    creep.BurnDps = Math.Max(3f, 2f + (soldier.Level * 0.6f));
+                    creep.BurnDps = Math.Max(3f, 2f + (UnitLevel(soldier.Unit) * 0.6f));
                 }
                 break;
             }
@@ -480,12 +498,14 @@ public partial class MapScript
             case TowerAbility.Hex:
             case TowerAbility.Prism:
             {
-                if (soldier.CritChance <= 0f || api.RandomFloat(0f, 1f) >= soldier.CritChance)
+                float critChance = CritChanceOf(body);
+                if (critChance <= 0f || api.RandomFloat(0f, 1f) >= critChance)
                     break;
 
+                float critMultiplier = CritMultiplierOf(body);
                 if (soldier.Def.Ability == TowerAbility.Hex)
                 {
-                    float mark = HexMarkPerMultiplier * soldier.CritMultiplier;
+                    float mark = HexMarkPerMultiplier * critMultiplier;
                     api.RemoveStatModifiers(target, "tm_hex");
                     api.AddStatModifier(target, "Armor", false, mark, "tm_hex");
                     if (tier >= 2)
@@ -503,7 +523,7 @@ public partial class MapScript
                 }
                 else
                 {
-                    float ratio = (soldier.CritMultiplier - 1f) * PrismSplashShare;
+                    float ratio = (critMultiplier - 1f) * PrismSplashShare;
                     StrikeNearby(api, soldier, body, target, tier >= 2 ? 2 : 1, ratio, 8f);
                 }
                 break;
@@ -639,7 +659,8 @@ public partial class MapScript
             case CreepPassive.LightFeet:
             {
                 float missing = 1f - (unit.Health / Math.Max(1f, unit.MaxHealth));
-                float chance = Math.Min(LightFeetMaxEvasion, LightFeetBaseEvasion + LightFeetMissingEvasion * missing);
+                float chance = Math.Min(LightFeetMaxEvasion,
+                    LightFeetBaseEvasion + LightFeetMissingEvasion * missing);
                 Evade(api, creep, chance, damage);
                 break;
             }
@@ -665,7 +686,7 @@ public partial class MapScript
                 break;
             }
             case CreepPassive.Camouflage:
-                Evade(api, creep, CamouflageEvasion + 0.01f * creep.Level, damage);
+                Evade(api, creep, Math.Min(0.75f, CamouflageEvasion + 0.01f * creep.Level), damage);
                 break;
             case CreepPassive.Spellshield:
             {
@@ -684,7 +705,8 @@ public partial class MapScript
                 break;
             case CreepPassive.Bloodscent:
                 api.RemoveStatModifiers(unit, "tm_bloodscent");
-                api.AddStatModifier(unit, "MovementSpeed", true, Math.Min(0.4f, 0.03f * creep.Hits), "tm_bloodscent");
+                api.AddStatModifier(unit, "MovementSpeed", true,
+                    Math.Min(0.4f, 0.03f * creep.Hits), "tm_bloodscent");
                 break;
             case CreepPassive.Attunement:
                 break;
@@ -796,13 +818,17 @@ public partial class MapScript
                 api.RemoveStatModifiers(unit, "tm_attune");
                 if (PassiveOf(creep) == CreepPassive.Oath)
                 {
-                    api.AddStatModifier(unit, "Armor", false, Math.Min(OathArmorCap, OathArmorPerSecond * seconds), "tm_oath");
+                    api.AddStatModifier(unit, "Armor", false,
+                        Math.Min(OathArmorCap, OathArmorPerSecond * seconds), "tm_oath");
                     break;
                 }
 
-                api.AddStatModifier(unit, "Armor", false, Math.Min(AttuneArmorCap, AttuneArmorPerSecond * seconds), "tm_attune");
-                api.AddStatModifier(unit, "MagicResistance", false, Math.Min(AttuneResistCap, AttuneResistPerSecond * seconds), "tm_attune");
-                api.AddStatModifier(unit, "MaxHp", true, Math.Min(AttuneHealthCap, AttuneHealthPerSecond * seconds), "tm_attune");
+                api.AddStatModifier(unit, "Armor", false,
+                    Math.Min(AttuneArmorCap, AttuneArmorPerSecond * seconds), "tm_attune");
+                api.AddStatModifier(unit, "MagicResistance", false,
+                    Math.Min(AttuneResistCap, AttuneResistPerSecond * seconds), "tm_attune");
+                api.AddStatModifier(unit, "MaxHp", true,
+                    Math.Min(AttuneHealthCap, AttuneHealthPerSecond * seconds), "tm_attune");
                 break;
             }
             case CreepPassive.Spellshield:
@@ -819,13 +845,15 @@ public partial class MapScript
             {
                 int same = CountSameCreepsNear(api, creep, 3f);
                 api.RemoveStatModifiers(unit, "tm_pack");
-                api.AddStatModifier(unit, "MovementSpeed", true, Math.Min(0.5f, 0.06f * same), "tm_pack");
+                api.AddStatModifier(unit, "MovementSpeed", true,
+                    Math.Min(0.5f, 0.06f * same), "tm_pack");
                 break;
             }
             case CreepPassive.SoulHarvest:
             {
                 api.RemoveStatModifiers(unit, "tm_harvest");
-                api.AddStatModifier(unit, "MaxHp", true, Math.Min(1.5f, 0.02f * creep.Exposed), "tm_harvest");
+                api.AddStatModifier(unit, "MaxHp", true,
+                    Math.Min(1.5f, 0.02f * creep.Exposed), "tm_harvest");
                 break;
             }
         }
@@ -872,10 +900,14 @@ public partial class MapScript
         UnitId unit = creep.Unit;
         Vector3 point = unit.Position;
 
-        RollCreepDrop(api, point);
+        RollCreepDrop(api, point, creep.Zone);
 
-        foreach (CreepState near in _creeps)
+        // Creep states are filed by index rather than walked by enumerator. A split files its newborns while the walk
+        // that killed this creep is still in the list, so an enumerator would carry on into children that were never at
+        // this point of the maze and believe they stood in the radius.
+        for (int index = 0; index < _creeps.Count; index++)
         {
+            CreepState near = _creeps[index];
             if (near.Unit == unit || near.Unit.IsDead || PassiveOf(near) != CreepPassive.SoulHarvest)
                 continue;
             if (Vector3.DistanceSquared(near.Unit.Position, point) > SoulHarvestRadius * SoulHarvestRadius)
@@ -946,6 +978,7 @@ public partial class MapScript
             if (child.IsDead)
                 continue;
             api.SetUnitColor(child, SeatColorOf(api, parent.Owner));
+            api.SetUnitLevel(child, Math.Max(1, parent.Level));
             api.SetUnitMaxHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitCustomData(child, "tm_kind", "creep");
@@ -976,6 +1009,7 @@ public partial class MapScript
             return;
         float now = api.GameElapsedTime;
         api.SetUnitColor(risen, SeatColorOf(api, parent.Owner));
+        api.SetUnitLevel(risen, Math.Max(1, parent.Level));
         api.SetUnitHealth(risen, risen.MaxHealth * 0.5f);
         api.SetUnitCustomData(risen, "tm_kind", "creep");
         _spawnedAs[risen] = risen.TemplateID;
@@ -1010,7 +1044,7 @@ public partial class MapScript
             if (soldier.Def.Ability == TowerAbility.CinderMark && IsHitTarget(unit, soldier.Owner))
             {
                 api.RemoveStatModifiers(unit, source);
-                api.AddStatModifier(unit, "Armor", false, soldier.Tier >= 2 ? -12f : -8f, source);
+                api.AddStatModifier(unit, "Armor", false, soldier.RecipeTier >= 2 ? -12f : -8f, source);
                 continue;
             }
 
@@ -1025,22 +1059,22 @@ public partial class MapScript
             {
                 case TowerAbility.Standard:
                     api.RemoveStatModifiers(unit, source);
-                    api.AddStatModifier(unit, "Attack", true, soldier.Tier >= 2 ? 0.2f : 0.1f, source);
+                    api.AddStatModifier(unit, "Attack", true, soldier.RecipeTier >= 2 ? 0.2f : 0.1f, source);
                     break;
                 case TowerAbility.Cadence:
                     api.RemoveStatModifiers(unit, source);
-                    api.AddStatModifier(unit, "AttackSpeed", true, soldier.Tier >= 2 ? 0.2f : 0.1f, source);
+                    api.AddStatModifier(unit, "AttackSpeed", true, soldier.RecipeTier >= 2 ? 0.2f : 0.1f, source);
                     break;
                 case TowerAbility.Ward:
                     api.RemoveStatModifiers(unit, source);
-                    api.AddStatModifier(unit, "FlatMagicPenetration", false, soldier.Tier >= 2 ? 10f : 6f, source);
-                    if (soldier.Tier >= 2)
+                    api.AddStatModifier(unit, "FlatMagicPenetration", false, soldier.RecipeTier >= 2 ? 10f : 6f, source);
+                    if (soldier.RecipeTier >= 2)
                         api.AddStatModifier(unit, "FlatArmorPenetration", false, 5f, source);
                     break;
                 case TowerAbility.Frenzy:
                     api.RemoveStatModifiers(unit, source);
-                    api.AddStatModifier(unit, "AttackSpeed", true, soldier.Tier >= 2 ? 0.35f : 0.25f, source);
-                    api.AddStatModifier(unit, "Range", true, soldier.Tier >= 2 ? -0.05f : -0.15f, source);
+                    api.AddStatModifier(unit, "AttackSpeed", true, soldier.RecipeTier >= 2 ? 0.35f : 0.25f, source);
+                    api.AddStatModifier(unit, "Range", true, soldier.RecipeTier >= 2 ? -0.05f : -0.15f, source);
                     break;
             }
         }

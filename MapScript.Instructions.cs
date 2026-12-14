@@ -11,10 +11,10 @@ public partial class MapScript
             + "The only way to lose is to let too many soldiers leave your maze alive.");
 
         api.AddInstructionsSection("Drafting",
-            "Use the build command to raise a blueprint anywhere the ground allows one. Selecting the blueprint "
-            + "offers three soldiers on its card. Picking one raises that soldier on the spot - it stands up "
-            + "immediately, no site and no waiting. That single pick is the whole draft: one soldier, one choice. "
-            + "Each soldier comes up once per pass through your roster; the two you passed on wait for the next blueprint.");
+            "Use the build command to raise a blueprint anywhere the ground allows one. Its card shows the first "
+            + "three soldiers of a shuffled list of all thirty. Picking one raises that soldier on the spot - it "
+            + "stands up immediately, no site and no waiting. That single pick is the whole draft: one soldier, "
+            + "one choice. Each reroll shows the next three names on the list for 100 gold.");
 
         api.AddInstructionsSection("Your soldier",
             "A drafted soldier does two jobs with the same stats. It stands where you raised it, forever, and "
@@ -26,9 +26,8 @@ public partial class MapScript
         api.AddInstructionsSection("Food, wood, gold",
             "Food is the supply in your header: every soldier holds one of it, and you start with two. It never arrives "
             + "on its own - your builder's buy food card is the only way to get more. The first purchase costs 100 wood, "
-            + "each later one costs half again as much as the one before, and every purchase is two more food. Wood also "
-            + "buys stars on a soldier you already own (a star is one more clone each wave). Gold pays for rerolls of an "
-            + "open draft.");
+            + "each later one costs half again as much as the one before, and every purchase is two more food. Gold pays "
+            + "for rerolls of an open draft and for the towers you raise: each reroll costs 100 gold, and each tower costs 40 gold.");
 
         api.AddInstructionsSection("Traits and recipes",
             "Every soldier you draft adds its faction to your board permanently. Each soldier's ability stays off "
@@ -52,6 +51,18 @@ public partial class MapScript
             "Every soldier carries one swap card: cast it on another of your finished soldiers to exchange their "
             + "places. One cast starts a 60 second clock that covers every soldier you own, so pick the pair worth "
             + "moving.");
+
+        api.AddInstructionsSection("Tower merge",
+            "Every finished tower carries one merge card. Cast it on another of your finished towers of the same type "
+            + "and level: that tower is consumed, its population comes back, and the tower you cast from rises to three "
+            + "times that level. 1x + 1x makes 3x, and 3x + 3x makes 9x, which is the highest level. Merging costs "
+            + "nothing, and a tower never gains experience: only a merge raises its level. Each level raises the tower's "
+            + "stats and sends one more clone each wave. 1x holds one inventory slot, 3x holds two, and 9x holds all six.");
+
+        api.AddInstructionsSection("Selling a tower",
+            "Every finished tower carries one sell card. It destroys that tower, frees its food and pays back 75% "
+            + "of the gold paid for it. A merge carries its price over: a 3x tower holds two towers and a 9x tower "
+            + "holds four, so selling a merged tower returns two or four towers' gold.");
 
         api.AddInstructionsSection("The boss",
             "Every fifth wave a clone of a soldier somebody drafted walks all four mazes at four times size on one "

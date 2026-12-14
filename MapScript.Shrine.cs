@@ -23,9 +23,15 @@ public partial class MapScript
 
         if (SoldierOf(caster) is { } soldier)
         {
-            if (spellId == "ability/buy_star")
+            if (spellId == MapContent.MergeUnitsAbility)
             {
-                HandleBuyStar(api, caster);
+                HandleMergeUnits(api, caster, target);
+                return;
+            }
+
+            if (spellId == MapContent.SellTowerAbility)
+            {
+                HandleSellTower(api, caster);
                 return;
             }
 
@@ -41,12 +47,6 @@ public partial class MapScript
 
         if (caster.TemplateID != MapContent.BuilderUnitId)
             return;
-
-        if (spellId == MapContent.GiftAbility)
-        {
-            HandleGift(api, caster);
-            return;
-        }
 
         ZoneState? zone = ZoneOfCaster(caster);
         if (zone == null || zone.Eliminated)
@@ -128,8 +128,8 @@ public partial class MapScript
         {
             case "ability/shrine_emberfall":
             {
-                float damage = 30f + (api.GetUnitSpellPower(zone.Builder) * 20f);
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
+                float damage = 60f + (api.GetUnitSpellPower(zone.Builder) * 30f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
                     if (IsHitTarget(unit, zone.Index))
                         api.DealTypedDamage(zone.Builder, unit, damage, "fire");
@@ -141,25 +141,25 @@ public partial class MapScript
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
                     if (IsHitTarget(unit, zone.Index))
-                        api.AddBuff(unit, "tm_heavy", 6f);
+                        api.AddBuff(unit, "tm_heavy", 8f);
                 }
                 break;
             case "ability/shrine_sunder":
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
                     if (!IsHitTarget(unit, zone.Index))
                         continue;
-                    api.AddBuff(unit, "tm_shred", 6f);
-                    api.AddBuff(unit, "tm_dread", 6f);
+                    api.AddBuff(unit, "tm_shred", 8f);
+                    api.AddBuff(unit, "tm_dread", 8f);
                 }
                 break;
             case "ability/shrine_fervor":
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 7f))
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
                 {
                     if (unit.IsDead || unit.GetCustomData("tm_kind") != "tower" || !IsAllied(unit.Player, zone.Index))
                         continue;
-                    api.AddBuff(unit, "tm_fervor", 6f);
+                    api.AddBuff(unit, "tm_fervor", 8f);
                 }
                 break;
             }
@@ -172,7 +172,7 @@ public partial class MapScript
                 break;
             case "ability/shrine_unmake":
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 5f))
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
                 {
                     if (!IsHitTarget(unit, zone.Index))
                         continue;
@@ -185,12 +185,12 @@ public partial class MapScript
             }
             case "ability/shrine_lengthen_the_road":
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 14f))
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
                 {
                     CreepState? creep = CreepOf(unit);
-                    if (creep == null || creep.IsBoss)
+                    if (creep == null || creep.IsBoss || !HasRoad(creep.Zone))
                         continue;
-                    int back = Math.Max(0, creep.Waypoint - 2);
+                    int back = Math.Max(0, creep.Waypoint - 4);
                     creep.Waypoint = back;
                     api.TeleportUnit(unit, StepPoint(creep.Zone, back));
                     api.IssueMoveOrder(unit, StepPoint(creep.Zone, back + 1));
@@ -199,19 +199,19 @@ public partial class MapScript
             }
             case "ability/shrine_veil":
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 25f))
                 {
                     CreepState? creep = CreepOf(unit);
                     if (creep == null || creep.Owner != zone.Index)
                         continue;
                     api.SetUnitInvulnerable(unit, true);
-                    creep.VeilUntil = now + 6f;
+                    creep.VeilUntil = now + 9f;
                 }
                 break;
             }
             case "ability/shrine_hold_the_gate":
-                zone.HoldGateUntil = now + 10f;
-                api.SendMessageToPlayer(zone.Index, "Hold the Gate: nothing leaks for ten seconds.");
+                zone.HoldGateUntil = now + 18f;
+                api.SendMessageToPlayer(zone.Index, "Hold the Gate: nothing leaks for eighteen seconds.");
                 break;
             case "ability/shrine_spur":
             {
@@ -220,7 +220,7 @@ public partial class MapScript
                     CreepState? creep = CreepOf(unit);
                     if (creep == null || creep.Owner != zone.Index)
                         continue;
-                    api.AddBuff(unit, "tm_spur", 6f);
+                    api.AddBuff(unit, "tm_spur", 8f);
                 }
                 break;
             }
