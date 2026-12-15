@@ -10,16 +10,7 @@ public partial class MapScript
     private const string OffenseBoard = "tm_offense";
     private const string DefenseBoard = "tm_defense";
     private const string EconomyBoard = "tm_economy";
-    private const string FactionBoard = "tm_factions";
     private const string TierBoard = "tm_tiers";
-
-    private static readonly Faction[] FactionOrder =
-    {
-        Faction.Human,
-        Faction.Orc,
-        Faction.Elf,
-        Faction.Demon,
-    };
 
     private void SetupLeaderboard(IGameAPI api)
     {
@@ -27,8 +18,7 @@ public partial class MapScript
         api.SetLeaderboardBoard(OffenseBoard, "Offense", true);
         api.SetLeaderboardBoard(DefenseBoard, "Defense", true);
         api.SetLeaderboardBoard(EconomyBoard, "Economy", true);
-        api.SetLeaderboardBoard(FactionBoard, "Faction Counts", true);
-        api.SetLeaderboardBoard(TierBoard, "Tier Progress", true);
+        api.SetLeaderboardBoard(TierBoard, "Ability Progress", true);
         RefreshLeaderboard(api);
     }
 
@@ -41,7 +31,6 @@ public partial class MapScript
         api.ClearLeaderboardBoard(OffenseBoard);
         api.ClearLeaderboardBoard(DefenseBoard);
         api.ClearLeaderboardBoard(EconomyBoard);
-        api.ClearLeaderboardBoard(FactionBoard);
         api.ClearLeaderboardBoard(TierBoard);
 
         foreach (ZoneState zone in Ranked((left, right) =>
@@ -88,22 +77,15 @@ public partial class MapScript
                 + " | " + MergeLevels(zone.Index) + " tower levels");
         }
 
-        RefreshTraitBoards(api);
+        RefreshTierBoard(api);
     }
 
-    private void RefreshTraitBoards(IGameAPI api)
+    private void RefreshTierBoard(IGameAPI api)
     {
         foreach (ZoneState zone in _zones)
         {
             string group = RowLabel(api, zone);
-            api.SetLeaderboardBoardGroup(FactionBoard, zone.Index, group);
             api.SetLeaderboardBoardGroup(TierBoard, zone.Index, group);
-
-            foreach (Faction faction in FactionOrder)
-            {
-                api.AddLeaderboardBoardRow(FactionBoard, zone.Index, group, faction.ToString(),
-                    zone.Traits[(int)faction].ToString());
-            }
 
             var towersByName = new Dictionary<string, List<SoldierState>>(StringComparer.Ordinal);
             var towerOrder = new List<string>();
@@ -131,29 +113,50 @@ public partial class MapScript
                     levels.Add(UnitLevel(tower.Unit).ToString());
 
                 string label = name + " (" + string.Join(" ", levels) + ")";
-                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(towers[0], zone));
+                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, AbilityProgress(towers[0]));
             }
         }
     }
 
-    private static string NextTierNeed(SoldierState soldier, ZoneState zone)
+    private string AbilityProgress(SoldierState soldier)
     {
-        if (soldier.RecipeTier >= 2)
-            return "maxed";
+        var parts = new List<string>(soldier.Def.Passives.Length + soldier.Def.Abilities.Length);
+        foreach (CreepPassive passive in soldier.Def.Passives)
+        {
+            string name = AbilitySynergy.PassiveAbilityNames.TryGetValue(passive, out string? value)
+                ? value
+                : passive.ToString();
+            string status = AbilitySynergy.Passives.TryGetValue(passive, out string[]? recipe)
+                ? RecipeStatus(soldier.Owner, recipe)
+                : "locked";
+            parts.Add(name + ": " + status);
+        }
 
-        Recipe next = soldier.RecipeTier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
-        var parts = new List<string>(4);
-        AddNeed(parts, Faction.Human, next.Human - zone.Traits[(int)Faction.Human]);
-        AddNeed(parts, Faction.Orc, next.Orc - zone.Traits[(int)Faction.Orc]);
-        AddNeed(parts, Faction.Elf, next.Elf - zone.Traits[(int)Faction.Elf]);
-        AddNeed(parts, Faction.Demon, next.Demon - zone.Traits[(int)Faction.Demon]);
-        return parts.Count == 0 ? "ready" : string.Join(" + ", parts);
+        foreach (TowerAbility ability in soldier.Def.Abilities)
+        {
+            string name = AbilitySynergy.TowerAbilityNames.TryGetValue(ability, out string? value)
+                ? value
+                : ability.ToString();
+            string status = AbilitySynergy.Abilities.TryGetValue(ability, out string[]? recipe)
+                ? RecipeStatus(soldier.Owner, recipe)
+                : "locked";
+            parts.Add(name + ": " + status);
+        }
+
+        return parts.Count == 0 ? "none" : string.Join(" | ", parts);
     }
 
-    private static void AddNeed(List<string> parts, Faction faction, int missing)
+    private string RecipeStatus(int owner, string[] recipe)
     {
-        if (missing > 0)
-            parts.Add(missing + "x " + faction);
+        var missing = new List<string>(recipe.Length);
+        foreach (string slug in recipe)
+        {
+            int index = MapContent.SoldierIndex(slug);
+            if (index < 0 || SoldierByIndex(owner, index) == null)
+                missing.Add(index >= 0 ? MapContent.Soldiers[index].Name : slug);
+        }
+
+        return missing.Count == 0 ? "unlocked" : "needs " + string.Join(" + ", missing);
     }
 
     private List<ZoneState> Ranked(Comparison<ZoneState> order)

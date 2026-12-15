@@ -610,7 +610,7 @@ public partial class MapScript
         bool weak = score < 12;
         bool rich = player.Wood >= AiRichWood;
         float reroll = RerollWoodCost;
-        // A draft that completes no recipe is worth a cheap reroll even from saved wood; spare wood rerolls too,
+        // Spare wood rerolls the draft for more options,
         // but only above any merge savings.
         float floor = weak ? reroll : reroll + AiWoodReserve(zone);
         if ((weak || rich)
@@ -916,36 +916,7 @@ public partial class MapScript
     private int SoldierFitScore(ZoneState zone, int soldierIndex)
     {
         SoldierDef def = MapContent.Soldiers[soldierIndex];
-        if (def.Tier2.MetBy(zone.Traits))
-            return 20;
-        if (def.Tier1.MetBy(zone.Traits))
-            return 12 + RecipeProgress(zone.Traits, def.Tier2);
-
-        int score = RecipeProgress(zone.Traits, def.Tier1);
-
-        int[] after = (int[])zone.Traits.Clone();
-        after[(int)def.Faction]++;
-        foreach (SoldierState soldier in _soldiers)
-        {
-            if (soldier.Owner != zone.Index || !soldier.Active || soldier.Unit.IsDead || soldier.RecipeTier >= 2)
-                continue;
-
-            Recipe recipe = soldier.RecipeTier == 0 ? soldier.Def.Tier1 : soldier.Def.Tier2;
-            int before = RecipeProgress(zone.Traits, recipe);
-            int now = RecipeProgress(after, recipe);
-            if (now > before)
-                score += recipe.MetBy(after) ? 3 : 1;
-        }
-
-        return score;
-    }
-
-    private static int RecipeProgress(int[] traits, Recipe recipe)
-    {
-        return Math.Min(traits[(int)Faction.Orc], recipe.Orc)
-            + Math.Min(traits[(int)Faction.Human], recipe.Human)
-            + Math.Min(traits[(int)Faction.Elf], recipe.Elf)
-            + Math.Min(traits[(int)Faction.Demon], recipe.Demon);
+        return def.Passives.Length + def.Abilities.Length;
     }
 
     private bool TryPickBuildSpot(IGameAPI api, ZoneState zone, out Vector2 spot)

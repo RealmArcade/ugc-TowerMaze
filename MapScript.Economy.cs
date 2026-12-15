@@ -268,6 +268,7 @@ public partial class MapScript
 
         api.KillUnit(target.Unit, false, false);
         _soldiers.Remove(target);
+        RefreshOwnerAbilityStates(api, source.Owner);
 
         source.PaidGold += target.PaidGold;
         source.Towers += target.Towers;
@@ -367,6 +368,7 @@ public partial class MapScript
 
         _soldiers.Remove(soldier);
         api.DestroyUnit(soldier.Unit, false, false);
+        RefreshOwnerAbilityStates(api, zone.Index);
         api.AdjustPlayerGold(zone.Index, refund);
 
         api.SpawnVisualEffect("vfx/cast_draft", at, 3f);

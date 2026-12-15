@@ -28,9 +28,11 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float PlatformDelay = 2f;
     private const float RestBetweenWaves = 30f;
     private const float GoldPerWave = 25f;
-    private const float WoodPerWave = 10f;
+    private const float WoodPerWave = 15f;
     private const float StreakGoldBonus = 0.01f;
-    private const float InterestRate = 0.15f;
+    private const float InterestRate = 0.05f;
+    private const float MaxInterest = 250f;
+    private const float MaxStreakBonus = 250f;
     private const float LeakGold = 5f;
     private const float LeakWood = 5f;
     private const float SmiteCooldownSeconds = 45f;
@@ -45,8 +47,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float PurchaseItemCostRound = 50f;
     private const int BuilderInventorySlots = 6;
 
-    private const float SwapWoodCost = 50f;
-    private const float MergeWoodCost = 100f;
+    private const float SwapWoodCost = 25f;
+    private const float MergeWoodCost = 75f;
     private const float ItemRerollWoodCost = 5f;
     private const float RerollWoodCost = 10f;
 
@@ -90,7 +92,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float BossScale = 3f;
     private const float TowerScale = 2f;
     private const float BossGold = 100f;
-    private const float BossWood = 100f;
+    private const float BossWood = 25f;
 
     private const float BossMinHealth = 500f;
 
@@ -172,8 +174,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         public readonly Dictionary<string, int> AiSpellUse = new();
 
-        public readonly int[] Traits = new int[4];
-
         public UnitId Builder = UnitId.Invalid;
 
         public float SwapReadyAt;
@@ -205,6 +205,13 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float BossDamage;
     }
 
+    private sealed class SoldierAbilityState
+    {
+        public int Stacks;
+        public UnitId LastTarget = UnitId.Invalid;
+        public float Timer;
+    }
+
     private sealed class SoldierState
     {
         public UnitId Unit = UnitId.Invalid;
@@ -217,15 +224,14 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float PaidGold;
         public int Towers = 1;
 
-        public int RecipeTier;
         public bool SigilEquipped;
         public float SwingTimer;
-        public float AbilityTimer;
-        public int Stacks;
-        public UnitId LastTarget = UnitId.Invalid;
         public int ShotCount;
         public float LastProjectileAt;
         public float RampTimer;
+
+        public readonly Dictionary<TowerAbility, SoldierAbilityState> AbilityStates = new();
+        public readonly Dictionary<string, bool> AbilityIconDisabled = new();
 
         public bool HadPreview;
 
@@ -1027,6 +1033,62 @@ public partial class MapScript : IWasmModule, ILobbyScript
         }
 
         return null;
+    }
+
+    private bool SynergyMet(int owner, string[] recipe)
+    {
+        if (recipe.Length < 2)
+            return false;
+
+        foreach (string slug in recipe)
+        {
+            int index = MapContent.SoldierIndex(slug);
+            if (index < 0 || SoldierByIndex(owner, index) == null)
+                return false;
+        }
+
+        return true;
+    }
+
+    private bool IsPassiveUnlocked(int owner, CreepPassive passive) =>
+        AbilitySynergy.Passives.TryGetValue(passive, out string[]? recipe) && SynergyMet(owner, recipe);
+
+    private bool IsAbilityUnlocked(int owner, TowerAbility ability) =>
+        AbilitySynergy.Abilities.TryGetValue(ability, out string[]? recipe) && SynergyMet(owner, recipe);
+
+    private void RefreshOwnerAbilityStates(IGameAPI api, int owner)
+    {
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (soldier.Owner != owner || !soldier.Active || soldier.Unit.IsDead)
+                continue;
+            RefreshSoldierAbilityStates(api, soldier);
+        }
+    }
+
+    private void RefreshSoldierAbilityStates(IGameAPI api, SoldierState soldier)
+    {
+        foreach (CreepPassive passive in soldier.Def.Passives)
+        {
+            if (!AbilitySynergy.PassiveAbilityIds.TryGetValue(passive, out string? abilityId))
+                continue;
+            SetAbilityIconDisabled(api, soldier, abilityId, !IsPassiveUnlocked(soldier.Owner, passive));
+        }
+
+        foreach (TowerAbility ability in soldier.Def.Abilities)
+        {
+            if (!AbilitySynergy.TowerAbilityIds.TryGetValue(ability, out string? abilityId))
+                continue;
+            SetAbilityIconDisabled(api, soldier, abilityId, !IsAbilityUnlocked(soldier.Owner, ability));
+        }
+    }
+
+    private static void SetAbilityIconDisabled(IGameAPI api, SoldierState soldier, string abilityId, bool disabled)
+    {
+        if (soldier.AbilityIconDisabled.TryGetValue(abilityId, out bool previous) && previous == disabled)
+            return;
+        soldier.AbilityIconDisabled[abilityId] = disabled;
+        api.SetAbilityState(soldier.Unit, abilityId, disabled, false);
     }
 
     private static string? UnitTypeOf(UnitId unit) => unit.IsDead ? null : unit.TemplateID;

@@ -126,12 +126,12 @@ public partial class MapScript
             zone.SpawnCopy = 0;
             zone.SpawnTimer = 0f;
 
-            float gold = GoldPerWave * _wave * (1f + StreakGoldBonus * zone.Streak);
+            float gold = GoldPerWave * _wave;
+            gold += Math.Min(gold * (StreakGoldBonus * zone.Streak), MaxStreakBonus);
             api.AdjustPlayerGold(zone.Index, gold);
             api.AdjustPlayerWood(zone.Index, WoodPerWave);
         }
 
-        RecomputeAllTiers(api);
         api.BroadcastMessage("Wave " + _wave + " begins.");
 
         if (_wave % BossEveryWaves == 0)
@@ -152,12 +152,9 @@ public partial class MapScript
                 zone.Streak++;
 
             PlayerId player = api.GetPlayer(zone.Index);
-            float goldInterest = player.Gold * InterestRate;
-            float woodInterest = player.Wood * InterestRate;
+            float goldInterest = Math.Min(player.Gold * InterestRate, MaxInterest);
             if (goldInterest > 0f)
                 api.AdjustPlayerGold(zone.Index, goldInterest);
-            if (woodInterest > 0f)
-                api.AdjustPlayerWood(zone.Index, woodInterest);
         }
     }
 
@@ -209,8 +206,22 @@ public partial class MapScript
         });
     }
 
-    private CreepPassive PassiveOf(CreepState creep) =>
-        creep.SoldierIndex >= 0 ? MapContent.Soldiers[creep.SoldierIndex].Passive : CreepPassive.None;
+    private static CreepPassive[] PassivesOf(CreepState creep) =>
+        creep.SoldierIndex >= 0 ? MapContent.Soldiers[creep.SoldierIndex].Passives : System.Array.Empty<CreepPassive>();
+
+    private bool HasPassive(CreepState creep, CreepPassive passive)
+    {
+        if (!IsPassiveUnlocked(creep.Owner, passive))
+            return false;
+
+        foreach (CreepPassive active in PassivesOf(creep))
+        {
+            if (active == passive)
+                return true;
+        }
+
+        return false;
+    }
 
     private void RecoverStalledCreep(IGameAPI api, CreepState creep, float delta, float now, Vector3 here)
     {
@@ -916,8 +927,9 @@ public partial class MapScript
         if (winners.Count == 0)
             return;
 
-        float goldEach = BossGold / winners.Count;
-        float woodEach = BossWood / winners.Count;
+        float bossIndex = Math.Max(1, _boss.Serial);
+        float goldEach = BossGold * bossIndex / winners.Count;
+        float woodEach = BossWood * bossIndex / winners.Count;
         foreach (ZoneState zone in winners)
         {
             api.AdjustPlayerGold(zone.Index, goldEach);

@@ -110,13 +110,12 @@ public partial class MapScript
         api.SetUnitLevel(unit, 1);
         api.SetUnitExperience(unit, 0);
         ApplyInventorySlots(api, soldier);
+        RefreshOwnerAbilityStates(api, soldier.Owner);
 
         soldier.SwingTimer = SoldierSettleSeconds;
 
         if (ZoneByIndex(soldier.Owner) is { } zone)
         {
-            RecomputeTier(api, zone, soldier);
-
             if (zone.TargetZone is { } enemy)
             {
                 ShowPreview(api, soldier, zone, enemy);
@@ -190,13 +189,9 @@ public partial class MapScript
             if (card > 0)
                 line.Append(", ");
             SoldierDef def = MapContent.Soldiers[blueprint.Options[card]];
-            line.Append(def.Name).Append(" (").Append(def.Faction).Append(')');
+            line.Append(def.Name);
         }
 
-        line.Append(zone.Traits[(int)Faction.Orc]).Append(" Orc / ")
-            .Append(zone.Traits[(int)Faction.Human]).Append(" Human / ")
-            .Append(zone.Traits[(int)Faction.Elf]).Append(" Elf / ")
-            .Append(zone.Traits[(int)Faction.Demon]).Append(" Demon");
         api.SendMessageToPlayer(zone.Index, line.ToString());
     }
 
@@ -244,7 +239,6 @@ public partial class MapScript
         _soldiers.Add(soldier);
         _spawnedAs[unit] = def.UnitId;
 
-        zone.Traits[(int)def.Faction]++;
         zone.SoldiersBuilt++;
 
         api.SetUnitColor(unit, zone.Color);
@@ -253,8 +247,6 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         api.SetUnitOverheadBadge(unit, 1, zone.Color);
         api.CreateFloatingText(def.Name, unit.Position + new Vector3(0f, 3f, 0f), zone.Color, 1.5f);
-        api.SendMessageToPlayer(zone.Index, def.Name + " (" + def.Faction + ") raised for " + (int)soldier.PaidGold
-            + " gold: " + def.Passive + ", and " + def.Ability + " once " + def.Tier1 + ".");
 
         RaiseSoldier(api, unit, soldier);
     }
@@ -444,36 +436,14 @@ public partial class MapScript
         return preview;
     }
 
-    private void RecomputeTier(IGameAPI api, ZoneState zone, SoldierState soldier)
+    private static string AbilityNames(SoldierDef def)
     {
-        int tier = 0;
-        if (soldier.Def.Tier2.MetBy(zone.Traits))
-            tier = 2;
-        else if (soldier.Def.Tier1.MetBy(zone.Traits))
-            tier = 1;
-
-        if (tier == soldier.RecipeTier)
-            return;
-
-        soldier.RecipeTier = tier;
-
-        if (tier > 0)
-        {
-            api.CreateFloatingText(soldier.Def.Name + " ON", soldier.Unit.Position + new Vector3(0f, 4f, 0f), new Vector3(0.4f, 1f, 0.4f), 2f);
-            api.SendMessageToPlayer(zone.Index, soldier.Def.Name + " unlocked tier " + tier + " (" + soldier.Def.Ability + ").");
-        }
-    }
-
-    private void RecomputeAllTiers(IGameAPI api)
-    {
-        foreach (ZoneState zone in _zones)
-        {
-            foreach (SoldierState soldier in _soldiers)
-            {
-                if (soldier.Owner == zone.Index && soldier.Active)
-                    RecomputeTier(api, zone, soldier);
-            }
-        }
+        var names = new List<string>(def.Passives.Length + def.Abilities.Length);
+        foreach (CreepPassive passive in def.Passives)
+            names.Add(passive.ToString());
+        foreach (TowerAbility ability in def.Abilities)
+            names.Add(ability.ToString());
+        return names.Count == 0 ? "none" : string.Join(", ", names);
     }
 
     private ZoneState? ZoneOfCaster(UnitId caster)

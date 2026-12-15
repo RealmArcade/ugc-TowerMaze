@@ -110,7 +110,6 @@ public partial class MapScript
 
         int soldiers = 0;
         int levels = 0;
-        int tier = 0;
         int offSpot = 0;
         float offDistance = 0f;
         string offKind = string.Empty;
@@ -120,7 +119,6 @@ public partial class MapScript
                 continue;
             soldiers++;
             levels += UnitLevel(soldier.Unit);
-            tier = Math.Max(tier, soldier.RecipeTier);
             float offset = DistanceToBuildSpot(zone, soldier.Unit.Position);
             if (offset > 0.01f)
             {
@@ -176,7 +174,6 @@ public partial class MapScript
         text.Append(" leaks=").Append(zone.Leaks);
         text.Append(" eliminated=").Append(zone.Eliminated ? 1 : 0);
         text.Append(" streak=").Append(zone.Streak);
-        text.Append(" tier=").Append(tier);
         text.Append(" levels=").Append(levels);
         text.Append(" resting=").Append(_waveResting ? 1 : 0);
         text.Append(" start=").Append(zone.StartSoldier);

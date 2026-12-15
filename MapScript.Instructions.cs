@@ -22,11 +22,9 @@ public partial class MapScript
             + "Streaking increases your gold income. Unspent resources also grant interest. "
             + "Spend resources on towers, equippable items, re-rolling items & towers, & swapping tower positions");
 
-        api.AddInstructionsSection("Traits and recipes",
-            "Every soldier you draft adds its faction to your board permanently. Each soldier's ability is disabled "
-            + "until you have drafted the factions its recipe asks for, and the recipe is written on its card. "
-            + "The ability then rides the swings of that soldier and of every clone it sends. Your counts are on "
-            + "the leaderboard board.");
+        api.AddInstructionsSection("Abilities",
+            "Each soldier carries one to three abilities, and its card lists them. Every ability lists a named "
+            + "unlock recipe. It unlocks while all named soldiers in that recipe stand on your board.");
 
         api.AddInstructionsSection("Leaks and lives",
             "A creep that reaches the end of your road leaks, costs your team lives, and pays its owner a small "
