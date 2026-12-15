@@ -13345,7 +13345,7 @@
       {
         "TemplateID": "item/coin_small",
         "Name": "Coin",
-        "Description": "A single gold piece. Small purse, small change.\n\nWorth 1 gold.",
+        "Description": "A single gold piece. Small purse, small change.\n\nWorth 10 gold.",
         "ItemClass": "resource",
         "CostGold": 0,
         "CostWood": 0,
@@ -13378,7 +13378,7 @@
       {
         "TemplateID": "item/coin_middle",
         "Name": "Purse of Gold",
-        "Description": "A handful of gold. Worth the walk.\n\nWorth 5 gold.",
+        "Description": "A handful of gold. Worth the walk.\n\nWorth 50 gold.",
         "ItemClass": "resource",
         "CostGold": 0,
         "CostWood": 0,
@@ -13411,7 +13411,7 @@
       {
         "TemplateID": "item/coin_large",
         "Name": "Chest of Gold",
-        "Description": "A heap of gold. Worth crossing the board for.\n\nWorth 25 gold.",
+        "Description": "A heap of gold. Worth crossing the board for.\n\nWorth 250 gold.",
         "ItemClass": "resource",
         "CostGold": 0,
         "CostWood": 0,

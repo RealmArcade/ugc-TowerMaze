@@ -110,53 +110,45 @@ public partial class MapScript
                 List<SoldierState> towers = towersByName[name];
                 var levels = new List<string>(towers.Count);
                 foreach (SoldierState tower in towers)
-                    levels.Add(UnitLevel(tower.Unit).ToString());
+                    levels.Add("Lv " + UnitLevel(tower.Unit));
 
-                string label = name + " (" + string.Join(" ", levels) + ")";
-                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, AbilityProgress(towers[0]));
+                string label = name + " " + string.Join(", ", levels);
+                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NeededUnits(towers[0]));
             }
         }
     }
 
-    private string AbilityProgress(SoldierState soldier)
+    private string NeededUnits(SoldierState soldier)
     {
-        var parts = new List<string>(soldier.Def.Passives.Length + soldier.Def.Abilities.Length);
+        var needed = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (CreepPassive passive in soldier.Def.Passives)
         {
-            string name = AbilitySynergy.PassiveAbilityNames.TryGetValue(passive, out string? value)
-                ? value
-                : passive.ToString();
-            string status = AbilitySynergy.Passives.TryGetValue(passive, out string[]? recipe)
-                ? RecipeStatus(soldier.Owner, recipe)
-                : "locked";
-            parts.Add(name + ": " + status);
+            if (AbilitySynergy.Passives.TryGetValue(passive, out string[]? recipe))
+                AddNeededUnits(soldier.Owner, recipe, needed, seen);
         }
 
         foreach (TowerAbility ability in soldier.Def.Abilities)
         {
-            string name = AbilitySynergy.TowerAbilityNames.TryGetValue(ability, out string? value)
-                ? value
-                : ability.ToString();
-            string status = AbilitySynergy.Abilities.TryGetValue(ability, out string[]? recipe)
-                ? RecipeStatus(soldier.Owner, recipe)
-                : "locked";
-            parts.Add(name + ": " + status);
+            if (AbilitySynergy.Abilities.TryGetValue(ability, out string[]? recipe))
+                AddNeededUnits(soldier.Owner, recipe, needed, seen);
         }
 
-        return parts.Count == 0 ? "none" : string.Join(" | ", parts);
+        return needed.Count == 0 ? "none" : string.Join(", ", needed);
     }
 
-    private string RecipeStatus(int owner, string[] recipe)
+    private void AddNeededUnits(int owner, string[] recipe, List<string> needed, HashSet<string> seen)
     {
-        var missing = new List<string>(recipe.Length);
         foreach (string slug in recipe)
         {
             int index = MapContent.SoldierIndex(slug);
-            if (index < 0 || SoldierByIndex(owner, index) == null)
-                missing.Add(index >= 0 ? MapContent.Soldiers[index].Name : slug);
-        }
+            if (index >= 0 && SoldierByIndex(owner, index) != null)
+                continue;
 
-        return missing.Count == 0 ? "unlocked" : "needs " + string.Join(" + ", missing);
+            string name = index >= 0 ? MapContent.Soldiers[index].Name : slug;
+            if (seen.Add(name))
+                needed.Add(name);
+        }
     }
 
     private List<ZoneState> Ranked(Comparison<ZoneState> order)
