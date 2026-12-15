@@ -27,17 +27,16 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private const float PlatformDelay = 2f;
     private const float RestBetweenWaves = 30f;
-    private const float FirstWaveDelay = 30f;
-    private const float GoldPerWave = 15f;
-    private const float WoodPerWave = 25f;
-    private const float StreakGoldBonus = 0.05f;
-    private const float InterestRate = 0.01f;
+    private const float GoldPerWave = 25f;
+    private const float WoodPerWave = 10f;
+    private const float StreakGoldBonus = 0.01f;
+    private const float InterestRate = 0.15f;
     private const float LeakGold = 5f;
     private const float LeakWood = 5f;
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
-    private const float BlueprintGoldBaseCost = 50f;
+    private const float BlueprintGoldBaseCost = 100f;
     private const float BlueprintGoldStep = 50f;
     private const float SellRefundShare = 0.75f;
 
@@ -53,7 +52,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private const int StartingFood = 2;
     private const int CreepOwnerFood = 1000;
-    private const float FoodGoldBaseCost = 100f;
+    private const float FoodGoldBaseCost = 150f;
 
     private const float FoodCostStep = 50f;
     private const float FoodCostGrow = 1.50f;
@@ -644,7 +643,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
             new[] { PurchaseItemGoldCost(zone) });
         SetBlueprintCost(api, zone);
 
-        api.SetPlayerGold(zone.Index, 400f);
+        api.SetPlayerGold(zone.Index, 75f);
         api.SetPlayerWood(zone.Index, 0f);
     }
 
