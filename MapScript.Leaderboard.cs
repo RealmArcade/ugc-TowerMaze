@@ -105,18 +105,33 @@ public partial class MapScript
                     zone.Traits[(int)faction].ToString());
             }
 
-            var named = new Dictionary<string, int>(StringComparer.Ordinal);
+            var towersByName = new Dictionary<string, List<SoldierState>>(StringComparer.Ordinal);
+            var towerOrder = new List<string>();
             foreach (SoldierState soldier in _soldiers)
             {
                 if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
                     continue;
 
                 string name = soldier.Def.Name;
-                int seen = named.TryGetValue(name, out int before) ? before + 1 : 1;
-                named[name] = seen;
+                if (!towersByName.TryGetValue(name, out List<SoldierState>? towers))
+                {
+                    towers = new List<SoldierState>();
+                    towersByName[name] = towers;
+                    towerOrder.Add(name);
+                }
 
-                string label = name + (seen > 1 ? " #" + seen : string.Empty) + " (T" + soldier.RecipeTier + ")";
-                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(soldier, zone));
+                towers.Add(soldier);
+            }
+
+            foreach (string name in towerOrder)
+            {
+                List<SoldierState> towers = towersByName[name];
+                var levels = new List<string>(towers.Count);
+                foreach (SoldierState tower in towers)
+                    levels.Add(UnitLevel(tower.Unit).ToString());
+
+                string label = name + " (" + string.Join(" ", levels) + ")";
+                api.AddLeaderboardBoardRow(TierBoard, zone.Index, group, label, NextTierNeed(towers[0], zone));
             }
         }
     }
@@ -148,8 +163,16 @@ public partial class MapScript
         return ranked;
     }
 
-    private static string RowLabel(IGameAPI api, ZoneState zone) =>
-        "P" + (zone.Zone + 1) + " " + api.GetPlayerName(zone.Index);
+    private string RowLabel(IGameAPI api, ZoneState zone)
+    {
+        string name = api.GetPlayerName(zone.Index);
+        uint color = zone.Index >= 0 && zone.Index < _seatColors.Length ? _seatColors[zone.Index] : 0u;
+        if (color == 0u)
+            return api.FormatColoredPlayerName(zone.Index);
+
+        return "P" + (zone.Zone + 1) + " [color=#" + ((color >> 8) & 0xFFFFFFu).ToString("X6") + "]"
+            + name + "[/color]";
+    }
 
     private int ActiveSoldiers(int seat)
     {

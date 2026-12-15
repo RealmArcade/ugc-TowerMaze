@@ -140,6 +140,29 @@ public partial class MapScript
         return options[api.RandomInt(0, options.Count - 1)];
     }
 
+    private static float BlueprintGoldCost(ZoneState zone) =>
+        BlueprintGoldBaseCost + BlueprintGoldStep * zone.BlueprintPurchases;
+
+    private static void SetBlueprintCost(IGameAPI api, ZoneState zone)
+    {
+        if (!zone.Builder.IsValid || zone.Builder.IsDead)
+            return;
+
+        api.SetAbilityCosts(zone.Builder, AbilityIds.BuildBlueprint,
+            new[] { (int)AbilityResource.Gold },
+            new[] { BlueprintGoldCost(zone) });
+    }
+
+    // Each purchase raises the next price by 50%, rounded up to the next 50 gold.
+    private static float PurchaseItemGoldCost(ZoneState zone)
+    {
+        float cost = PurchaseRandomItemGoldCost;
+        for (int purchase = 0; purchase < zone.ItemPurchases; purchase++)
+            cost = MathF.Ceiling(cost * PurchaseItemCostGrow / PurchaseItemCostRound) * PurchaseItemCostRound;
+
+        return cost;
+    }
+
     private void HandlePurchaseRandomItem(IGameAPI api, UnitId builder)
     {
         ZoneState? zone = ZoneOfCaster(builder);
@@ -154,9 +177,10 @@ public partial class MapScript
         }
 
         PlayerId player = api.GetPlayer(zone.Index);
-        if (player.Gold < PurchaseRandomItemGoldCost)
+        float goldCost = PurchaseItemGoldCost(zone);
+        if (player.Gold < goldCost)
         {
-            api.SendMessageToPlayer(zone.Index, "An item costs " + (int)PurchaseRandomItemGoldCost
+            api.SendMessageToPlayer(zone.Index, "An item costs " + (int)goldCost
                 + " gold. You have " + (int)player.Gold + ".");
             return;
         }
@@ -182,7 +206,11 @@ public partial class MapScript
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -PurchaseRandomItemGoldCost);
+        api.AdjustPlayerGold(zone.Index, -goldCost);
+        zone.ItemPurchases++;
+        api.SetAbilityCosts(builder, AbilityIds.PurchaseRandomItem,
+            new[] { (int)AbilityResource.Gold },
+            new[] { PurchaseItemGoldCost(zone) });
         RefreshPurchaseAbilityState(api, zone);
         api.SendMessageToPlayer(zone.Index, "Bought a random item: " + ItemName(itemId) + ".");
     }
@@ -242,6 +270,7 @@ public partial class MapScript
         _soldiers.Remove(target);
 
         source.PaidGold += target.PaidGold;
+        source.Towers += target.Towers;
         int mergedLevel = Math.Min(MaxHeroLevel, level * MergeLevelFactor);
         api.SetUnitLevel(source.Unit, mergedLevel);
         api.SetUnitExperience(source.Unit, 0);
@@ -331,7 +360,7 @@ public partial class MapScript
         if (zone == null || zone.Eliminated)
             return;
 
-        int towers = Math.Max(1, (int)MathF.Round(soldier.PaidGold / TowerGoldPrice));
+        int towers = Math.Max(1, soldier.Towers);
         float refund = MathF.Floor(soldier.PaidGold * SellRefundShare);
         int level = UnitLevel(soldier.Unit);
         Vector3 at = soldier.Unit.Position;
@@ -371,28 +400,12 @@ public partial class MapScript
             return;
         }
 
-        bool sigil = IsSigil(currentItem);
-        List<string> options;
-        if (sigil)
-        {
-            options = new List<string>(MapContent.Soldiers.Length);
-            foreach (SoldierDef soldier in MapContent.Soldiers)
-            {
-                string itemId = SigilPrefix + soldier.Slug;
-                if (itemId == currentItem || api.UnitHasItem(builder, itemId))
-                    continue;
-                options.Add(itemId);
-            }
-        }
-        else
-        {
-            options = PoolItems();
-            options.RemoveAll(itemId => itemId == currentItem || api.UnitHasItem(builder, itemId));
-        }
+        List<string> options = PoolItems();
+        options.RemoveAll(itemId => itemId == currentItem || api.UnitHasItem(builder, itemId));
 
         if (options.Count == 0)
         {
-            api.SendMessageToPlayer(zone.Index, sigil ? "No other sigil is left to roll." : "No other item is left to roll.");
+            api.SendMessageToPlayer(zone.Index, "No other item is left to roll.");
             return;
         }
 

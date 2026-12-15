@@ -27,8 +27,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private const float PlatformDelay = 2f;
     private const float RestBetweenWaves = 30f;
-    private const float FirstWaveDelay = 12f;
-    private const float GoldPerWave = 25f;
+    private const float FirstWaveDelay = 30f;
+    private const float GoldPerWave = 15f;
     private const float WoodPerWave = 25f;
     private const float StreakGoldBonus = 0.05f;
     private const float InterestRate = 0.01f;
@@ -37,10 +37,13 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
-    private const float TowerGoldPrice = 200f;
+    private const float BlueprintGoldBaseCost = 50f;
+    private const float BlueprintGoldStep = 50f;
     private const float SellRefundShare = 0.75f;
 
     private const float PurchaseRandomItemGoldCost = 500f;
+    private const float PurchaseItemCostGrow = 1.5f;
+    private const float PurchaseItemCostRound = 50f;
     private const int BuilderInventorySlots = 6;
 
     private const float SwapWoodCost = 50f;
@@ -60,7 +63,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const int FoodSupplyPerBuy = 2;
 
     // The map stops food here: the last purchase reaches this cap and then the buy food card is disabled.
-    private const int MaxFood = 24;
+    private const int MaxFood = 16;
     private const int DraftOptionCount = 3;
 
     private const int BossEveryWaves = 5;
@@ -130,6 +133,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public bool WaveFinished;
 
         public int FoodPurchases;
+        public int ItemPurchases;
+        public int BlueprintPurchases;
 
         public float AiSpendTimer;
         public float AiLastActionAt;
@@ -211,6 +216,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public Vector2 Pad;
 
         public float PaidGold;
+        public int Towers = 1;
 
         public int RecipeTier;
         public bool SigilEquipped;
@@ -231,6 +237,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     {
         public UnitId Unit = UnitId.Invalid;
         public int Owner;
+        public float GoldPaid;
 
         public readonly List<int> Options = new();
 
@@ -632,6 +639,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         api.SetAbilityCosts(builder, AbilityIds.BuyFood,
             new[] { (int)AbilityResource.Gold, (int)AbilityResource.Wood },
             new[] { FoodGoldCost(zone), FoodWoodCost(zone) });
+        api.SetAbilityCosts(builder, AbilityIds.PurchaseRandomItem,
+            new[] { (int)AbilityResource.Gold },
+            new[] { PurchaseItemGoldCost(zone) });
+        SetBlueprintCost(api, zone);
 
         api.SetPlayerGold(zone.Index, 400f);
         api.SetPlayerWood(zone.Index, 0f);

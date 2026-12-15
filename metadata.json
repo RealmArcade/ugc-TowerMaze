@@ -10266,7 +10266,7 @@
         "TargetType": "none",
         "IconPath": "ancient_mana_altar.rtex",
         "ManaCost": 0,
-        "CostGold": 200,
+        "CostGold": 50,
         "CostWood": 0,
         "CostStone": 0,
         "Cooldown": 0.5,

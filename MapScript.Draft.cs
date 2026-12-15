@@ -34,21 +34,24 @@ public partial class MapScript
             return null;
         }
 
+        float goldPaid = BlueprintGoldCost(zone);
         if (charge)
         {
             PlayerId player = api.GetPlayer(zone.Index);
-            if (player.Gold < TowerGoldPrice)
+            if (player.Gold < goldPaid)
             {
-                api.SendMessageToPlayer(zone.Index, "A blueprint costs " + (int)TowerGoldPrice
+                api.SendMessageToPlayer(zone.Index, "A blueprint costs " + (int)goldPaid
                     + " gold. You have " + (int)player.Gold + ".");
                 api.DestroyUnit(unit, false, false);
                 return null;
             }
 
-            api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
+            api.AdjustPlayerGold(zone.Index, -goldPaid);
+            zone.BlueprintPurchases++;
+            SetBlueprintCost(api, zone);
         }
 
-        var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index };
+        var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index, GoldPaid = goldPaid };
         _blueprints.Add(blueprint);
 
         if (api.GetPlayer(zone.Index).IsComputer)
@@ -71,7 +74,7 @@ public partial class MapScript
     }
 
     // A blueprint the engine places for the build_blueprint card arrives here untracked; the map charges its
-    // 200 gold price. A blueprint the map spawns itself (starting draft, bot) is already tracked before this runs.
+    // current gold price. A blueprint the map spawns itself (starting draft, bot) is already tracked before this runs.
     private void OnBlueprintCreated(IGameAPI api, UnitId unit)
     {
         if (unit.TemplateID != BuildingIds.Blueprint)
@@ -235,7 +238,7 @@ public partial class MapScript
             Owner = zone.Index,
             Def = def,
             Pad = pad,
-            PaidGold = TowerGoldPrice,
+            PaidGold = blueprint.GoldPaid,
             HadPreview = hadPreview,
         };
         _soldiers.Add(soldier);
@@ -250,7 +253,7 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         api.SetUnitOverheadBadge(unit, 1, zone.Color);
         api.CreateFloatingText(def.Name, unit.Position + new Vector3(0f, 3f, 0f), zone.Color, 1.5f);
-        api.SendMessageToPlayer(zone.Index, def.Name + " (" + def.Faction + ") raised for " + (int)TowerGoldPrice
+        api.SendMessageToPlayer(zone.Index, def.Name + " (" + def.Faction + ") raised for " + (int)soldier.PaidGold
             + " gold: " + def.Passive + ", and " + def.Ability + " once " + def.Tier1 + ".");
 
         RaiseSoldier(api, unit, soldier);

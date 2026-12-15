@@ -578,7 +578,7 @@ public partial class MapScript
         BlueprintState? blueprint = FirstBlueprintOf(zone);
         if (blueprint == null)
         {
-            if (FreeFood(api, zone.Index) <= 0 || player.Gold < TowerGoldPrice)
+            if (FreeFood(api, zone.Index) <= 0 || player.Gold < BlueprintGoldCost(zone))
                 return false;
             if (!TryPickBuildSpot(api, zone, out Vector2 spot))
                 return false;
@@ -587,11 +587,10 @@ public partial class MapScript
             if (!site.IsValid || site.IsDead)
                 return false;
 
-            blueprint = EnsureBlueprint(api, site);
+            blueprint = EnsureBlueprint(api, site, charge: true);
             if (blueprint == null)
                 return false;
 
-            api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
             zone.AiBlueprintAt = now;
         }
 
@@ -678,7 +677,7 @@ public partial class MapScript
             return false;
 
         float cost = FoodGoldCost(zone);
-        if (player.Gold < cost + TowerGoldPrice || player.Wood < FoodWoodCost(zone))
+        if (player.Gold < cost + BlueprintGoldCost(zone) || player.Wood < FoodWoodCost(zone))
             return false;
 
         int free = FreeFood(api, zone.Index);
@@ -710,7 +709,7 @@ public partial class MapScript
 
         bool full = !HasFreeSpot(zone);
         bool starved = FreeFood(api, zone.Index) <= 0
-            && (player.Gold < FoodGoldCost(zone) + TowerGoldPrice || player.Wood < FoodWoodCost(zone));
+            && (player.Gold < FoodGoldCost(zone) + BlueprintGoldCost(zone) || player.Wood < FoodWoodCost(zone));
         bool broke = starved && player.Gold < AiBrokeGold;
         bool rich = starved && player.Gold >= AiRichGold;
         if (!full && !broke && !rich)
