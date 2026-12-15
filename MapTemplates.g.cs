@@ -277,6 +277,36 @@ public static class ItemIds
 	public const string SigilVoidCaller = "item/sigil_void_caller";
 	public const string SigilFleshSculptor = "item/sigil_flesh_sculptor";
 	public const string SigilWarlockOfTheGate = "item/sigil_warlock_of_the_gate";
+	public const string FistOfMight = "item/fist_of_might";
+	public const string BootsOfSwiftness = "item/boots_of_swiftness";
+	public const string HeartOfVitality = "item/heart_of_vitality";
+	public const string OrbOfIntellect = "item/orb_of_intellect";
+	public const string AllSeeingEye = "item/all_seeing_eye";
+	public const string LuckyCoin = "item/lucky_coin";
+	public const string DuelistsBlade = "item/duelists_blade";
+	public const string WarriorsGauntlet = "item/warriors_gauntlet";
+	public const string RoyalCrown = "item/royal_crown";
+	public const string WiseGeneralsInsignia = "item/wise_generals_insignia";
+	public const string LionsSignet = "item/lions_signet";
+	public const string KnightsStride = "item/knights_stride";
+	public const string WindcallersQuill = "item/windcallers_quill";
+	public const string HawksGaze = "item/hawks_gaze";
+	public const string BootsOfFortune = "item/boots_of_fortune";
+	public const string ManaHeart = "item/mana_heart";
+	public const string SpiritLeaf = "item/spirit_leaf";
+	public const string EnchantedCoffer = "item/enchanted_coffer";
+	public const string TitansHeart = "item/titans_heart";
+	public const string CrystalBallOfFate = "item/crystal_ball_of_fate";
+	public const string HuntersLongbow = "item/hunters_longbow";
+	public const string BerserkerAxe = "item/berserker_axe";
+	public const string SpikedGauntlet = "item/spiked_gauntlet";
+	public const string WardedBulwark = "item/warded_bulwark";
+	public const string DragonHelm = "item/dragon_helm";
+	public const string ManaGem = "item/mana_gem";
+	public const string SwiftStrikeCharm = "item/swift_strike_charm";
+	public const string AssassinsBlade = "item/assassins_blade";
+	public const string SerratedEdge = "item/serrated_edge";
+	public const string ArcaneOrb = "item/arcane_orb";
 }
 
 public static class VfxIds

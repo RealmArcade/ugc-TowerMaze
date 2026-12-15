@@ -143,6 +143,34 @@ public sealed class SoldierDef
         or TowerAbility.CinderMark or TowerAbility.Frenzy or TowerAbility.Ledger;
 }
 
+public readonly struct StatGrant
+{
+    public StatGrant(string stat, float amount, bool isPercentage = false)
+    {
+        Stat = stat;
+        Amount = amount;
+        IsPercentage = isPercentage;
+    }
+
+    public string Stat { get; }
+    public float Amount { get; }
+    public bool IsPercentage { get; }
+}
+
+public sealed class StatItemDef
+{
+    public StatItemDef(string itemId, string name, params StatGrant[] grants)
+    {
+        ItemId = itemId;
+        Name = name;
+        Grants = grants;
+    }
+
+    public string ItemId { get; }
+    public string Name { get; }
+    public StatGrant[] Grants { get; }
+}
+
 public static class MapContent
 {
     public static readonly SoldierDef[] Soldiers =
@@ -208,6 +236,51 @@ public static class MapContent
         new("warlock_of_the_gate", "Warlock of the Gate", Faction.Demon, CreepPassive.GateAura, TowerAbility.Split,
             new Recipe(0, 1, 1, 0), new Recipe(0, 1, 2, 0), "weapon/tower_warlock_of_the_gate"),
     };
+
+    public static readonly StatItemDef[] StatItems =
+    {
+        new("item/fist_of_might", "Fist of Might", new StatGrant("Strength", 25)),
+        new("item/boots_of_swiftness", "Boots of Swiftness", new StatGrant("Agility", 25)),
+        new("item/heart_of_vitality", "Heart of Vitality", new StatGrant("Vitality", 25)),
+        new("item/orb_of_intellect", "Orb of Intellect", new StatGrant("Intelligence", 25)),
+        new("item/all_seeing_eye", "All-Seeing Eye", new StatGrant("Wisdom", 25)),
+        new("item/lucky_coin", "Lucky Coin", new StatGrant("Fortune", 25)),
+        new("item/duelists_blade", "Duelist's Blade", new StatGrant("Strength", 13), new StatGrant("Agility", 12)),
+        new("item/warriors_gauntlet", "Warrior's Gauntlet", new StatGrant("Strength", 15), new StatGrant("Vitality", 10)),
+        new("item/royal_crown", "Royal Crown", new StatGrant("Strength", 20), new StatGrant("Intelligence", 5)),
+        new("item/wise_generals_insignia", "Wise General's Insignia", new StatGrant("Strength", 10), new StatGrant("Wisdom", 15)),
+        new("item/lions_signet", "Lion's Signet", new StatGrant("Strength", 15), new StatGrant("Fortune", 10)),
+        new("item/knights_stride", "Knight's Stride", new StatGrant("Agility", 18), new StatGrant("Vitality", 7)),
+        new("item/windcallers_quill", "Windcaller's Quill", new StatGrant("Agility", 15), new StatGrant("Intelligence", 10)),
+        new("item/hawks_gaze", "Hawk's Gaze", new StatGrant("Agility", 10), new StatGrant("Wisdom", 15)),
+        new("item/boots_of_fortune", "Boots of Fortune", new StatGrant("Agility", 20), new StatGrant("Fortune", 5)),
+        new("item/mana_heart", "Mana Heart", new StatGrant("Vitality", 15), new StatGrant("Intelligence", 10)),
+        new("item/spirit_leaf", "Spirit Leaf", new StatGrant("Vitality", 10), new StatGrant("Wisdom", 15)),
+        new("item/enchanted_coffer", "Enchanted Coffer", new StatGrant("Vitality", 15), new StatGrant("Fortune", 10)),
+        new("item/titans_heart", "Titan's Heart", new StatGrant("Strength", 10), new StatGrant("Vitality", 10), new StatGrant("Agility", 5)),
+        new("item/crystal_ball_of_fate", "Crystal Ball of Fate", new StatGrant("Intelligence", 10), new StatGrant("Wisdom", 10), new StatGrant("Fortune", 5)),
+        new("item/hunters_longbow", "Hunter's Longbow", new StatGrant("Attack", 18), new StatGrant("Range", 3)),
+        new("item/berserker_axe", "Berserker Axe", new StatGrant("Attack", 14), new StatGrant("AttackSpeed", 0.10f, true)),
+        new("item/spiked_gauntlet", "Spiked Gauntlet", new StatGrant("Attack", 16), new StatGrant("Armor", 6)),
+        new("item/warded_bulwark", "Warded Bulwark", new StatGrant("Armor", 7), new StatGrant("MagicResistance", 7)),
+        new("item/dragon_helm", "Dragon Helm", new StatGrant("Armor", 6), new StatGrant("HpRegen", 1)),
+        new("item/mana_gem", "Mana Gem", new StatGrant("MaxMana", 150), new StatGrant("ManaRegen", 1)),
+        new("item/swift_strike_charm", "Swift Strike Charm", new StatGrant("MovementSpeed", 0.10f, true), new StatGrant("CritChance", 0.08f)),
+        new("item/assassins_blade", "Assassin's Blade", new StatGrant("AttackSpeed", 0.10f, true), new StatGrant("CritMultiplier", 0.20f)),
+        new("item/serrated_edge", "Serrated Edge", new StatGrant("FlatArmorPenetration", 8), new StatGrant("PercentArmorPenetration", 0.06f)),
+        new("item/arcane_orb", "Arcane Orb", new StatGrant("FlatMagicPenetration", 8), new StatGrant("ManaRegen", 1)),
+    };
+
+    public static StatItemDef? StatItem(string itemId)
+    {
+        foreach (StatItemDef def in StatItems)
+        {
+            if (def.ItemId == itemId)
+                return def;
+        }
+
+        return null;
+    }
 
     public static int SoldierIndex(string slug)
     {

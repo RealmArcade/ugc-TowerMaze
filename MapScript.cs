@@ -213,6 +213,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float PaidGold;
 
         public int RecipeTier;
+        public bool SigilEquipped;
         public float SwingTimer;
         public float AbilityTimer;
         public int Stacks;
@@ -323,6 +324,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private readonly List<CreepState> _creeps = new();
 
     private readonly Dictionary<UnitId, string> _spawnedAs = new();
+    private readonly Dictionary<UnitId, HashSet<string>> _appliedStatItems = new();
 
     private readonly Dictionary<int, int> _soldierArmy = new();
 

@@ -7,6 +7,25 @@ namespace Realm.Maps;
 
 public partial class MapScript
 {
+    private const string SigilPrefix = "item/sigil_";
+    private const string StatItemSourcePrefix = "tm_stat_item_";
+    private const string SigilBonusSource = "tm_sigil";
+    private const float SigilBonusPercent = 2f;
+    private const float SigilStatMultiplier = 3f;
+
+    private static readonly string[] SigilBonusStats =
+    {
+        "Strength", "Agility", "Vitality", "Intelligence", "Wisdom", "Fortune",
+        "MaxHp", "HpRegen", "MaxMana", "ManaRegen",
+        "Armor", "MagicResistance",
+        "Attack", "MovementSpeed", "AttackSpeed", "SpellPower", "Tenacity",
+        "CooldownReduction", "LifeSteal", "Evasion", "ProcRateMultiplier",
+        "CritChance", "CritMultiplier",
+        "FlatArmorPenetration", "PercentArmorPenetration",
+        "FlatMagicPenetration", "PercentMagicPenetration",
+        "HealingMultiplier", "KnockbackResistance",
+    };
+
     private static int FreeFood(IGameAPI api, int playerIndex)
     {
         PlayerId player = api.GetPlayer(playerIndex);
@@ -98,16 +117,21 @@ public partial class MapScript
         api.SetAbilityState(zone.Builder, AbilityIds.PurchaseRandomItem, full, zone.SpellBookOpen);
     }
 
-    // The purchase pool is the map's thirty sigils, one for each soldier.
+    // The pool holds every equippable item: the thirty sigils and the twenty RPG stat items.
+    private static List<string> PoolItems()
+    {
+        var items = new List<string>(MapContent.Soldiers.Length + MapContent.StatItems.Length);
+        foreach (SoldierDef soldier in MapContent.Soldiers)
+            items.Add(SigilPrefix + soldier.Slug);
+        foreach (StatItemDef def in MapContent.StatItems)
+            items.Add(def.ItemId);
+        return items;
+    }
+
     private static string? PickPurchaseItem(IGameAPI api, UnitId builder)
     {
-        var options = new List<string>(MapContent.Soldiers.Length);
-        foreach (SoldierDef soldier in MapContent.Soldiers)
-        {
-            string itemId = "item/sigil_" + soldier.Slug;
-            if (!api.UnitHasItem(builder, itemId))
-                options.Add(itemId);
-        }
+        List<string> options = PoolItems();
+        options.RemoveAll(itemId => api.UnitHasItem(builder, itemId));
 
         if (options.Count == 0)
             return null;
@@ -159,7 +183,7 @@ public partial class MapScript
 
         api.AdjustPlayerGold(zone.Index, -PurchaseRandomItemGoldCost);
         RefreshPurchaseAbilityState(api, zone);
-        api.SendMessageToPlayer(zone.Index, "Bought a random item: " + SigilName(itemId) + ".");
+        api.SendMessageToPlayer(zone.Index, "Bought a random item: " + ItemName(itemId) + ".");
     }
 
     private void HandleMergeUnits(IGameAPI api, UnitId towerUnit, UnitId targetUnit)
@@ -267,7 +291,7 @@ public partial class MapScript
                     api.CollectLootItem(loot.Value, zone.Builder);
             }
 
-            api.SendMessageToPlayer(soldier.Owner, "A level 1 tower cannot hold items: " + SigilName(itemId)
+            api.SendMessageToPlayer(soldier.Owner, "A level 1 tower cannot hold items: " + ItemName(itemId)
                 + " went back to the builder.");
         }
     }
@@ -308,16 +332,11 @@ public partial class MapScript
         IReadOnlyList<string> items = api.GetUnitItems(builder);
         if (slotIndex < 0 || slotIndex >= items.Count)
         {
-            api.SendMessageToPlayer(zone.Index, "Re-roll Item needs a sigil in one of the builder's inventory slots.");
+            api.SendMessageToPlayer(zone.Index, "Re-roll Item needs an item in one of the builder's inventory slots.");
             return;
         }
 
         string currentItem = items[slotIndex];
-        if (!currentItem.StartsWith("item/sigil_", StringComparison.Ordinal))
-        {
-            api.SendMessageToPlayer(zone.Index, "Only a sigil can be re-rolled.");
-            return;
-        }
 
         PlayerId player = api.GetPlayer(zone.Index);
         if (player.Wood < ItemRerollWoodCost)
@@ -327,25 +346,35 @@ public partial class MapScript
             return;
         }
 
-        var options = new List<string>(MapContent.Soldiers.Length);
-        foreach (SoldierDef soldier in MapContent.Soldiers)
+        bool sigil = IsSigil(currentItem);
+        List<string> options;
+        if (sigil)
         {
-            string itemId = "item/sigil_" + soldier.Slug;
-            if (itemId == currentItem || api.UnitHasItem(builder, itemId))
-                continue;
-            options.Add(itemId);
+            options = new List<string>(MapContent.Soldiers.Length);
+            foreach (SoldierDef soldier in MapContent.Soldiers)
+            {
+                string itemId = SigilPrefix + soldier.Slug;
+                if (itemId == currentItem || api.UnitHasItem(builder, itemId))
+                    continue;
+                options.Add(itemId);
+            }
+        }
+        else
+        {
+            options = PoolItems();
+            options.RemoveAll(itemId => itemId == currentItem || api.UnitHasItem(builder, itemId));
         }
 
         if (options.Count == 0)
         {
-            api.SendMessageToPlayer(zone.Index, "No other sigil is left to roll.");
+            api.SendMessageToPlayer(zone.Index, sigil ? "No other sigil is left to roll." : "No other item is left to roll.");
             return;
         }
 
         string newItem = options[api.RandomInt(0, options.Count - 1)];
         if (!api.RemoveItemFromUnit(builder, currentItem))
         {
-            api.SendMessageToPlayer(zone.Index, "The sigil could not be re-rolled.");
+            api.SendMessageToPlayer(zone.Index, "The item could not be re-rolled.");
             return;
         }
 
@@ -358,8 +387,8 @@ public partial class MapScript
 
         api.AdjustPlayerWood(zone.Index, -ItemRerollWoodCost);
         api.SpawnVisualEffect("vfx/cast_draft", builder.Position, 2f);
-        api.SendMessageToPlayer(zone.Index, "Re-rolled " + SigilName(currentItem) + " into "
-            + SigilName(newItem) + " for " + (int)ItemRerollWoodCost + " wood.");
+        api.SendMessageToPlayer(zone.Index, "Re-rolled " + ItemName(currentItem) + " into "
+            + ItemName(newItem) + " for " + (int)ItemRerollWoodCost + " wood.");
     }
 
     private static bool GiveBuilderItem(IGameAPI api, UnitId builder, string itemId)
@@ -370,5 +399,181 @@ public partial class MapScript
         if (!picked && loot.IsValid && !loot.IsDespawned)
             api.RemoveLootItem(loot.Value);
         return picked || api.UnitHasItem(builder, itemId);
+    }
+
+    private static bool IsSigil(string itemId) =>
+        itemId.StartsWith(SigilPrefix, StringComparison.Ordinal);
+
+    private static string ItemName(string itemId) =>
+        MapContent.StatItem(itemId)?.Name ?? SigilName(itemId);
+
+    private static string StatItemSource(string itemId) =>
+        StatItemSourcePrefix + itemId;
+
+    private static bool UnitCarries(IReadOnlyList<string> items, string itemId)
+    {
+        foreach (string held in items)
+        {
+            if (held == itemId)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void UpdateCarrierStatItems(IGameAPI api, UnitId unit)
+    {
+        if (!unit.IsValid || unit.IsDead)
+            return;
+
+        IReadOnlyList<string> carried = api.GetUnitItems(unit);
+
+        if (_appliedStatItems.TryGetValue(unit, out HashSet<string>? applied))
+        {
+            var stale = new List<string>();
+            foreach (string itemId in applied)
+            {
+                if (!UnitCarries(carried, itemId))
+                    stale.Add(itemId);
+            }
+
+            foreach (string itemId in stale)
+            {
+                api.RemoveStatModifiers(unit, StatItemSource(itemId));
+                applied.Remove(itemId);
+            }
+
+            if (applied.Count == 0)
+            {
+                _appliedStatItems.Remove(unit);
+                applied = null;
+            }
+        }
+
+        foreach (string itemId in carried)
+        {
+            StatItemDef? def = MapContent.StatItem(itemId);
+            if (def == null)
+                continue;
+
+            if (applied == null)
+            {
+                applied = new HashSet<string>();
+                _appliedStatItems[unit] = applied;
+            }
+
+            if (!applied.Add(itemId))
+                continue;
+
+            foreach (StatGrant grant in def.Grants)
+            {
+                if (grant.Stat == "Range")
+                    continue;
+                api.AddStatModifier(unit, grant.Stat, grant.IsPercentage, grant.Amount, StatItemSource(itemId));
+            }
+        }
+
+        float bonusRange = 0f;
+        foreach (string itemId in carried)
+        {
+            StatItemDef? def = MapContent.StatItem(itemId);
+            if (def == null)
+                continue;
+            foreach (StatGrant grant in def.Grants)
+            {
+                if (grant.Stat == "Range")
+                    bonusRange += grant.Amount;
+            }
+        }
+
+        ApplyCarrierRange(api, unit, bonusRange);
+    }
+
+    private void ApplyCarrierRange(IGameAPI api, UnitId unit, float bonusRange)
+    {
+        float baseRange = api.GetUnitTypeStat(unit.TemplateID, "Range");
+        if (baseRange <= 0f)
+            return;
+
+        SoldierState? soldier = SoldierOf(unit);
+        bool sigil = soldier != null && soldier.SigilEquipped;
+        float desired = baseRange * (sigil ? SigilStatMultiplier : 1f) + bonusRange;
+        if (MathF.Abs(unit.Range - desired) > 0.01f)
+            api.SetUnitRange(unit, desired);
+    }
+
+    private static string? MatchingSigilForUnit(string unitTemplate)
+    {
+        foreach (SoldierDef soldier in MapContent.Soldiers)
+        {
+            if (soldier.UnitId == unitTemplate)
+                return SigilPrefix + soldier.Slug;
+        }
+
+        return null;
+    }
+
+    private static string SigilUnitName(string itemId)
+    {
+        foreach (SoldierDef soldier in MapContent.Soldiers)
+        {
+            if (itemId == SigilPrefix + soldier.Slug)
+                return soldier.Name;
+        }
+
+        return "its matching unit";
+    }
+
+    private void ReturnSigilToBuilder(IGameAPI api, int ownerIndex, string itemId, int charges)
+    {
+        ZoneState? zone = ZoneByIndex(ownerIndex);
+        if (zone == null || !zone.Builder.IsValid || zone.Builder.IsDead)
+            return;
+
+        Vector3 at = zone.Builder.Position;
+        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, SigilLifetimeSeconds);
+        if (loot.IsValid && !loot.IsDespawned)
+            api.CollectLootItem(loot.Value, zone.Builder);
+    }
+
+    private void RejectSigil(IGameAPI api, SoldierState soldier, string itemId)
+    {
+        int charges = Math.Max(1, api.GetUnitItemCharges(soldier.Unit, itemId));
+        if (!api.RemoveItemFromUnit(soldier.Unit, itemId))
+            return;
+
+        ReturnSigilToBuilder(api, soldier.Owner, itemId, charges);
+        api.SendMessageToPlayer(soldier.Owner, "The " + SigilName(itemId) + " only fits "
+            + SigilUnitName(itemId) + " and went back to your builder.");
+    }
+
+    private void UpdateSoldierSigil(IGameAPI api, SoldierState soldier)
+    {
+        if (!soldier.Active || soldier.Unit.IsDead)
+            return;
+
+        UnitId unit = soldier.Unit;
+        string? matchingItem = MatchingSigilForUnit(unit.TemplateID);
+        var carried = new List<string>(api.GetUnitItems(unit));
+        foreach (string itemId in carried)
+        {
+            if (!IsSigil(itemId) || itemId == matchingItem)
+                continue;
+
+            RejectSigil(api, soldier, itemId);
+        }
+
+        bool equipped = matchingItem != null && api.UnitHasItem(unit, matchingItem);
+        if (equipped == soldier.SigilEquipped)
+            return;
+
+        soldier.SigilEquipped = equipped;
+        api.RemoveStatModifiers(unit, SigilBonusSource);
+
+        if (!equipped)
+            return;
+
+        foreach (string stat in SigilBonusStats)
+            api.AddStatModifier(unit, stat, true, SigilBonusPercent, SigilBonusSource);
     }
 }

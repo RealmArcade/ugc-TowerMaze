@@ -90,6 +90,12 @@ public partial class MapScript
         if (auraTick)
             _auraTimer = AuraTick;
 
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Builder.IsValid && !zone.Builder.IsDead)
+                UpdateCarrierStatItems(api, zone.Builder);
+        }
+
         foreach (SoldierState soldier in _soldiers)
         {
             if (soldier.Unit.IsDead)
@@ -99,6 +105,8 @@ public partial class MapScript
                 continue;
 
             ReturnLockedTowerItems(api, soldier);
+            UpdateSoldierSigil(api, soldier);
+            UpdateCarrierStatItems(api, soldier.Unit);
 
             if (auraTick && soldier.RecipeTier > 0 && soldier.Def.IsSupportAura)
                 ApplySoldierAura(api, soldier);
@@ -234,6 +242,8 @@ public partial class MapScript
 
     private void OnUnitDied(IGameAPI api, UnitId victim, UnitId killer)
     {
+        _appliedStatItems.Remove(victim);
+
         if (BossCopyOf(victim) != UnitId.Invalid)
         {
             KillBoss(api, killer);
