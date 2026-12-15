@@ -169,6 +169,28 @@ public partial class MapScript
         text.Append(" resting=").Append(zone.Resting ? 1 : 0);
         text.Append(" start=").Append(zone.StartSoldier);
         text.Append(" builder=").Append(zone.Builder.IsValid && !zone.Builder.IsDead ? 1 : 0);
+        text.Append(" mana=").Append((int)(zone.Builder.IsDead ? 0f : zone.Builder.Mana));
+        text.Append(" aiDraft=").Append(zone.AiDrafts);
+        text.Append(" aiReroll=").Append(zone.AiRerolls);
+        text.Append(" aiFood=").Append(zone.AiFoodBuys);
+        text.Append(" aiSpell=").Append(zone.AiSpells);
+        text.Append(" aiSmite=").Append(zone.AiSmites);
+        text.Append(" aiMiss=").Append(zone.AiMisses);
+        text.Append(" aiMerge=").Append(zone.AiMerges);
+        text.Append(" aiSwap=").Append(zone.AiSwaps);
+        text.Append(" aiSell=").Append(zone.AiSells);
+        text.Append(" aiFallback=").Append(zone.AiFallbacks);
+        text.Append(" aiShrine=");
+        bool firstShrine = true;
+        foreach (KeyValuePair<string, int> used in zone.AiSpellUse)
+        {
+            if (!firstShrine)
+                text.Append(',');
+            firstShrine = false;
+            text.Append(used.Key);
+        }
+
+        text.Append(" aiWait=").Append(Number(AiIdleSeconds(api, zone)));
         return text.ToString();
     }
 
@@ -221,7 +243,56 @@ public partial class MapScript
         text.Append(" unstick=").Append(_diagUnstickTeleports);
         text.Append(" aiBuilds=").Append(_diagAiBuilds);
         text.Append(" humanBuilds=").Append(_diagHumanBuilds);
+
+        int drafts = 0;
+        int rerolls = 0;
+        int food = 0;
+        int spells = 0;
+        int smites = 0;
+        int misses = 0;
+        int merges = 0;
+        int swaps = 0;
+        int sells = 0;
+        int fallbacks = 0;
+        float wait = 0f;
+        foreach (ZoneState zone in _zones)
+        {
+            if (!api.GetPlayer(zone.Index).IsComputer)
+                continue;
+            drafts += zone.AiDrafts;
+            rerolls += zone.AiRerolls;
+            food += zone.AiFoodBuys;
+            spells += zone.AiSpells;
+            smites += zone.AiSmites;
+            misses += zone.AiMisses;
+            merges += zone.AiMerges;
+            swaps += zone.AiSwaps;
+            sells += zone.AiSells;
+            fallbacks += zone.AiFallbacks;
+            wait = MathF.Max(wait, AiIdleSeconds(api, zone));
+        }
+
+        text.Append(" aiDraft=").Append(drafts);
+        text.Append(" aiReroll=").Append(rerolls);
+        text.Append(" aiFood=").Append(food);
+        text.Append(" aiSpell=").Append(spells);
+        text.Append(" aiSmite=").Append(smites);
+        text.Append(" aiMiss=").Append(misses);
+        text.Append(" aiMerge=").Append(merges);
+        text.Append(" aiSwap=").Append(swaps);
+        text.Append(" aiSell=").Append(sells);
+        text.Append(" aiFallback=").Append(fallbacks);
+        text.Append(" aiWait=").Append(Number(wait));
         return text.ToString();
+    }
+
+    // Seconds since this bot last pressed one of its buttons. A large number means it sat still.
+    private static float AiIdleSeconds(IGameAPI api, ZoneState zone)
+    {
+        if (!api.GetPlayer(zone.Index).IsComputer)
+            return 0f;
+
+        return MathF.Max(0f, api.GameElapsedTime - zone.AiLastActionAt);
     }
 
     private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);

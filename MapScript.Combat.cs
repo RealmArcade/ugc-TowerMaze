@@ -109,27 +109,6 @@ public partial class MapScript
             Swing(api, soldier, soldier.Unit, soldier.Owner);
         }
 
-        for (int index = 0; index < _creeps.Count; index++)
-        {
-            CreepState creep = _creeps[index];
-            if (creep.Unit.IsDead || creep.SoldierIndex < 0)
-                continue;
-
-            creep.SwingTimer -= delta;
-            if (creep.SwingTimer > 0f)
-                continue;
-
-            SoldierState? soldier = SoldierByIndex(creep.Army, creep.SoldierIndex);
-            if (soldier == null)
-            {
-                creep.SwingTimer = SoldierSwingSeconds;
-                continue;
-            }
-
-            creep.SwingTimer = SwingSeconds(creep.Unit);
-            Swing(api, soldier, creep.Unit, creep.Owner);
-        }
-
         _ = now;
     }
 
@@ -169,7 +148,7 @@ public partial class MapScript
         if (now - soldier.LastProjectileAt >= ProjectileSpacing)
         {
             soldier.LastProjectileAt = now;
-            api.SpawnProjectile(soldier.Def.Projectile, body.Position, target.Position, ProjectileSpeed);
+            api.SpawnProjectileFromUnit(soldier.Def.Projectile, body, target.Position, ProjectileSpeed);
             _diagProjectiles++;
         }
 
@@ -255,8 +234,7 @@ public partial class MapScript
     {
         if (BossCopyOf(victim) != UnitId.Invalid)
         {
-            if (_boss.Alive && (_boss.Pool <= 0f || victim.IsDead))
-                DamageBoss(api, victim, killer, Math.Max(1f, victim.MaxHealth));
+            KillBoss(api, killer);
             return;
         }
 
@@ -269,6 +247,12 @@ public partial class MapScript
         if (BlueprintOf(victim) is { } demolished)
         {
             _blueprints.Remove(demolished);
+            return;
+        }
+
+        if (victim.GetCustomData("tm_kind") != "creep")
+        {
+            _spawnedAs.Remove(victim);
             return;
         }
 
@@ -902,9 +886,6 @@ public partial class MapScript
 
         RollCreepDrop(api, point, creep.Zone);
 
-        // Creep states are filed by index rather than walked by enumerator. A split files its newborns while the walk
-        // that killed this creep is still in the list, so an enumerator would carry on into children that were never at
-        // this point of the maze and believe they stood in the radius.
         for (int index = 0; index < _creeps.Count; index++)
         {
             CreepState near = _creeps[index];
@@ -982,6 +963,7 @@ public partial class MapScript
             api.SetUnitMaxHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitHealth(child, Math.Max(20f, parent.Unit.MaxHealth * 0.5f));
             api.SetUnitCustomData(child, "tm_kind", "creep");
+            MakeHarmless(api, child);
             api.IssueMoveOrder(child, StepPoint(parent.Zone, parent.Waypoint));
             _spawnedAs[child] = child.TemplateID;
             _creeps.Add(new CreepState
@@ -1013,6 +995,7 @@ public partial class MapScript
         api.SetUnitHealth(risen, risen.MaxHealth * 0.5f);
         api.SetUnitCustomData(risen, "tm_kind", "creep");
         _spawnedAs[risen] = risen.TemplateID;
+        MakeHarmless(api, risen);
         api.IssueMoveOrder(risen, StepPoint(parent.Zone, parent.Waypoint));
         _creeps.Add(new CreepState
         {

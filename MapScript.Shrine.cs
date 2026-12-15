@@ -9,9 +9,9 @@ public partial class MapScript
 {
     private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point, UnitId target)
     {
-        if (caster.TemplateID == MapContent.BlueprintBuildingId)
+        if (caster.TemplateID == BuildingIds.Blueprint)
         {
-            if (spellId == MapContent.RerollSoldiersAbility)
+            if (spellId == AbilityIds.RerollTowers)
             {
                 HandleSoldierReroll(api, caster);
                 return;
@@ -23,19 +23,19 @@ public partial class MapScript
 
         if (SoldierOf(caster) is { } soldier)
         {
-            if (spellId == MapContent.MergeUnitsAbility)
+            if (spellId == AbilityIds.MergeUnits)
             {
                 HandleMergeUnits(api, caster, target);
                 return;
             }
 
-            if (spellId == MapContent.SellTowerAbility)
+            if (spellId == AbilityIds.SellTower)
             {
                 HandleSellTower(api, caster);
                 return;
             }
 
-            if (spellId == MapContent.SwapSoldiersAbility)
+            if (spellId == AbilityIds.SwapTowers)
             {
                 HandleSwapSoldiers(api, caster, target);
                 return;
@@ -45,32 +45,32 @@ public partial class MapScript
             return;
         }
 
-        if (caster.TemplateID != MapContent.BuilderUnitId)
+        if (caster.TemplateID != UnitIds.BuilderAvatar)
             return;
 
         ZoneState? zone = ZoneOfCaster(caster);
         if (zone == null || zone.Eliminated)
             return;
 
-        if (spellId == "ability/buy_food")
+        if (spellId == AbilityIds.BuyFood)
         {
             HandleBuyFood(api, caster);
             return;
         }
 
-        if (spellId == MapContent.SpellBookAbility)
+        if (spellId == AbilityIds.SpellBook)
         {
             ApplySpellBookState(api, zone, !zone.SpellBookOpen);
             return;
         }
 
-        if (spellId == MapContent.SpellBookCloseAbility)
+        if (spellId == AbilityIds.SpellBookClose)
         {
             ApplySpellBookState(api, zone, false);
             return;
         }
 
-        if (spellId == MapContent.SmiteAbility)
+        if (spellId == AbilityIds.ShrineSmite)
         {
             CastSmite(api, caster, zone, point);
             return;
@@ -88,11 +88,11 @@ public partial class MapScript
         foreach (string spell in MapContent.ShrineSpells)
             api.SetAbilityState(builder, spell, false, !open);
 
-        api.SetAbilityState(builder, MapContent.SmiteAbility, false, open);
-        api.SetAbilityState(builder, MapContent.SpellBookAbility, false, false);
-        api.SetAbilityState(builder, MapContent.SpellBookCloseAbility, false, !open);
-        api.SetAbilityState(builder, MapContent.BuildBlueprintAbility, false, open);
-        api.SetAbilityState(builder, "ability/buy_food", false, open);
+        api.SetAbilityState(builder, AbilityIds.ShrineSmite, false, open);
+        api.SetAbilityState(builder, AbilityIds.SpellBook, false, open);
+        api.SetAbilityState(builder, AbilityIds.SpellBookClose, false, !open);
+        api.SetAbilityState(builder, AbilityIds.BuildBlueprint, false, open);
+        api.SetAbilityState(builder, AbilityIds.BuyFood, AtMaxFood(api, zone.Index), open);
     }
 
     private void CastShrineSpell(IGameAPI api, ZoneState zone, string spellId, Vector3 point)
@@ -100,7 +100,7 @@ public partial class MapScript
         int zoneHere = ZoneAt(point);
         ZoneState? here = zoneHere >= 0 ? ZoneByZone(zoneHere) : null;
 
-        bool offence = spellId is "ability/shrine_spur" or "ability/shrine_veil";
+        bool offence = spellId is AbilityIds.ShrineSpur or AbilityIds.ShrineVeil;
         if (offence)
         {
             int target = PickTargetZone(zone);
@@ -126,7 +126,7 @@ public partial class MapScript
 
         switch (spellId)
         {
-            case "ability/shrine_emberfall":
+            case AbilityIds.ShrineEmberfall:
             {
                 float damage = 60f + (api.GetUnitSpellPower(zone.Builder) * 30f);
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
@@ -137,14 +137,14 @@ public partial class MapScript
                 api.SpawnVisualEffect("vfx/burst_ember", point, 4f);
                 break;
             }
-            case "ability/shrine_graveweight":
+            case AbilityIds.ShrineGraveweight:
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
                     if (IsHitTarget(unit, zone.Index))
                         api.AddBuff(unit, "tm_heavy", 8f);
                 }
                 break;
-            case "ability/shrine_sunder":
+            case AbilityIds.ShrineSunder:
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
                 {
                     if (!IsHitTarget(unit, zone.Index))
@@ -153,7 +153,7 @@ public partial class MapScript
                     api.AddBuff(unit, "tm_dread", 8f);
                 }
                 break;
-            case "ability/shrine_fervor":
+            case AbilityIds.ShrineFervor:
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
                 {
@@ -163,14 +163,14 @@ public partial class MapScript
                 }
                 break;
             }
-            case "ability/shrine_chains_of_the_deep":
+            case AbilityIds.ShrineChainsOfTheDeep:
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 3f))
                 {
                     if (IsHitTarget(unit, zone.Index))
                         HoldCreep(api, unit, 2.5f);
                 }
                 break;
-            case "ability/shrine_unmake":
+            case AbilityIds.ShrineUnmake:
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
                 {
@@ -183,7 +183,7 @@ public partial class MapScript
                 }
                 break;
             }
-            case "ability/shrine_lengthen_the_road":
+            case AbilityIds.ShrineLengthenTheRoad:
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
                 {
@@ -197,7 +197,7 @@ public partial class MapScript
                 }
                 break;
             }
-            case "ability/shrine_veil":
+            case AbilityIds.ShrineVeil:
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 25f))
                 {
@@ -209,11 +209,11 @@ public partial class MapScript
                 }
                 break;
             }
-            case "ability/shrine_hold_the_gate":
+            case AbilityIds.ShrineHoldTheGate:
                 zone.HoldGateUntil = now + 18f;
                 api.SendMessageToPlayer(zone.Index, "Hold the Gate: nothing leaks for eighteen seconds.");
                 break;
-            case "ability/shrine_spur":
+            case AbilityIds.ShrineSpur:
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
                 {
@@ -249,7 +249,7 @@ public partial class MapScript
             return;
         }
 
-        api.SetAbilityCooldown(caster, MapContent.SmiteAbility, SmiteCooldownSeconds);
+        api.SetAbilityCooldown(caster, AbilityIds.ShrineSmite, SmiteCooldownSeconds);
 
         if (_boss.Pool <= _boss.PoolMax * 0.15f)
         {

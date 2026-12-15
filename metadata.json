@@ -199,7 +199,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_grunt_shieldwall_tier1",
+          "ability/creep_grunt_shieldwall",
           "ability/tower_watchtower",
           "ability/swap_towers",
           "ability/merge_units",
@@ -321,7 +321,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_boar_rider_tier1",
+          "ability/creep_boar_rider",
           "ability/tower_crossbow_nest",
           "ability/swap_towers",
           "ability/merge_units",
@@ -443,7 +443,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_ogre_brute_tier1",
+          "ability/creep_ogre_brute",
           "ability/tower_arbalest_roost",
           "ability/swap_towers",
           "ability/merge_units",
@@ -565,7 +565,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_shaman_drummer_tier1",
+          "ability/creep_shaman_drummer",
           "ability/tower_snipers_roost",
           "ability/swap_towers",
           "ability/merge_units",
@@ -687,7 +687,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_wind_wyvern_tier1",
+          "ability/creep_wind_wyvern",
           "ability/tower_flintlock_battery",
           "ability/swap_towers",
           "ability/merge_units",
@@ -809,7 +809,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_warhounder_tier1",
+          "ability/creep_warhounder",
           "ability/tower_glaive_launcher",
           "ability/swap_towers",
           "ability/merge_units",
@@ -931,7 +931,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_siege_ogre_tier1",
+          "ability/creep_siege_ogre",
           "ability/tower_stormrod",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1053,7 +1053,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_bonesetter_tier1",
+          "ability/creep_bonesetter",
           "ability/tower_mortar_pit",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1175,7 +1175,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_footman_line_tier1",
+          "ability/creep_footman_line",
           "ability/tower_grenadier_post",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1297,7 +1297,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_longbow_skirmisher_tier1",
+          "ability/creep_longbow_skirmisher",
           "ability/tower_siege_ballista",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1419,7 +1419,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_militia_mob_tier1",
+          "ability/creep_militia_mob",
           "ability/tower_skull_battery",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1541,7 +1541,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_cleric_tier1",
+          "ability/creep_cleric",
           "ability/tower_frost_spire",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1663,7 +1663,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_knight_gallant_tier1",
+          "ability/creep_knight_gallant",
           "ability/tower_wardens_crossbow",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1785,7 +1785,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_griffin_scout_tier1",
+          "ability/creep_griffin_scout",
           "ability/tower_tidecaller",
           "ability/swap_towers",
           "ability/merge_units",
@@ -1907,7 +1907,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_mage_apprentice_tier1",
+          "ability/creep_mage_apprentice",
           "ability/tower_flame_caster",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2029,7 +2029,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_standard_bearer_tier1",
+          "ability/creep_standard_bearer",
           "ability/tower_poisoners_lodge",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2151,7 +2151,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_nightblade_tier1",
+          "ability/creep_nightblade",
           "ability/tower_hex_totem",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2273,7 +2273,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_thornbark_tier1",
+          "ability/creep_thornbark",
           "ability/tower_ivory_prism",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2395,7 +2395,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_skycaller_tier1",
+          "ability/creep_skycaller",
           "ability/tower_chrono_spire",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2517,7 +2517,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_moonpriestess_tier1",
+          "ability/creep_moonpriestess",
           "ability/tower_void_cannon",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2639,7 +2639,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_glade_sentinel_tier1",
+          "ability/creep_glade_sentinel",
           "ability/tower_spellbreaker_spire",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2761,7 +2761,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_starfall_drifter_tier1",
+          "ability/creep_starfall_drifter",
           "ability/tower_writ_of_punishment",
           "ability/swap_towers",
           "ability/merge_units",
@@ -2883,7 +2883,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_rootbinder_tier1",
+          "ability/creep_rootbinder",
           "ability/tower_beacon_of_judgement",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3005,7 +3005,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_imp_swarm_tier1",
+          "ability/creep_imp_swarm",
           "ability/tower_banner_tower",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3127,7 +3127,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_hellhound_tier1",
+          "ability/creep_hellhound",
           "ability/tower_war_drum_tower",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3249,7 +3249,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_bone_titan_tier1",
+          "ability/creep_bone_titan",
           "ability/tower_shrine_of_warding",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3371,7 +3371,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_shadow_fiend_tier1",
+          "ability/creep_shadow_fiend",
           "ability/tower_ash_sentinel",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3493,7 +3493,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_void_caller_tier1",
+          "ability/creep_void_caller",
           "ability/tower_frenzy_totem",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3615,7 +3615,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_flesh_sculptor_tier1",
+          "ability/creep_flesh_sculptor",
           "ability/tower_bounty_ledger",
           "ability/swap_towers",
           "ability/merge_units",
@@ -3737,7 +3737,7 @@
         "IsHero": false,
         "IncludeInDefaultHotkeySelection": false,
         "Abilities": [
-          "ability/creep_warlock_of_the_gate_tier1",
+          "ability/creep_warlock_of_the_gate",
           "ability/tower_twin_spire",
           "ability/swap_towers",
           "ability/merge_units",
@@ -7476,7 +7476,7 @@
     "Props": [],
     "Abilities": [
       {
-        "TemplateID": "ability/creep_grunt_shieldwall_tier1",
+        "TemplateID": "ability/creep_grunt_shieldwall",
         "Name": "Grunt Shieldwall Passive",
         "Description": "{{Strings.CREEP_GRUNT_SHIELDWALL}}",
         "Role": "Passive",
@@ -7502,7 +7502,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_boar_rider_tier1",
+        "TemplateID": "ability/creep_boar_rider",
         "Name": "Boar Rider Passive",
         "Description": "{{Strings.CREEP_BOAR_RIDER}}",
         "Role": "Passive",
@@ -7528,7 +7528,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_ogre_brute_tier1",
+        "TemplateID": "ability/creep_ogre_brute",
         "Name": "Ogre Brute Passive",
         "Description": "{{Strings.CREEP_OGRE_BRUTE}}",
         "Role": "Passive",
@@ -7554,7 +7554,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_shaman_drummer_tier1",
+        "TemplateID": "ability/creep_shaman_drummer",
         "Name": "Shaman Drummer Passive",
         "Description": "{{Strings.CREEP_SHAMAN_DRUMMER}}",
         "Role": "Passive",
@@ -7580,7 +7580,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_wind_wyvern_tier1",
+        "TemplateID": "ability/creep_wind_wyvern",
         "Name": "Wind Wyvern Passive",
         "Description": "{{Strings.CREEP_WIND_WYVERN}}",
         "Role": "Passive",
@@ -7606,7 +7606,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_warhounder_tier1",
+        "TemplateID": "ability/creep_warhounder",
         "Name": "Warhounder Passive",
         "Description": "{{Strings.CREEP_WARHOUNDER}}",
         "Role": "Passive",
@@ -7632,7 +7632,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_siege_ogre_tier1",
+        "TemplateID": "ability/creep_siege_ogre",
         "Name": "Siege Ogre Passive",
         "Description": "{{Strings.CREEP_SIEGE_OGRE}}",
         "Role": "Passive",
@@ -7658,7 +7658,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_bonesetter_tier1",
+        "TemplateID": "ability/creep_bonesetter",
         "Name": "Bonesetter Passive",
         "Description": "{{Strings.CREEP_BONESETTER}}",
         "Role": "Passive",
@@ -7684,7 +7684,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_footman_line_tier1",
+        "TemplateID": "ability/creep_footman_line",
         "Name": "Footman Line Passive",
         "Description": "{{Strings.CREEP_FOOTMAN_LINE}}",
         "Role": "Passive",
@@ -7710,7 +7710,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_longbow_skirmisher_tier1",
+        "TemplateID": "ability/creep_longbow_skirmisher",
         "Name": "Longbow Skirmisher Passive",
         "Description": "{{Strings.CREEP_LONGBOW_SKIRMISHER}}",
         "Role": "Passive",
@@ -7736,7 +7736,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_militia_mob_tier1",
+        "TemplateID": "ability/creep_militia_mob",
         "Name": "Militia Mob Passive",
         "Description": "{{Strings.CREEP_MILITIA_MOB}}",
         "Role": "Passive",
@@ -7762,7 +7762,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_cleric_tier1",
+        "TemplateID": "ability/creep_cleric",
         "Name": "Cleric Passive",
         "Description": "{{Strings.CREEP_CLERIC}}",
         "Role": "Passive",
@@ -7788,7 +7788,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_knight_gallant_tier1",
+        "TemplateID": "ability/creep_knight_gallant",
         "Name": "Knight Gallant Passive",
         "Description": "{{Strings.CREEP_KNIGHT_GALLANT}}",
         "Role": "Passive",
@@ -7814,7 +7814,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_griffin_scout_tier1",
+        "TemplateID": "ability/creep_griffin_scout",
         "Name": "Griffin Scout Passive",
         "Description": "{{Strings.CREEP_GRIFFIN_SCOUT}}",
         "Role": "Passive",
@@ -7840,7 +7840,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_mage_apprentice_tier1",
+        "TemplateID": "ability/creep_mage_apprentice",
         "Name": "Mage Apprentice Passive",
         "Description": "{{Strings.CREEP_MAGE_APPRENTICE}}",
         "Role": "Passive",
@@ -7866,7 +7866,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_standard_bearer_tier1",
+        "TemplateID": "ability/creep_standard_bearer",
         "Name": "Standard Bearer Passive",
         "Description": "{{Strings.CREEP_STANDARD_BEARER}}",
         "Role": "Passive",
@@ -7892,7 +7892,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_nightblade_tier1",
+        "TemplateID": "ability/creep_nightblade",
         "Name": "Nightblade Passive",
         "Description": "{{Strings.CREEP_NIGHTBLADE}}",
         "Role": "Passive",
@@ -7918,7 +7918,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_thornbark_tier1",
+        "TemplateID": "ability/creep_thornbark",
         "Name": "Thornbark Passive",
         "Description": "{{Strings.CREEP_THORNBARK}}",
         "Role": "Passive",
@@ -7944,7 +7944,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_skycaller_tier1",
+        "TemplateID": "ability/creep_skycaller",
         "Name": "Skycaller Passive",
         "Description": "{{Strings.CREEP_SKYCALLER}}",
         "Role": "Passive",
@@ -7970,7 +7970,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_moonpriestess_tier1",
+        "TemplateID": "ability/creep_moonpriestess",
         "Name": "Moonpriestess Passive",
         "Description": "{{Strings.CREEP_MOONPRIESTESS}}",
         "Role": "Passive",
@@ -7996,7 +7996,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_glade_sentinel_tier1",
+        "TemplateID": "ability/creep_glade_sentinel",
         "Name": "Glade Sentinel Passive",
         "Description": "{{Strings.CREEP_GLADE_SENTINEL}}",
         "Role": "Passive",
@@ -8022,7 +8022,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_starfall_drifter_tier1",
+        "TemplateID": "ability/creep_starfall_drifter",
         "Name": "Starfall Drifter Passive",
         "Description": "{{Strings.CREEP_STARFALL_DRIFTER}}",
         "Role": "Passive",
@@ -8048,7 +8048,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_rootbinder_tier1",
+        "TemplateID": "ability/creep_rootbinder",
         "Name": "Rootbinder Passive",
         "Description": "{{Strings.CREEP_ROOTBINDER}}",
         "Role": "Passive",
@@ -8074,7 +8074,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_imp_swarm_tier1",
+        "TemplateID": "ability/creep_imp_swarm",
         "Name": "Imp Swarm Passive",
         "Description": "{{Strings.CREEP_IMP_SWARM}}",
         "Role": "Passive",
@@ -8100,7 +8100,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_hellhound_tier1",
+        "TemplateID": "ability/creep_hellhound",
         "Name": "Hellhound Passive",
         "Description": "{{Strings.CREEP_HELLHOUND}}",
         "Role": "Passive",
@@ -8126,7 +8126,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_bone_titan_tier1",
+        "TemplateID": "ability/creep_bone_titan",
         "Name": "Bone Titan Passive",
         "Description": "{{Strings.CREEP_BONE_TITAN}}",
         "Role": "Passive",
@@ -8152,7 +8152,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_shadow_fiend_tier1",
+        "TemplateID": "ability/creep_shadow_fiend",
         "Name": "Shadow Fiend Passive",
         "Description": "{{Strings.CREEP_SHADOW_FIEND}}",
         "Role": "Passive",
@@ -8178,7 +8178,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_void_caller_tier1",
+        "TemplateID": "ability/creep_void_caller",
         "Name": "Void Caller Passive",
         "Description": "{{Strings.CREEP_VOID_CALLER}}",
         "Role": "Passive",
@@ -8204,7 +8204,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_flesh_sculptor_tier1",
+        "TemplateID": "ability/creep_flesh_sculptor",
         "Name": "Flesh Sculptor Passive",
         "Description": "{{Strings.CREEP_FLESH_SCULPTOR}}",
         "Role": "Passive",
@@ -8230,7 +8230,7 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "TemplateID": "ability/creep_warlock_of_the_gate_tier1",
+        "TemplateID": "ability/creep_warlock_of_the_gate",
         "Name": "Warlock of the Gate Passive",
         "Description": "{{Strings.CREEP_WARLOCK_OF_THE_GATE}}",
         "Role": "Passive",
@@ -9090,7 +9090,7 @@
       {
         "TemplateID": "ability/shrine_emberfall",
         "Name": "Emberfall",
-        "Description": "[Defence] Fire falls on a stretch of road for a few seconds, damaging everything walking it.\n\nCosts 90 shrine mana.",
+        "Description": "Fire falls on a stretch of road for a few seconds, damaging everything walking it.\n\nCosts 90 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9116,7 +9116,7 @@
       {
         "TemplateID": "ability/shrine_graveweight",
         "Name": "Graveweight",
-        "Description": "[Defence] A large area of road turns heavy, and everything in it walks much slower.\n\nCosts 60 shrine mana.",
+        "Description": "A large area of road turns heavy, and everything in it walks much slower.\n\nCosts 60 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9142,7 +9142,7 @@
       {
         "TemplateID": "ability/shrine_sunder",
         "Name": "Sunder",
-        "Description": "[Defence] Creeps in an area lose armour and magic resistance and take more damage while the mark lasts.\n\nCosts 120 shrine mana.",
+        "Description": "Creeps in an area lose armour and magic resistance and take more damage while the mark lasts.\n\nCosts 120 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9168,7 +9168,7 @@
       {
         "TemplateID": "ability/shrine_fervor",
         "Name": "Fervor",
-        "Description": "[Defence] Every tower in a large area attacks much faster for a few seconds.\n\nCosts 150 shrine mana.",
+        "Description": "Every tower in a large area attacks much faster for a few seconds.\n\nCosts 150 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9194,7 +9194,7 @@
       {
         "TemplateID": "ability/shrine_spur",
         "Name": "Spur",
-        "Description": "[Offence] Your creeps in the enemy's zone move faster and take less damage for a window.\n\nCosts 210 shrine mana.",
+        "Description": "Your creeps in the enemy's zone move faster and take less damage for a window.\n\nCosts 210 shrine mana.",
         "Role": "Offence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9220,7 +9220,7 @@
       {
         "TemplateID": "ability/shrine_chains_of_the_deep",
         "Name": "Chains of the Deep",
-        "Description": "[Defence] Pins a small group of creeps in place.\n\nCosts 30 shrine mana.",
+        "Description": "Pins a small group of creeps in place.\n\nCosts 30 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9246,7 +9246,7 @@
       {
         "TemplateID": "ability/shrine_unmake",
         "Name": "Unmake",
-        "Description": "[Defence] Strips the buffs and shields a creep carries and ends its untargetable windows.\n\nCosts 180 shrine mana.",
+        "Description": "Strips the buffs and shields a creep carries and ends its untargetable windows.\n\nCosts 180 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9272,7 +9272,7 @@
       {
         "TemplateID": "ability/shrine_lengthen_the_road",
         "Name": "Lengthen the Road",
-        "Description": "[Defence] Pushes every creep in your zone back down the road.\n\nCosts 270 shrine mana.",
+        "Description": "Pushes every creep in your zone back down the road.\n\nCosts 270 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9298,7 +9298,7 @@
       {
         "TemplateID": "ability/shrine_veil",
         "Name": "Veil",
-        "Description": "[Offence] Your creeps in the enemy's zone cannot be targeted for a few seconds.\n\nCosts 240 shrine mana.",
+        "Description": "Your creeps in the enemy's zone cannot be targeted for a few seconds.\n\nCosts 240 shrine mana.",
         "Role": "Offence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9324,7 +9324,7 @@
       {
         "TemplateID": "ability/shrine_hold_the_gate",
         "Name": "Hold the Gate",
-        "Description": "[Defence] For a few seconds, creeps that reach the exit are stopped at it and cannot leak.\n\nCosts 300 shrine mana.",
+        "Description": "For a few seconds, creeps that reach the exit are stopped at it and cannot leak.\n\nCosts 300 shrine mana.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9350,7 +9350,7 @@
       {
         "TemplateID": "ability/shrine_smite",
         "Name": "Smite",
-        "Description": "[Offence] Does massive execute damage to a boss. Costs no mana, and does nothing at all unless the blow is the killing one.",
+        "Description": "Executes a boss below 15% health. Does no damage and goes on cooldown if cast too early.",
         "Role": "Offence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9376,14 +9376,14 @@
       {
         "TemplateID": "ability/buy_food",
         "Name": "Buy Food",
-        "Description": "Two more food, which is two more soldiers. The first costs 100 wood, and each later purchase costs half again as much as the one before.",
+        "Description": "Increase food supply by 2. Each purchase becomes more expensive.",
         "Role": "",
         "AbilityType": "instant_spell",
         "TargetType": "none",
         "IconPath": "gold_treasure_chest.rtex",
         "ManaCost": 0,
         "CostGold": 0,
-        "CostWood": 400,
+        "CostWood": 100,
         "CostStone": 0,
         "Cooldown": 0.5,
         "TargetRange": 0,
@@ -9402,7 +9402,7 @@
       {
         "TemplateID": "ability/spell_book",
         "Name": "Spell Book",
-        "Description": "Opens the shrine's ten spells and holds the avatar in place while the book is open. The cancel card, or this card again, returns to the builder's page.",
+        "Description": "Opens the shrine's ten spells and holds the avatar in place while the book is open. The close spell book card returns to the builder's page.",
         "Role": "",
         "AbilityType": "instant_spell",
         "TargetType": "none",
@@ -10260,7 +10260,7 @@
       {
         "TemplateID": "ability/build_blueprint",
         "Name": "Build Blueprint",
-        "Description": "Raises a tower footing on buildable ground. It costs one food, each tower it offers costs 40 gold, and the towers are drawn from your deck.",
+        "Description": "Construct a placeholder with a random tower selection.",
         "Role": "",
         "AbilityType": "instant_spell",
         "TargetType": "none",
@@ -13971,7 +13971,7 @@
       {
         "TemplateID": "item/sigil_grunt_shieldwall",
         "Name": "Grunt Shieldwall Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Shield Wall: takes much less damage while standing beside another Shieldwall, and loses it when alone.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Grunt Shieldwall.",
+        "Description": "[color=#9acd32]Orc[/color] Shield Wall: takes much less damage while standing beside another Shieldwall, and loses it when alone.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14004,7 +14004,7 @@
       {
         "TemplateID": "item/sigil_boar_rider",
         "Name": "Boar Rider Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Stampede: a speed aura for creeps near it, strongest on itself.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Boar Rider.",
+        "Description": "[color=#9acd32]Orc[/color] Stampede: a speed aura for creeps near it, strongest on itself.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14037,7 +14037,7 @@
       {
         "TemplateID": "item/sigil_ogre_brute",
         "Name": "Ogre Brute Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Second Wind: heals back to half once per wave the first time it drops low.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Ogre Brute.",
+        "Description": "[color=#9acd32]Orc[/color] Second Wind: heals back to half once per wave the first time it drops low.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14070,7 +14070,7 @@
       {
         "TemplateID": "item/sigil_shaman_drummer",
         "Name": "Shaman Drummer Sigil",
-        "Description": "[color=#9acd32]Orc[/color] War Drum: creeps near it regenerate health continuously.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Shaman Drummer.",
+        "Description": "[color=#9acd32]Orc[/color] War Drum: creeps near it regenerate health continuously.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14103,7 +14103,7 @@
       {
         "TemplateID": "item/sigil_wind_wyvern",
         "Name": "Wind Wyvern Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Skin Shed: briefly untargetable on a fixed cycle that shortens with level.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Wind Wyvern.",
+        "Description": "[color=#9acd32]Orc[/color] Skin Shed: briefly untargetable on a fixed cycle that shortens with level.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14136,7 +14136,7 @@
       {
         "TemplateID": "item/sigil_warhounder",
         "Name": "Warhounder Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Pack Speed: gains speed for each other Warhounder nearby, up to a cap.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Warhounder.",
+        "Description": "[color=#9acd32]Orc[/color] Pack Speed: gains speed for each other Warhounder nearby, up to a cap.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14169,7 +14169,7 @@
       {
         "TemplateID": "item/sigil_siege_ogre",
         "Name": "Siege Ogre Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Plating: flat reduction on every hit it takes.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Siege Ogre.",
+        "Description": "[color=#9acd32]Orc[/color] Plating: flat reduction on every hit it takes.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14202,7 +14202,7 @@
       {
         "TemplateID": "item/sigil_bonesetter",
         "Name": "Bonesetter Sigil",
-        "Description": "[color=#9acd32]Orc[/color] Grave Ward: itself and nearby creeps rise once per wave after dying.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Bonesetter.",
+        "Description": "[color=#9acd32]Orc[/color] Grave Ward: itself and nearby creeps rise once per wave after dying.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14235,7 +14235,7 @@
       {
         "TemplateID": "item/sigil_footman_line",
         "Name": "Footman Line Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Shield Discipline: takes less damage from the first hit of each new attacker.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Footman Line.",
+        "Description": "[color=#5aa9ff]Human[/color] Shield Discipline: takes less damage from the first hit of each new attacker.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14268,7 +14268,7 @@
       {
         "TemplateID": "item/sigil_longbow_skirmisher",
         "Name": "Longbow Skirmisher Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Light Feet: evasion rises as its health falls.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Longbow Skirmisher.",
+        "Description": "[color=#5aa9ff]Human[/color] Light Feet: evasion rises as its health falls.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14301,7 +14301,7 @@
       {
         "TemplateID": "item/sigil_militia_mob",
         "Name": "Militia Mob Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Numbers: takes less damage for each identical creep within the aura.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Militia Mob.",
+        "Description": "[color=#5aa9ff]Human[/color] Numbers: takes less damage for each identical creep within the aura.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14334,7 +14334,7 @@
       {
         "TemplateID": "item/sigil_cleric",
         "Name": "Cleric Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Sanctuary: heals every creep near it, constantly.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Cleric.",
+        "Description": "[color=#5aa9ff]Human[/color] Sanctuary: heals every creep near it, constantly.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14367,7 +14367,7 @@
       {
         "TemplateID": "item/sigil_knight_gallant",
         "Name": "Knight Gallant Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Oath: gains armour every second it stays alive, uncapped inside a wave.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Knight Gallant.",
+        "Description": "[color=#5aa9ff]Human[/color] Oath: gains armour every second it stays alive, uncapped inside a wave.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14400,7 +14400,7 @@
       {
         "TemplateID": "item/sigil_griffin_scout",
         "Name": "Griffin Scout Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Spotter: an aura that shortens the range of towers near it.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Griffin Scout.",
+        "Description": "[color=#5aa9ff]Human[/color] Spotter: an aura that shortens the range of towers near it.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14433,7 +14433,7 @@
       {
         "TemplateID": "item/sigil_mage_apprentice",
         "Name": "Mage Apprentice Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Spellshield: absorbs magic damage up to a pool that refills after a pause.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Mage Apprentice.",
+        "Description": "[color=#5aa9ff]Human[/color] Spellshield: absorbs magic damage up to a pool that refills after a pause.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14466,7 +14466,7 @@
       {
         "TemplateID": "item/sigil_standard_bearer",
         "Name": "Standard Bearer Sigil",
-        "Description": "[color=#5aa9ff]Human[/color] Banner: raises the maximum health of creeps near it.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Standard Bearer.",
+        "Description": "[color=#5aa9ff]Human[/color] Banner: raises the maximum health of creeps near it.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14499,7 +14499,7 @@
       {
         "TemplateID": "item/sigil_nightblade",
         "Name": "Nightblade Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Fade: untargetable for a moment every few seconds.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Nightblade.",
+        "Description": "[color=#b39ddb]Elf[/color] Fade: untargetable for a moment every few seconds.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14532,7 +14532,7 @@
       {
         "TemplateID": "item/sigil_thornbark",
         "Name": "Thornbark Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Bark Skin: a flat block per hit that grows as it is hit and resets after a few seconds without damage.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Thornbark.",
+        "Description": "[color=#b39ddb]Elf[/color] Bark Skin: a flat block per hit that grows as it is hit and resets after a few seconds without damage.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14565,7 +14565,7 @@
       {
         "TemplateID": "item/sigil_skycaller",
         "Name": "Skycaller Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Tailwind: a speed aura for creeps near it, strongest on itself.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Skycaller.",
+        "Description": "[color=#b39ddb]Elf[/color] Tailwind: a speed aura for creeps near it, strongest on itself.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14598,7 +14598,7 @@
       {
         "TemplateID": "item/sigil_moonpriestess",
         "Name": "Moonpriestess Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Moonwell: on death, heals every creep near it to full.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Moonpriestess.",
+        "Description": "[color=#b39ddb]Elf[/color] Moonwell: on death, heals every creep near it to full.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14631,7 +14631,7 @@
       {
         "TemplateID": "item/sigil_glade_sentinel",
         "Name": "Glade Sentinel Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Camouflage: keeps a floor of evasion that attacking it can never wear away.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Glade Sentinel.",
+        "Description": "[color=#b39ddb]Elf[/color] Camouflage: keeps a floor of evasion that attacking it can never wear away.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14664,7 +14664,7 @@
       {
         "TemplateID": "item/sigil_starfall_drifter",
         "Name": "Starfall Drifter Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Nova: on death, speeds up every creep near it for a short window.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Starfall Drifter.",
+        "Description": "[color=#b39ddb]Elf[/color] Nova: on death, speeds up every creep near it for a short window.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14697,7 +14697,7 @@
       {
         "TemplateID": "item/sigil_rootbinder",
         "Name": "Rootbinder Sigil",
-        "Description": "[color=#b39ddb]Elf[/color] Regrowth: splits into two smaller Rootbinders once when it dies.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Rootbinder.",
+        "Description": "[color=#b39ddb]Elf[/color] Regrowth: splits into two smaller Rootbinders once when it dies.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14730,7 +14730,7 @@
       {
         "TemplateID": "item/sigil_imp_swarm",
         "Name": "Imp Swarm Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Fission: splits into two smaller imps once when it dies.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Imp Swarm.",
+        "Description": "[color=#ff6b6b]Demon[/color] Fission: splits into two smaller imps once when it dies.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14763,7 +14763,7 @@
       {
         "TemplateID": "item/sigil_hellhound",
         "Name": "Hellhound Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Bloodscent: gains speed each time it is hit.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Hellhound.",
+        "Description": "[color=#ff6b6b]Demon[/color] Bloodscent: gains speed each time it is hit.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14796,7 +14796,7 @@
       {
         "TemplateID": "item/sigil_bone_titan",
         "Name": "Bone Titan Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Gravemind: on death, heals nearby creeps heavily.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Bone Titan.",
+        "Description": "[color=#ff6b6b]Demon[/color] Gravemind: on death, heals nearby creeps heavily.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14829,7 +14829,7 @@
       {
         "TemplateID": "item/sigil_shadow_fiend",
         "Name": "Shadow Fiend Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Soul Harvest: gains maximum health for each creep that dies near it, until it dies.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Shadow Fiend.",
+        "Description": "[color=#ff6b6b]Demon[/color] Soul Harvest: gains maximum health for each creep that dies near it, until it dies.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14862,7 +14862,7 @@
       {
         "TemplateID": "item/sigil_void_caller",
         "Name": "Void Caller Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Attunement: gains health, armour and magic resistance every second it stays alive, uncapped inside a wave.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Void Caller.",
+        "Description": "[color=#ff6b6b]Demon[/color] Attunement: gains health, armour and magic resistance every second it stays alive, uncapped inside a wave.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14895,7 +14895,7 @@
       {
         "TemplateID": "item/sigil_flesh_sculptor",
         "Name": "Flesh Sculptor Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Mend Others: takes a share of the damage dealt to creeps near it, then heals that share back slowly.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Flesh Sculptor.",
+        "Description": "[color=#ff6b6b]Demon[/color] Mend Others: takes a share of the damage dealt to creeps near it, then heals that share back slowly.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14928,7 +14928,7 @@
       {
         "TemplateID": "item/sigil_warlock_of_the_gate",
         "Name": "Warlock of the Gate Sigil",
-        "Description": "[color=#ff6b6b]Demon[/color] Gate Aura: creeps near it gain magic resistance.\n\nA sigil dropped by a creep. The builder carries it; cast Gift on the builder beside one of your soldiers to give the soldier a Warlock of the Gate.",
+        "Description": "[color=#ff6b6b]Demon[/color] Gate Aura: creeps near it gain magic resistance.",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,

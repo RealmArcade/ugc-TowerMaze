@@ -48,12 +48,9 @@ public partial class MapScript
         api.EnableUnitAutoCombat(unit, false);
         api.SetUnitHideHealthAndManaBars(unit, true);
 
-        api.StartUnitConstruction(unit, BlueprintBuildSeconds);
-        api.SetUnitConstructionCeiling(unit, 0f);
-
         HideCards(api, unit, MapContent.SoldierCards);
-        api.SetAbilityState(unit, MapContent.RerollSoldiersAbility, false, true);
-        api.SetAbilityState(unit, MapContent.BuildBlueprintAbility, false, true);
+        api.SetAbilityState(unit, AbilityIds.RerollTowers, false, true);
+        api.SetAbilityState(unit, AbilityIds.BuildBlueprint, false, true);
 
         ShuffleSoldierDeck(api);
         blueprint.Deck.AddRange(_soldierDeck);
@@ -64,7 +61,7 @@ public partial class MapScript
 
     private void OnBlueprintCreated(IGameAPI api, UnitId unit)
     {
-        if (unit.TemplateID == MapContent.BlueprintBuildingId)
+        if (unit.TemplateID == BuildingIds.Blueprint)
             EnsureBlueprint(api, unit);
     }
 
@@ -79,8 +76,6 @@ public partial class MapScript
         RaiseSoldier(api, unit, soldier);
     }
 
-    // Puts a soldier unit into play: it holds its ground, carries its badge and settles into its tier. Drafting raises a
-    // freshly spawned unit straight through here, since RevealBuildingSite only ever raises buildings.
     private void RaiseSoldier(IGameAPI api, UnitId unit, SoldierState soldier)
     {
         soldier.Active = true;
@@ -131,7 +126,7 @@ public partial class MapScript
         for (int index = 0; index < MapContent.SoldierCards.Length; index++)
             api.SetAbilityState(blueprint.Unit, MapContent.SoldierCards[index], false, !blueprint.Options.Contains(index));
 
-        api.SetAbilityState(blueprint.Unit, MapContent.RerollSoldiersAbility, false, blueprint.Cursor >= blueprint.Deck.Count);
+        api.SetAbilityState(blueprint.Unit, AbilityIds.RerollTowers, false, blueprint.Cursor >= blueprint.Deck.Count);
         if (blueprint.Options.Count > 0)
             SendSoldierDraftMessage(api, zone, blueprint);
     }
@@ -206,7 +201,7 @@ public partial class MapScript
         Vector2 pad = new(blueprintUnit.Position.X, blueprintUnit.Position.Z);
         bool hadPreview = blueprint.Preview.IsValid && !blueprint.Preview.IsDead;
 
-        UnitId unit = api.SpawnUnitForPlayer(def.UnitId, pad, zone.Index, false, true);
+        UnitId unit = api.SpawnUnitForPlayer(def.UnitId, pad, zone.Index, false, false);
         if (!unit.IsValid || unit.IsDead)
         {
             api.SendMessageToPlayer(zone.Index, "That soldier could not be raised here.");
@@ -234,6 +229,7 @@ public partial class MapScript
         _spawnedAs[unit] = def.UnitId;
 
         zone.Traits[(int)def.Faction]++;
+        zone.SoldiersBuilt++;
 
         api.SetUnitColor(unit, zone.Color);
         api.SetUnitCustomData(unit, "tm_owner", zone.Index.ToString());
@@ -286,7 +282,7 @@ public partial class MapScript
         float remaining = zone.SwapReadyAt - now;
         if (remaining > 0f)
         {
-            api.SetAbilityCooldown(caster, MapContent.SwapSoldiersAbility, remaining);
+            api.SetAbilityCooldown(caster, AbilityIds.SwapTowers, remaining);
             api.SendMessageToPlayer(zone.Index, "Soldier swap is recharging: " + (int)MathF.Ceiling(remaining) + "s.");
             return;
         }
@@ -310,7 +306,7 @@ public partial class MapScript
         {
             if (soldier.Owner != source.Owner || soldier.Unit.IsDead)
                 continue;
-            api.SetAbilityCooldown(soldier.Unit, MapContent.SwapSoldiersAbility, SwapCooldownSeconds);
+            api.SetAbilityCooldown(soldier.Unit, AbilityIds.SwapTowers, SwapCooldownSeconds);
         }
 
         api.SendMessageToPlayer(zone.Index, source.Def.Name + " and " + other.Def.Name + " swapped places.");
@@ -420,37 +416,12 @@ public partial class MapScript
             return;
 
         soldier.RecipeTier = tier;
-        ApplySignature(api, soldier);
 
         if (tier > 0)
         {
             api.CreateFloatingText(soldier.Def.Name + " ON", soldier.Unit.Position + new Vector3(0f, 4f, 0f), new Vector3(0.4f, 1f, 0.4f), 2f);
             api.SendMessageToPlayer(zone.Index, soldier.Def.Name + " unlocked tier " + tier + " (" + soldier.Def.Ability + ").");
         }
-    }
-
-    private void ApplySignature(IGameAPI api, SoldierState soldier)
-    {
-        bool on = soldier.RecipeTier > 0;
-        if (!soldier.Unit.IsDead)
-            SetSignature(api, soldier.Unit, on);
-
-        int soldierIndex = MapContent.SoldierIndex(soldier.Def.Slug);
-        for (int index = 0; index < _creeps.Count; index++)
-        {
-            CreepState creep = _creeps[index];
-            if (creep.SoldierIndex != soldierIndex || creep.Army != soldier.Owner || creep.Unit.IsDead)
-                continue;
-            SetSignature(api, creep.Unit, on);
-        }
-    }
-
-    private static void SetSignature(IGameAPI api, UnitId unit, bool on)
-    {
-        if (on)
-            api.AddStatModifier(unit, MapContent.AbilityStatSource, false, 1f, MapContent.AbilityStatSource);
-        else
-            api.RemoveStatModifiers(unit, MapContent.AbilityStatSource);
     }
 
     private void RecomputeAllTiers(IGameAPI api)

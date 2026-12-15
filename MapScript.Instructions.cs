@@ -19,14 +19,15 @@ public partial class MapScript
         api.AddInstructionsSection("Your soldier",
             "A drafted soldier does two jobs with the same stats. It stands where you raised it, forever, and "
             + "fights whatever comes down your maze with its own damage, reach and attack speed; nothing can hurt "
-            + "it while it stands guard, and it cannot be walked off its pad. Every wave, it also sends clones of "
+            + "it while it stands guard, and it cannot be walked off its pad. Every wave, it also sends a clone of "
             + "itself down the maze of the opponent you are pointed at, and those clones carry the same health, "
             + "armour, speed, passive and ability into the enemy's maze.");
 
         api.AddInstructionsSection("Food, wood, gold",
-            "Food is the supply in your header: every soldier holds one of it, and you start with two. It never arrives "
+            "Food is the supply in your header: every blueprint and every tower holds one of it, and you start with two. It never arrives "
             + "on its own - your builder's buy food card is the only way to get more. The first purchase costs 100 wood, "
-            + "each later one costs half again as much as the one before, and every purchase is two more food. Gold pays "
+            + "each later one costs the last price plus 25 and then a quarter more, rounded up to the next 50 wood, and "
+            + "every purchase is two more food, up to a maximum of 24, where the buy food card turns off. Gold pays "
             + "for rerolls of an open draft and for the towers you raise: each reroll costs 100 gold, and each tower costs 40 gold.");
 
         api.AddInstructionsSection("Traits and recipes",
@@ -44,8 +45,8 @@ public partial class MapScript
             "Your builder avatar carries a spell book of ten spells and one smite. They all draw on one mana bar, "
             + "so the real choice is which moment you spend it on. Defence lands in your zone, the two offence "
             + "spells only in your opponent's zone, and smite only executes a boss. The spell book opens its own "
-            + "page of cards, and holds the avatar still until the cancel card, or the book card again, puts the "
-            + "page away and gives the move orders back.");
+            + "page of cards, and holds the avatar still until the close spell book card puts the page away and "
+            + "gives the move orders back.");
 
         api.AddInstructionsSection("Soldier swap",
             "Every soldier carries one swap card: cast it on another of your finished soldiers to exchange their "
@@ -57,7 +58,8 @@ public partial class MapScript
             + "and level: that tower is consumed, its population comes back, and the tower you cast from rises to three "
             + "times that level. 1x + 1x makes 3x, and 3x + 3x makes 9x, which is the highest level. Merging costs "
             + "nothing, and a tower never gains experience: only a merge raises its level. Each level raises the tower's "
-            + "stats and sends one more clone each wave. 1x holds one inventory slot, 3x holds two, and 9x holds all six.");
+            + "stats and the clone it sends each wave, but never the number of clones. 1x holds one inventory slot, 3x "
+            + "holds two, and 9x holds all six.");
 
         api.AddInstructionsSection("Selling a tower",
             "Every finished tower carries one sell card. It destroys that tower, frees its food and pays back 75% "

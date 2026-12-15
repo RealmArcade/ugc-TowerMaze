@@ -9,8 +9,6 @@ public partial class MapScript
 {
     private sealed record DropTier(string ItemId, int Amount);
 
-    private const float DropScatter = 0.4f;
-    private const float DropClearRadius = 2.5f;
     private const float DropSearchRadius = 3.5f;
 
     private static readonly DropTier[] CoinTiers =
@@ -46,7 +44,8 @@ public partial class MapScript
         if (owner == null || owner.Eliminated)
             return;
 
-        Vector2 spot = DropSpot(api, owner, at);
+        // Loot lies exactly where the creep fell, even when another unit stands on that spot.
+        var spot = new Vector2(at.X, at.Z);
 
         if (api.RandomFloat(0f, 1f) < CoinDropChance)
             PlaceDrop(api, owner, spot, PickTier(api, CoinTiers));
@@ -57,72 +56,14 @@ public partial class MapScript
         if (api.RandomFloat(0f, 1f) < SigilDropChance)
         {
             string sigilId = PickSigil(api);
-            Vector2 landing = Scatter(api, spot);
-            TrackDrop(owner, api.SpawnLootItem(sigilId, landing, 1, SigilLifetimeSeconds), landing, sigilId, 0, false);
+            TrackDrop(owner, api.SpawnLootItem(sigilId, spot, 1, SigilLifetimeSeconds), spot, sigilId, 0, false);
         }
-    }
-
-    /// <summary>
-    ///     Chooses where a creep's drop lies: the buildable pad nearest the body that no unit already stands on. The
-    ///     engine lifts a ground item for whichever unit stands nearest it, so a drop left on the creep road is taken by
-    ///     the next creep in line before the builder can walk to it. A clear pad on the defender's own platform stays put
-    ///     until one of the defender's units reaches it.
-    /// </summary>
-    private Vector2 DropSpot(IGameAPI api, ZoneState owner, Vector3 at)
-    {
-        var body = new Vector2(at.X, at.Z);
-        if (!HasRoad(owner.Zone))
-            return body;
-
-        Vector2 fallback = body;
-        float fallbackGap = float.MaxValue;
-        Vector2 clear = body;
-        float clearGap = float.MaxValue;
-
-        foreach (Vector2 pad in _roads[owner.Zone].Pads)
-        {
-            float gap = Vector2.DistanceSquared(pad, body);
-            if (gap < fallbackGap)
-            {
-                fallbackGap = gap;
-                fallback = pad;
-            }
-
-            if (Occupied(owner.Index, pad) || gap >= clearGap || !PadIsClear(api, pad))
-                continue;
-
-            clearGap = gap;
-            clear = pad;
-        }
-
-        return clearGap < float.MaxValue ? clear : fallback;
-    }
-
-    private static bool PadIsClear(IGameAPI api, Vector2 pad)
-    {
-        float height = api.GetTerrainHeight(pad.X, pad.Y);
-        var center = new Vector3(pad.X, height, pad.Y);
-        foreach (UnitId unit in api.GetUnitsInRadius(center, DropClearRadius))
-        {
-            if (!unit.IsDead)
-                return false;
-        }
-
-        return true;
-    }
-
-    private static Vector2 Scatter(IGameAPI api, Vector2 spot)
-    {
-        float angle = api.RandomFloat(0f, MathF.PI * 2f);
-        float distance = api.RandomFloat(0.15f, DropScatter);
-        return new Vector2(spot.X + (MathF.Cos(angle) * distance), spot.Y + (MathF.Sin(angle) * distance));
     }
 
     private void PlaceDrop(IGameAPI api, ZoneState owner, Vector2 spot, DropTier tier)
     {
-        Vector2 landing = Scatter(api, spot);
-        LootItemId item = api.SpawnLootItem(tier.ItemId, landing, 1, CurrencyLifetimeSeconds);
-        TrackDrop(owner, item, landing, tier.ItemId, tier.Amount, true);
+        LootItemId item = api.SpawnLootItem(tier.ItemId, spot, 1, CurrencyLifetimeSeconds);
+        TrackDrop(owner, item, spot, tier.ItemId, tier.Amount, true);
     }
 
     private void TrackDrop(ZoneState owner, LootItemId loot, Vector2 spot, string itemId, int amount, bool isCurrency)
@@ -162,12 +103,6 @@ public partial class MapScript
         return "item/sigil_" + MapContent.Soldiers[index].Slug;
     }
 
-    /// <summary>
-    ///     Settles every drop the engine has lifted off the ground. The engine takes a ground item for the nearest unit
-    ///     on its own and does not raise <see cref="IGameAPI.OnLootItemCollected" /> for that pickup, so a drop would
-    ///     otherwise leave the world with nothing paid for it. The unit standing where the drop lay tells who took it:
-    ///     when one of the owner's units has it the owner is paid, and a sigil a soldier took goes back to the builder.
-    /// </summary>
     private void UpdateDrops(IGameAPI api)
     {
         for (int index = _dropIds.Count - 1; index >= 0; index--)

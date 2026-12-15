@@ -37,21 +37,24 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
-    // A tower is paid for when it is raised, and its sell card returns most of that gold. A merged tower carries
-    // every tower it consumed, so its refund counts 1, 2 or 4 towers.
     private const float TowerGoldPrice = 40f;
     private const float SellRefundShare = 0.75f;
 
     private const int StartingFood = 2;
     private const int CreepOwnerFood = 1000;
     private const float FoodWoodBaseCost = 100f;
-    private const float FoodCostGrow = 1.5f;
+
+    // The next purchase costs (last cost + 25) x 1.25, rounded up to the next 50 wood.
+    private const float FoodCostStep = 25f;
+    private const float FoodCostGrow = 1.25f;
+    private const float FoodCostRound = 50f;
     private const int FoodSupplyPerBuy = 2;
+
+    // The map stops food here: the last purchase reaches this cap and then the buy food card is disabled.
+    private const int MaxFood = 24;
     private const int DraftOptionCount = 3;
 
-    // Keep this equal to the CostGold shown on ability/reroll_towers.
     private const float RerollGoldCost = 100f;
-    private const float BlueprintBuildSeconds = 2f;
     private const int BossEveryWaves = 5;
 
     private const float SoldierSwingSeconds = 0.5f;
@@ -79,22 +82,24 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float BossGold = 100f;
     private const float BossWood = 100f;
 
+    private const float BossMinHealth = 500f;
+
+    private const string BossPoolSource = "tm_boss_pool";
+
+    private const string HarmlessSource = "tm_harmless";
+
     private const float CoinDropChance = 0.05f;
     private const float WoodDropChance = 0.05f;
     private const float SigilDropChance = 0.01f;
     private static readonly float[] DropTierChances = { 0.89f, 0.10f, 0.01f };
-    // Zero means the drop never times out: it leaves the ground only when a unit takes it. A timer here is what made
-    // coins disappear from a platform the builder had not reached yet.
     private const float CurrencyLifetimeSeconds = 0f;
     private const float SigilLifetimeSeconds = 0f;
 
-    // A merge triples the hero level of the two towers it joins: 1x + 1x makes 3x, and 3x + 3x makes 9x.
     private const int MaxHeroLevel = 9;
     private const int MergeLevelFactor = 3;
     private const float AuraRadius = 2f;
     private const float LeakOracleRange = 2.5f;
 
-    // An engine unit starts at level 1, and a missing level reads as zero; every map rule treats it as level 1.
     private static int UnitLevel(UnitId unit) => Math.Max(1, unit.Level);
 
     private IGameAPI? _api;
@@ -117,10 +122,33 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int Waves;
 
         public int FoodPurchases;
-        public float AiTimer;
-        public float AiFoodDelay = -1f;
 
         public float AiSpendTimer;
+        public float AiLastActionAt;
+        public float AiBlueprintAt;
+        public float AiBookUntil;
+        public float AiFoodTriedAt;
+        public int AiFoodCap = -1;
+        public float AiSellAt;
+        public float AiSmiteAt;
+        public float AiLastSpellAt;
+        public float AiMergeAt;
+        public float AiSwapAt;
+        public AiCast? AiPending;
+
+        public int AiDrafts;
+        public int AiRerolls;
+        public int AiFoodBuys;
+        public int AiSpells;
+        public int AiSmites;
+        public int AiMisses;
+        public int AiMerges;
+        public int AiSwaps;
+        public int AiSells;
+        public int AiFallbacks;
+
+        public readonly Dictionary<string, int> AiSpellUse = new();
+
         public readonly int[] Traits = new int[4];
 
         public UnitId Builder = UnitId.Invalid;
@@ -210,8 +238,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         public int Army = -1;
 
-        // A creep's level never changes after it spawns, and the death effects that split or raise it run after its
-        // health has reached zero, so the level is cached when the creep is placed.
         public int Level = 1;
         public bool IsBoss;
         public float PassiveTimer;
@@ -283,6 +309,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private readonly Dictionary<UnitId, float> _previewReturnAt = new();
     private readonly BossState _boss = new();
+
+    private readonly Dictionary<string, float> _creepHealthCache = new();
     private int _bossPlayer = -1;
     private bool _started;
     private float _tick;
@@ -302,14 +330,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         api.OnUnitCreated += unit => OnBlueprintCreated(api, unit);
         api.OnConstructionFinished += unit => OnSoldierSiteFinished(api, unit);
 
-        // A soldier template names its passive, its tower ability, its swap card and its merge card.
-        // The spell book, shrine spells, smite and build blueprint belong to the builder template, and reroll belongs
-        // to the blueprint, so none of them are added to a soldier.
-        // The blueprint declares the thirty soldier cards itself; the two it drives its draft with are added here.
-        api.AddUnitTypeAbility(MapContent.BlueprintBuildingId, MapContent.RerollSoldiersAbility);
-        api.AddUnitTypeAbility(MapContent.BlueprintBuildingId, MapContent.BuildBlueprintAbility);
+        api.AddUnitTypeAbility(BuildingIds.Blueprint, AbilityIds.RerollTowers);
+        api.AddUnitTypeAbility(BuildingIds.Blueprint, AbilityIds.BuildBlueprint);
 
-        api.AddUnitTypeAbility("unit/builder_avatar", "ability/buy_food");
+        api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.BuyFood);
 
         RegisterStatKeys();
     }
@@ -327,6 +351,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         _tick += delta;
         UpdatePreviews(api);
+        UpdateAi(api, delta);
         UpdateSpawning(api, delta);
         UpdateSoldiers(api, delta);
         UpdateCreeps(api, delta);
@@ -577,12 +602,14 @@ public partial class MapScript : IWasmModule, ILobbyScript
     {
         Vector3 anchor = zone.Zone >= 0 && zone.Zone < ZoneCount ? _roads[zone.Zone].Builder : Vector3.Zero;
 
-        UnitId builder = api.SpawnUnitForPlayer("unit/builder_avatar", new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
+        UnitId builder = api.SpawnUnitForPlayer(UnitIds.BuilderAvatar, new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
         zone.Builder = builder;
         api.SetUnitMana(builder, 0f);
         ApplySpellBookState(api, zone, false);
         api.SetUnitInvulnerable(builder, true);
         api.SetUnitCustomData(builder, "tm_owner", zone.Index.ToString());
+        api.SetAbilityCosts(builder, AbilityIds.BuyFood,
+            new[] { (int)AbilityResource.Wood }, new[] { FoodWoodCost(zone) });
 
         api.SetPlayerGold(zone.Index, 150f);
         api.SetPlayerWood(zone.Index, 50f);
@@ -608,7 +635,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
                 continue;
 
             Vector2 spot = NearestPad(road, MirrorInto(zone.Zone, shared));
-            UnitId site = api.SpawnUnitForPlayer(MapContent.BlueprintBuildingId, spot, zone.Index, false, true);
+            UnitId site = api.SpawnUnitForPlayer(BuildingIds.Blueprint, spot, zone.Index, false, false);
             if (!site.IsValid || site.IsDead)
                 continue;
 

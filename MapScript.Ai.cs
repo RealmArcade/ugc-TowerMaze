@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Realm.MapAPI;
 
@@ -6,30 +7,68 @@ namespace Realm.Maps;
 
 public partial class MapScript
 {
-    private const float AiDraftDelay = 1f;
+    private const float AiThinkInterval = 0.75f;
 
-    private const float AiSpendInterval = 2.5f;
+    private const float AiBookSeconds = 4f;
 
-    private const float AiEasyFoodDelay = 60f;
-
-    private const float AiMediumFoodDelay = 30f;
-
-    private const float AiHardFoodDelay = 15f;
+    private const float AiVerifySeconds = 1.5f;
 
     private const float AiSoldierSpacing = 2.5f;
 
     private const int AiSpotTries = 24;
 
-    private const int AiSpellMinTargets = 3;
+    private const int AiSpellMinTargets = 2;
 
     private const float AiPileRadius = 4f;
 
     private const float AiFervorRadius = 7f;
 
-    private const float AiSpellManaShare = 0.02f;
-
     private const int AiMaxRerolls = 2;
 
+    private const int AiRichRerolls = 6;
+
+    private const float AiRichGold = 300f;
+
+    private const int AiSellFloor = 3;
+
+    private const int AiMergeFloor = 3;
+
+    private const float AiSwapChance = 0.35f;
+
+    private const float AiMergeChance = 0.5f;
+
+    private const float AiSmiteReach = 20f;
+
+    private const float AiBrokeGold = 20f;
+
+    private const float AiShrineSaveSeconds = 240f;
+
+    private static readonly string[] ShrineCards =
+    {
+        AbilityIds.ShrineChainsOfTheDeep,
+        AbilityIds.ShrineGraveweight,
+        AbilityIds.ShrineEmberfall,
+        AbilityIds.ShrineSunder,
+        AbilityIds.ShrineFervor,
+        AbilityIds.ShrineUnmake,
+        AbilityIds.ShrineSpur,
+        AbilityIds.ShrineVeil,
+        AbilityIds.ShrineLengthenTheRoad,
+        AbilityIds.ShrineHoldTheGate,
+    };
+
+    private sealed class AiCast
+    {
+        public string Spell = string.Empty;
+        public Vector3 Point;
+
+        public UnitId Target = UnitId.Invalid;
+        public bool Cast;
+    }
+
+    // The ladder runs a seated computer through the same buttons a player has: draft, reroll, buy food, the spell book,
+    // every shrine spell, smite, merge, swap and sell. Each step is attempted every think, so a bot that can afford
+    // something always spends it.
     private void UpdateAi(IGameAPI api, float delta)
     {
         foreach (ZoneState zone in _zones)
@@ -39,151 +78,554 @@ public partial class MapScript
 
             PlayerId player = api.GetPlayer(zone.Index);
             if (!player.IsComputer)
-            {
-                zone.AiFoodDelay = -1f;
                 continue;
-            }
 
             zone.AiSpendTimer -= delta;
-            if (zone.AiSpendTimer <= 0f)
-            {
-                zone.AiSpendTimer = AiSpendInterval;
-                RunAiWood(api, zone);
-                RunAiSmite(api, zone);
-                RunAiShrine(api, zone);
-            }
-
-            if (FreeFood(api, zone.Index) <= 0)
-            {
-                zone.AiFoodDelay = -1f;
+            if (zone.AiSpendTimer > 0f)
                 continue;
-            }
+            zone.AiSpendTimer = AiThinkInterval;
 
-            if (zone.AiFoodDelay < 0f)
-            {
-                zone.AiFoodDelay = AiFoodDelay(player.BotDifficulty);
-                continue;
-            }
-
-            zone.AiFoodDelay -= delta;
-            if (zone.AiFoodDelay > 0f)
+            if (RunAiSpellBook(api, zone))
                 continue;
 
-            zone.AiTimer -= delta;
-            if (zone.AiTimer > 0f)
+            if (RunAiSpell(api, zone))
                 continue;
 
-            zone.AiTimer = AiDraftDelay;
-            TryAiDraft(api, zone);
+            if (RunAiDraft(api, zone))
+                continue;
+
+            if (RunAiBuyFood(api, zone, player))
+                continue;
+
+            if (RunAiSell(api, zone, player))
+                continue;
+
+            if (RunAiMerge(api, zone))
+                continue;
+
+            if (RunAiSwap(api, zone))
+                continue;
         }
     }
 
-    private static float AiFoodDelay(LobbyBotDifficulty difficulty)
+    private static void AiActed(ZoneState zone, IGameAPI api) => zone.AiLastActionAt = api.GameElapsedTime;
+
+    // The spell book holds the avatar still while it is open, so the bot opens it, casts the one spell it picked, then
+    // closes it again. The cast is checked against the ability cooldown the host reports.
+    private bool RunAiSpellBook(IGameAPI api, ZoneState zone)
     {
-        return difficulty switch
+        UnitId builder = zone.Builder;
+        float now = api.GameElapsedTime;
+
+        if (builder.IsDead)
         {
-            LobbyBotDifficulty.Easy => AiEasyFoodDelay,
-            LobbyBotDifficulty.Medium => AiMediumFoodDelay,
-            _ => AiHardFoodDelay
-        };
+            zone.AiPending = null;
+            return false;
+        }
+
+        if (!zone.SpellBookOpen)
+        {
+            // The open card never reached the map, so the chosen spell is dropped and the next one is tried later.
+            if (zone.AiPending != null)
+            {
+                zone.AiPending = null;
+                zone.AiMisses++;
+            }
+
+            return false;
+        }
+
+        if (zone.AiPending is { Cast: false } pending)
+        {
+            pending.Cast = true;
+            api.CastAbility(builder, pending.Spell, pending.Point, pending.Target);
+            ApplyShrineCost(api, builder, pending.Spell);
+
+            if (pending.Spell == AbilityIds.ShrineSmite)
+            {
+                zone.AiSmites++;
+                zone.AiSmiteAt = now + 45f;
+            }
+            else
+            {
+                zone.AiSpells++;
+                zone.AiLastSpellAt = now;
+                string name = ShrineName(pending.Spell);
+                zone.AiSpellUse[name] = zone.AiSpellUse.TryGetValue(name, out int used) ? used + 1 : 1;
+            }
+
+            zone.AiBookUntil = now;
+            AiActed(zone, api);
+            return true;
+        }
+
+        if (now >= zone.AiBookUntil)
+        {
+            zone.AiPending = null;
+            api.CastAbility(builder, AbilityIds.SpellBookClose, builder.Position);
+            AiActed(zone, api);
+        }
+
+        return true;
     }
 
-    private void RunAiWood(IGameAPI api, ZoneState zone)
+    // A script cast skips the host's own price, so the busy bot pays what a player pays: the mana on the card and its
+    // cooldown. Without that it would cast every think for free.
+    private static void ApplyShrineCost(IGameAPI api, UnitId builder, string spell)
     {
-        PlayerId player = api.GetPlayer(zone.Index);
-        if (FreeFood(api, zone.Index) > 0 || player.Wood < FoodWoodCost(zone))
+        if (spell == AbilityIds.ShrineSmite || builder.IsDead)
             return;
 
-        if (!HasFreeSpot(zone))
-            return;
+        float cost = ShrineManaCost(spell);
+        if (cost > 0f)
+            api.SetUnitMana(builder, MathF.Max(0f, builder.Mana - cost));
 
-        HandleBuyFood(api, zone.Builder);
+        float cooldown = ShrineCooldown(spell);
+        if (cooldown > 0f)
+            api.SetAbilityCooldown(builder, spell, cooldown);
     }
 
-    private bool HasFreeSpot(ZoneState zone)
+    private static float ShrineCooldown(string spell) => spell switch
     {
-        if (!HasRoad(zone.Zone))
+        AbilityIds.ShrineChainsOfTheDeep => 14f,
+        AbilityIds.ShrineGraveweight => 16f,
+        AbilityIds.ShrineEmberfall => 18f,
+        AbilityIds.ShrineFervor => 18f,
+        AbilityIds.ShrineSpur => 18f,
+        AbilityIds.ShrineSunder => 20f,
+        AbilityIds.ShrineUnmake => 20f,
+        AbilityIds.ShrineVeil => 40f,
+        AbilityIds.ShrineLengthenTheRoad => 45f,
+        AbilityIds.ShrineHoldTheGate => 90f,
+        _ => 0f,
+    };
+
+    // Picks one affordable spell with a target on the board, opens the book, and leaves the cast for the next think.
+    private bool RunAiSpell(IGameAPI api, ZoneState zone)
+    {
+        UnitId builder = zone.Builder;
+        if (builder.IsDead || builder.MaxMana <= 0f || zone.SpellBookOpen)
             return false;
 
-        foreach (Vector2 pad in _roads[zone.Zone].Pads)
+        var candidates = new List<AiCast>(8);
+
+        if (TryFindSmiteTarget(api, zone, out Vector3 bossPoint, out UnitId bossCopy))
+            candidates.Add(new AiCast { Spell = AbilityIds.ShrineSmite, Point = bossPoint, Target = bossCopy });
+
+        if (TryFindPile(api, zone, defence: true, out Vector3 defence, out int crowd, out bool atExit)
+            && crowd >= AiSpellMinTargets)
         {
-            if (!Occupied(zone.Index, pad))
+            Consider(api, builder, candidates, AbilityIds.ShrineEmberfall, defence);
+            Consider(api, builder, candidates, AbilityIds.ShrineChainsOfTheDeep, defence);
+            Consider(api, builder, candidates, AbilityIds.ShrineGraveweight, defence);
+            Consider(api, builder, candidates, AbilityIds.ShrineSunder, defence);
+            Consider(api, builder, candidates, AbilityIds.ShrineUnmake, defence);
+
+            Consider(api, builder, candidates, AbilityIds.ShrineLengthenTheRoad, defence);
+            if (SoldiersNear(zone, defence) >= 1)
+                Consider(api, builder, candidates, AbilityIds.ShrineFervor, defence);
+            if (atExit)
+                Consider(api, builder, candidates, AbilityIds.ShrineHoldTheGate, defence);
+        }
+
+        if (TryFindPile(api, zone, defence: false, out Vector3 attack, out int wave, out bool waveAtExit)
+            && wave >= AiSpellMinTargets)
+        {
+            Consider(api, builder, candidates, AbilityIds.ShrineSpur, attack);
+            Consider(api, builder, candidates, AbilityIds.ShrineVeil, attack);
+            _ = waveAtExit;
+        }
+
+        if (candidates.Count == 0)
+            return false;
+
+        // Every bot learns a different part of the spell book first, so the seats together cover all ten cards
+        // instead of all buying the same cheap ones. A card this bot has never cast still comes before a known one.
+        int share = zone.Zone % 3;
+        var mine = new List<AiCast>(4);
+        var others = new List<AiCast>(4);
+        foreach (AiCast candidate in candidates)
+        {
+            if (candidate.Spell == AbilityIds.ShrineSmite)
+                continue;
+
+            string name = ShrineName(candidate.Spell);
+            if (zone.AiSpellUse.ContainsKey(name))
+                continue;
+
+            if (ShrineCardIndex(candidate.Spell) % 3 == share)
+                mine.Add(candidate);
+            else
+                others.Add(candidate);
+        }
+
+        bool smiteReady = candidates[0].Spell == AbilityIds.ShrineSmite;
+
+        // With a card of its own still uncast, the bot keeps its mana for it. After a long wait it spends anyway so
+        // it can never go quiet.
+        if (!smiteReady && mine.Count == 0 && HasUnseenShrine(zone)
+            && api.GameElapsedTime - zone.AiLastSpellAt < AiShrineSaveSeconds)
+            return false;
+
+        List<AiCast> pool = mine.Count > 0 ? mine : others.Count > 0 ? others : candidates;
+        zone.AiPending = pool[api.RandomInt(0, pool.Count - 1)];
+        zone.AiBookUntil = api.GameElapsedTime + AiBookSeconds;
+        api.CastAbility(builder, AbilityIds.SpellBook, builder.Position);
+        AiActed(zone, api);
+        return true;
+    }
+
+    private static void Consider(IGameAPI api, UnitId builder, List<AiCast> candidates, string spell, Vector3 point)
+    {
+        if (api.GetAbilityCooldown(builder, spell) > 0f)
+            return;
+
+        if (builder.Mana < ShrineManaCost(spell) + 1f)
+            return;
+
+        candidates.Add(new AiCast { Spell = spell, Point = point });
+    }
+
+    private static int ShrineCardIndex(string spell)
+    {
+        for (int index = 0; index < ShrineCards.Length; index++)
+        {
+            if (ShrineCards[index] == spell)
+                return index;
+        }
+
+        return -1;
+    }
+
+    private static bool HasUnseenShrine(ZoneState zone)
+    {
+        foreach (string card in ShrineCards)
+        {
+            if (!zone.AiSpellUse.ContainsKey(ShrineName(card)))
                 return true;
         }
 
         return false;
     }
 
-    private void RunAiSmite(IGameAPI api, ZoneState zone)
+    private static string ShrineName(string spell) =>
+        spell.StartsWith("ability/shrine_", StringComparison.Ordinal) ? spell[15..] : spell;
+
+    private static int ShrineManaCost(string spell) => spell switch
     {
-        if (!_boss.Alive || _boss.PoolMax <= 0f || _boss.Pool > _boss.PoolMax * 0.15f)
-            return;
+        AbilityIds.ShrineChainsOfTheDeep => 30,
+        AbilityIds.ShrineGraveweight => 60,
+        AbilityIds.ShrineEmberfall => 90,
+        AbilityIds.ShrineSunder => 120,
+        AbilityIds.ShrineFervor => 150,
+        AbilityIds.ShrineUnmake => 180,
+        AbilityIds.ShrineSpur => 210,
+        AbilityIds.ShrineVeil => 240,
+        AbilityIds.ShrineLengthenTheRoad => 270,
+        AbilityIds.ShrineHoldTheGate => 300,
+        _ => 0,
+    };
+
+    private bool TryFindSmiteTarget(IGameAPI api, ZoneState zone, out Vector3 point, out UnitId copy)
+    {
+        point = default;
+        copy = UnitId.Invalid;
+
+        if (!_boss.Alive || _boss.PoolMax <= 0f)
+            return false;
+
+        // A smite only executes below a sixth of the pool, but the card is worth trying once whenever a boss walks
+        // near the avatar: a bot that never presses it never learns that it exists.
+        bool execute = _boss.Pool <= _boss.PoolMax * 0.15f;
+        if (!execute && api.GameElapsedTime < zone.AiSmiteAt)
+            return false;
 
         UnitId builder = zone.Builder;
-        if (builder.IsDead || api.GetAbilityCooldown(builder, MapContent.SmiteAbility) > 0f)
-            return;
+        if (builder.IsDead || api.GetAbilityCooldown(builder, AbilityIds.ShrineSmite) > 0f)
+            return false;
 
-        foreach (UnitId copy in _boss.Copies)
+        foreach (UnitId candidate in _boss.Copies)
         {
-            if (copy.IsDead)
+            if (candidate.IsDead)
+                continue;
+            if (Vector3.Distance(candidate.Position, builder.Position) > AiSmiteReach)
                 continue;
 
-            api.CastAbility(builder, MapContent.SmiteAbility, copy.Position);
-            return;
+            point = candidate.Position;
+            copy = candidate;
+            return true;
         }
+
+        return false;
     }
 
-    private void RunAiShrine(IGameAPI api, ZoneState zone)
+    // One open draft at a time: take the blueprint the bot placed (or the one the engine's own opponent left), then
+    // pick the best of its three cards. A blueprint that stays standing still is resolved by hand so the bot cannot
+    // stall if the host refuses the card.
+    private bool RunAiDraft(IGameAPI api, ZoneState zone)
     {
-        UnitId builder = zone.Builder;
-        if (builder.IsDead || builder.MaxMana <= 0f || builder.Mana < builder.MaxMana * AiSpellManaShare)
-            return;
+        PlayerId player = api.GetPlayer(zone.Index);
+        float now = api.GameElapsedTime;
 
-        if (zone.Lives <= StartingLives * 0.4f
-            && TryFindPile(api, zone, defence: true, out Vector3 _, out int _, out bool defenderAtExit)
-            && defenderAtExit
-            && TryCastShrineSpell(api, zone, "ability/shrine_hold_the_gate", _roads[zone.Zone].Builder))
-            return;
-
-        if (TryFindPile(api, zone, defence: true, out Vector3 point, out int crowd, out _)
-            && crowd >= AiSpellMinTargets)
+        BlueprintState? blueprint = FirstBlueprintOf(zone);
+        if (blueprint == null)
         {
-            if (crowd >= AiSpellMinTargets + 1 && TryCastShrineSpell(api, zone, "ability/shrine_emberfall", point))
-                return;
-            if (TryCastShrineSpell(api, zone, "ability/shrine_chains_of_the_deep", point))
-                return;
-            if (TryCastShrineSpell(api, zone, "ability/shrine_graveweight", point))
-                return;
-            if (TryCastShrineSpell(api, zone, "ability/shrine_sunder", point))
-                return;
-            if (SoldiersNear(zone, point) >= 2 && TryCastShrineSpell(api, zone, "ability/shrine_fervor", point))
-                return;
-            if (crowd >= AiSpellMinTargets + 2 && TryCastShrineSpell(api, zone, "ability/shrine_lengthen_the_road", point))
-                return;
+            if (FreeFood(api, zone.Index) <= 0 || player.Gold < TowerGoldPrice)
+                return false;
+            if (!TryPickBuildSpot(api, zone, out Vector2 spot))
+                return false;
 
-            return;
+            UnitId site = api.SpawnUnitForPlayer(BuildingIds.Blueprint, spot, zone.Index, false, false);
+            if (!site.IsValid || site.IsDead)
+                return false;
+
+            blueprint = EnsureBlueprint(api, site);
+            if (blueprint == null)
+                return false;
+
+            zone.AiBlueprintAt = now;
         }
 
-        if (TryFindPile(api, zone, defence: false, out Vector3 attackPoint, out int wave, out bool waveAtExit)
-            && wave >= AiSpellMinTargets)
+        if (zone.AiBlueprintAt <= 0f)
+            zone.AiBlueprintAt = now;
+
+        if (blueprint.Options.Count == 0)
+            return false;
+
+        bool stale = now - zone.AiBlueprintAt >= AiVerifySeconds * 2f;
+        if (FreeFood(api, zone.Index) <= 0 || player.Gold < TowerGoldPrice)
+            return false;
+
+        int soldier = BestSoldierOption(zone, blueprint);
+        int rerollCap = player.Gold >= AiRichGold ? AiRichRerolls : AiMaxRerolls;
+        bool poor = SoldierFitScore(zone, soldier) <= 0;
+        bool rich = player.Gold >= AiRichGold;
+        if ((poor || rich)
+            && blueprint.Rerolls < rerollCap
+            && blueprint.Cursor < blueprint.Deck.Count
+            && player.Gold >= RerollGoldCost + TowerGoldPrice)
         {
-            if (waveAtExit && TryCastShrineSpell(api, zone, "ability/shrine_veil", attackPoint))
-                return;
-
-            TryCastShrineSpell(api, zone, "ability/shrine_spur", attackPoint);
+            blueprint.Rerolls++;
+            zone.AiRerolls++;
+            zone.AiBlueprintAt = now;
+            api.CastAbility(blueprint.Unit, AbilityIds.RerollTowers, blueprint.Unit.Position);
+            AiActed(zone, api);
+            return true;
         }
-    }
 
-    private bool TryCastShrineSpell(IGameAPI api, ZoneState zone, string spellId, Vector3 point)
-    {
-        UnitId builder = zone.Builder;
-        if (builder.IsDead || builder.TemplateID != "unit/builder_avatar")
-            return false;
-        if (api.GetAbilityCooldown(builder, spellId) > 0f)
-            return false;
+        zone.AiBlueprintAt = now;
+        zone.AiDrafts++;
 
-        api.CastAbility(builder, spellId, point);
+        if (stale)
+        {
+            zone.AiFallbacks++;
+            HandleSoldierCard(api, blueprint.Unit, MapContent.SoldierCards[soldier]);
+            AiActed(zone, api);
+            return true;
+        }
+
+        api.CastAbility(blueprint.Unit, MapContent.SoldierCards[soldier], blueprint.Unit.Position);
+        AiActed(zone, api);
         return true;
+    }
+
+    private BlueprintState? FirstBlueprintOf(ZoneState zone)
+    {
+        foreach (BlueprintState blueprint in _blueprints)
+        {
+            if (blueprint.Owner == zone.Index && !blueprint.Unit.IsDead)
+                return blueprint;
+        }
+
+        return null;
+    }
+
+    // Wood has one sink in this map, so the bot buys food as soon as it can pay and has somewhere to build. The
+    // purchase is the avatar's own card; a refused card is retried through the map handler.
+    private bool RunAiBuyFood(IGameAPI api, ZoneState zone, PlayerId player)
+    {
+        if (AtMaxFood(api, zone.Index))
+            return false;
+
+        float now = api.GameElapsedTime;
+
+        if (zone.AiFoodCap >= 0 && now - zone.AiFoodTriedAt >= AiVerifySeconds)
+        {
+            bool bought = player.GetMaxPopulation() > zone.AiFoodCap;
+            zone.AiFoodCap = -1;
+            if (!bought)
+            {
+                zone.AiFallbacks++;
+                HandleBuyFood(api, zone.Builder);
+                AiActed(zone, api);
+                return true;
+            }
+        }
+
+        if (zone.SpellBookOpen || zone.Builder.IsDead)
+            return false;
+
+        float cost = FoodWoodCost(zone);
+        if (player.Wood < cost)
+            return false;
+
+        int free = FreeFood(api, zone.Index);
+        bool room = HasFreeSpot(zone);
+        if (!room)
+            return false;
+
+        if (free >= 2 && player.Wood < cost * 2f)
+            return false;
+
+        zone.AiFoodCap = player.GetMaxPopulation();
+        zone.AiFoodTriedAt = now;
+        zone.AiFoodBuys++;
+        api.CastAbility(zone.Builder, AbilityIds.BuyFood, zone.Builder.Position);
+        AiActed(zone, api);
+        return true;
+    }
+
+    // Selling is the way out of a full maze or an empty purse: the tower is destroyed, its food comes back and the
+    // bot can draft again.
+    private bool RunAiSell(IGameAPI api, ZoneState zone, PlayerId player)
+    {
+        float now = api.GameElapsedTime;
+        if (now < zone.AiSellAt)
+            return false;
+
+        if (TowersOf(zone) <= AiSellFloor)
+            return false;
+
+        bool full = !HasFreeSpot(zone);
+        bool starved = FreeFood(api, zone.Index) <= 0 && player.Wood < FoodWoodCost(zone);
+        bool broke = starved && player.Gold < AiBrokeGold;
+        bool rich = starved && player.Gold >= AiRichGold;
+        if (!full && !broke && !rich)
+            return false;
+        if (!full && TowersOf(zone) <= AiSellFloor + 1)
+            return false;
+
+        SoldierState? victim = CheapestTowerOf(zone);
+        if (victim == null)
+            return false;
+
+        zone.AiSellAt = now + 20f;
+        zone.AiSells++;
+        api.CastAbility(victim.Unit, AbilityIds.SellTower, victim.Unit.Position);
+        AiActed(zone, api);
+        return true;
+    }
+
+    private bool RunAiMerge(IGameAPI api, ZoneState zone)
+    {
+        float now = api.GameElapsedTime;
+        if (now < zone.AiMergeAt)
+            return false;
+        zone.AiMergeAt = now + 8f;
+
+        if (TowersOf(zone) < AiMergeFloor)
+            return false;
+        if (api.RandomInt(0, 99) >= (int)(AiMergeChance * 100f))
+            return false;
+
+        SoldierState? source = null;
+        SoldierState? target = null;
+        foreach (SoldierState first in _soldiers)
+        {
+            if (!IsLiveTower(zone, first) || UnitLevel(first.Unit) >= MaxHeroLevel)
+                continue;
+
+            foreach (SoldierState second in _soldiers)
+            {
+                if (second == first || !IsLiveTower(zone, second))
+                    continue;
+                if (second.Unit.TemplateID != first.Unit.TemplateID)
+                    continue;
+                if (UnitLevel(second.Unit) != UnitLevel(first.Unit))
+                    continue;
+
+                source = first;
+                target = second;
+                break;
+            }
+
+            if (source != null)
+                break;
+        }
+
+        if (source == null || target == null)
+            return false;
+
+        zone.AiMerges++;
+        HandleMergeUnits(api, source.Unit, target.Unit);
+        AiActed(zone, api);
+        return true;
+    }
+
+    private bool RunAiSwap(IGameAPI api, ZoneState zone)
+    {
+        float now = api.GameElapsedTime;
+        if (now < zone.SwapReadyAt || now < zone.AiSwapAt)
+            return false;
+        if (TowersOf(zone) < 2)
+            return false;
+        if (api.RandomInt(0, 99) >= (int)(AiSwapChance * 100f))
+            return false;
+
+        SoldierState? first = null;
+        SoldierState? second = null;
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (!IsLiveTower(zone, soldier))
+                continue;
+
+            if (first == null)
+            {
+                first = soldier;
+                continue;
+            }
+
+            second = soldier;
+            break;
+        }
+
+        if (first == null || second == null)
+            return false;
+
+        zone.AiSwapAt = now + 20f;
+        zone.AiSwaps++;
+        HandleSwapSoldiers(api, first.Unit, second.Unit);
+        AiActed(zone, api);
+        return true;
+    }
+
+    private static bool IsLiveTower(ZoneState zone, SoldierState soldier) =>
+        soldier.Owner == zone.Index && soldier.Active && !soldier.Unit.IsDead;
+
+    private int TowersOf(ZoneState zone)
+    {
+        int count = 0;
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (IsLiveTower(zone, soldier))
+                count++;
+        }
+
+        return count;
+    }
+
+    private SoldierState? CheapestTowerOf(ZoneState zone)
+    {
+        SoldierState? best = null;
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (!IsLiveTower(zone, soldier))
+                continue;
+            if (best == null || soldier.PaidGold < best.PaidGold)
+                best = soldier;
+        }
+
+        return best;
     }
 
     private bool TryFindPile(IGameAPI api, ZoneState zone, bool defence, out Vector3 point, out int crowd, out bool atExit)
@@ -238,50 +680,13 @@ public partial class MapScript
         int count = 0;
         foreach (SoldierState soldier in _soldiers)
         {
-            if (soldier.Owner != zone.Index || !soldier.Active || soldier.Unit.IsDead)
+            if (!IsLiveTower(zone, soldier))
                 continue;
             if (Vector3.DistanceSquared(soldier.Unit.Position, point) <= AiFervorRadius * AiFervorRadius)
                 count++;
         }
 
         return count;
-    }
-
-    private void TryAiDraft(IGameAPI api, ZoneState zone)
-    {
-        if (FreeFood(api, zone.Index) <= 0)
-            return;
-
-        if (api.GetPlayer(zone.Index).Gold < TowerGoldPrice)
-            return;
-
-        if (!TryPickBuildSpot(api, zone, out Vector2 spot))
-            return;
-
-        UnitId site = api.SpawnUnitForPlayer(MapContent.BlueprintBuildingId, spot, zone.Index, false, true);
-        if (!site.IsValid || site.IsDead)
-            return;
-
-        BlueprintState? blueprint = EnsureBlueprint(api, site);
-        if (blueprint == null)
-            return;
-
-        if (blueprint.Options.Count == 0)
-            return;
-
-        int soldier = BestSoldierOption(zone, blueprint);
-        if (SoldierFitScore(zone, soldier) == 0
-            && zone.SoldiersBuilt > 0
-            && blueprint.Rerolls < AiMaxRerolls
-            && blueprint.Cursor < blueprint.Deck.Count
-            && api.GetPlayer(zone.Index).Gold >= RerollGoldCost + TowerGoldPrice)
-        {
-            blueprint.Rerolls++;
-            HandleSoldierReroll(api, site);
-            soldier = BestSoldierOption(zone, blueprint);
-        }
-
-        HandleSoldierCard(api, site, MapContent.SoldierCards[soldier]);
     }
 
     private int BestSoldierOption(ZoneState zone, BlueprintState blueprint)
@@ -353,6 +758,20 @@ public partial class MapScript
 
             spot = candidate;
             return true;
+        }
+
+        return false;
+    }
+
+    private bool HasFreeSpot(ZoneState zone)
+    {
+        if (!HasRoad(zone.Zone))
+            return false;
+
+        foreach (Vector2 pad in _roads[zone.Zone].Pads)
+        {
+            if (!Occupied(zone.Index, pad))
+                return true;
         }
 
         return false;

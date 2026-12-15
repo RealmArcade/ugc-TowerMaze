@@ -145,8 +145,6 @@ public sealed class SoldierDef
 
 public static class MapContent
 {
-    public const string AbilityStatSource = "tm_sigil";
-
     public static readonly SoldierDef[] Soldiers =
     {
         new("grunt_shieldwall", "Grunt Shieldwall", Faction.Orc, CreepPassive.ShieldWall, TowerAbility.Marked,
@@ -224,27 +222,17 @@ public static class MapContent
 
     public static readonly string[] ShrineSpells =
     {
-        "ability/shrine_chains_of_the_deep",
-        "ability/shrine_graveweight",
-        "ability/shrine_emberfall",
-        "ability/shrine_sunder",
-        "ability/shrine_fervor",
-        "ability/shrine_unmake",
-        "ability/shrine_spur",
-        "ability/shrine_veil",
-        "ability/shrine_lengthen_the_road",
-        "ability/shrine_hold_the_gate",
+        AbilityIds.ShrineChainsOfTheDeep,
+        AbilityIds.ShrineGraveweight,
+        AbilityIds.ShrineEmberfall,
+        AbilityIds.ShrineSunder,
+        AbilityIds.ShrineFervor,
+        AbilityIds.ShrineUnmake,
+        AbilityIds.ShrineSpur,
+        AbilityIds.ShrineVeil,
+        AbilityIds.ShrineLengthenTheRoad,
+        AbilityIds.ShrineHoldTheGate,
     };
-
-    public const string SpellBookAbility = "ability/spell_book";
-
-    public const string BuildBlueprintAbility = "ability/build_blueprint";
-
-    public const string SpellBookCloseAbility = "ability/spell_book_close";
-
-    public const string SmiteAbility = "ability/shrine_smite";
-
-    public const string BlueprintBuildingId = "building/blueprint";
 
     public static readonly string[] SoldierCards = BuildSoldierCards();
 
@@ -283,13 +271,4 @@ public static class MapContent
         return -1;
     }
 
-    public const string RerollSoldiersAbility = "ability/reroll_towers";
-
-    public const string SwapSoldiersAbility = "ability/swap_towers";
-
-    public const string MergeUnitsAbility = "ability/merge_units";
-
-    public const string SellTowerAbility = "ability/sell_tower";
-
-    public const string BuilderUnitId = "unit/builder_avatar";
 }

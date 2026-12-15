@@ -66,7 +66,8 @@ public partial class MapScript
             }
 
             SoldierState? soldier = SoldierOnPad(zone, platform[zone.SpawnPad]);
-            if (soldier == null || zone.SpawnCopy >= UnitLevel(soldier.Unit))
+            // The tower's level raises the clone's stats, never the number of clones: one pad sends one clone.
+            if (soldier == null || zone.SpawnCopy >= 1)
             {
                 zone.SpawnPad++;
                 zone.SpawnCopy = 0;
@@ -157,9 +158,7 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_army", zone.Index.ToString());
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         _spawnedAs[unit] = def.UnitId;
-
-        if (soldier.RecipeTier > 0)
-            SetSignature(api, unit, true);
+        MakeHarmless(api, unit);
 
         api.IssueMoveOrder(unit, StepPoint(target, 0));
         zone.Sent++;
@@ -313,22 +312,23 @@ public partial class MapScript
     private void UpdateCreeps(IGameAPI api, float delta)
     {
         float now = api.GameElapsedTime;
-        for (int index = _creeps.Count - 1; index >= 0; index--)
+
+        CreepState[] creeps = _creeps.ToArray();
+        foreach (CreepState creep in creeps)
         {
-            CreepState creep = _creeps[index];
+            if (!_creeps.Contains(creep))
+                continue;
+
             if (creep.Unit.IsDead)
             {
-                _creeps.RemoveAt(index);
+                _creeps.Remove(creep);
                 continue;
             }
 
-            // A creep is spawned from the child-side proxy player but carries the zone player as its owner, so an
-            // owner who runs a maze that is no longer there (an eliminated seat that still counts as active) or a
-            // creep left in a zone without a road would index a maze that does not exist.
             ZoneState? home = ZoneByIndex(creep.Owner);
             if (home != null && home.Eliminated)
             {
-                _creeps.RemoveAt(index);
+                _creeps.Remove(creep);
                 if (!creep.IsBoss)
                     creep.Unit.Destroy(false, false);
                 continue;
@@ -338,7 +338,7 @@ public partial class MapScript
             {
                 if (home == null || home.Eliminated)
                 {
-                    _creeps.RemoveAt(index);
+                    _creeps.Remove(creep);
                     if (!creep.IsBoss)
                         creep.Unit.Destroy(false, false);
                     continue;
@@ -390,8 +390,6 @@ public partial class MapScript
         ZoneState? defender = ZoneByZone(creep.Zone);
         float now = api.GameElapsedTime;
 
-        // Once a maze is eliminated its road still exists, but nothing may leak into it or be handed on to its
-        // teammates, so the creep is dropped instead of jumping zones that are no longer in play.
         if (defender == null || defender.Eliminated)
         {
             if (creep.IsBoss)
@@ -533,7 +531,6 @@ public partial class MapScript
                 continue;
 
             eliminatedAny = true;
-            api.BroadcastMessage("TMPELIM pre zone=" + zone.Zone + " traits=" + zone.Traits.Length + " deck=" + _soldierDeck.Count + " copies=" + _boss.Copies.Count + " creeps=" + _creeps.Count + " soldiers=" + _soldiers.Count + " blueprints=" + _blueprints.Count);
             zone.Eliminated = true;
 
             ApplySpellBookState(api, zone, false);
@@ -563,21 +560,15 @@ public partial class MapScript
 
             api.TriggerPlayerDefeat(zone.Index, "Your maze was overrun.");
             api.BroadcastMessage(api.GetPlayerName(zone.Index) + " has been overrun.");
-            api.BroadcastMessage("TMPELIM post zone=" + zone.Zone + " creeps=" + _creeps.Count + " soldiers=" + _soldiers.Count + " blueprints=" + _blueprints.Count + " zones=" + _zones.Count);
         }
 
         if (!eliminatedAny)
             return;
 
-        api.BroadcastMessage("TMPELIM recompute");
         RecomputeTargets();
-        api.BroadcastMessage("TMPELIM leaderboard");
         RefreshLeaderboard(api);
-        api.BroadcastMessage("TMPELIM victory");
         CheckVictory(api);
-        api.BroadcastMessage("TMPELIM publish");
         PublishDiagnosticsNow(api);
-        api.BroadcastMessage("TMPELIM done");
     }
 
     private void CheckVictory(IGameAPI api)
@@ -636,15 +627,7 @@ public partial class MapScript
 
         int soldierIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
 
-        float pool = 0f;
-        foreach (CreepState creep in _creeps)
-        {
-            if (creep.Unit.IsDead)
-                continue;
-            pool += creep.Unit.MaxHealth;
-        }
-
-        pool = Math.Max(pool, 500f);
+        float pool = Math.Max(NextWaveHealth(api, zone.Zone), BossMinHealth);
 
         _boss.Alive = true;
         _boss.Pool = pool;
@@ -674,6 +657,9 @@ public partial class MapScript
 
         api.SetUnitName(unit, "Boss: " + creep.Name);
         api.SetUnitScale(unit, BossScale);
+        MakeHarmless(api, unit);
+
+        api.AddStatModifier(unit, "MaxHp", false, pool - unit.MaxHealth, BossPoolSource);
         api.SetUnitMaxHealth(unit, pool);
         api.SetUnitHealth(unit, pool);
         api.SetUnitInvulnerable(unit, false);
@@ -709,7 +695,86 @@ public partial class MapScript
         }
 
         if (_boss.Copies.Count == 0)
-            _boss.Alive = false;
+        {
+            KillBoss(api, UnitId.Invalid);
+            return;
+        }
+
+        SyncBossHealth(api);
+    }
+
+    private void SyncBossHealth(IGameAPI api)
+    {
+        foreach (UnitId copy in _boss.Copies)
+        {
+            if (copy.IsDead)
+                continue;
+
+            if (MathF.Abs(copy.MaxHealth - _boss.PoolMax) > 0.5f)
+                api.SetUnitMaxHealth(copy, _boss.PoolMax);
+
+            if (MathF.Abs(copy.Health - _boss.Pool) > 0.5f)
+                api.SetUnitHealth(copy, _boss.Pool);
+        }
+    }
+
+    private static void MakeHarmless(IGameAPI api, UnitId unit)
+    {
+        float damage = unit.Damage;
+        if (damage > 0f)
+            api.AddStatModifier(unit, "Attack", false, -damage, HarmlessSource);
+
+        api.SetUnitDamage(unit, 0f);
+        api.EnableUnitAutoCombat(unit, false);
+    }
+
+    private float NextWaveHealth(IGameAPI api, int probeZone)
+    {
+        float total = 0f;
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated || !HasRoad(zone.Zone))
+                continue;
+
+            foreach (Vector2[] platform in _roads[zone.Zone].Platforms)
+            {
+                foreach (Vector2 pad in platform)
+                {
+                    SoldierState? soldier = SoldierOnPad(zone, pad);
+                    if (soldier == null)
+                        continue;
+
+                    int level = UnitLevel(soldier.Unit);
+                    total += CreepMaxHealth(api, soldier.Def.UnitId, level, probeZone);
+                }
+            }
+        }
+
+        return total;
+    }
+
+    private float CreepMaxHealth(IGameAPI api, string unitId, int level, int probeZone)
+    {
+        string key = unitId + "#" + level;
+        if (_creepHealthCache.TryGetValue(key, out float known))
+            return known;
+
+        if (_bossPlayer < 0)
+            return 0f;
+
+        Vector3 start = SpawnPoint(probeZone);
+        UnitId probe = api.SpawnUnitForPlayer(unitId, new Vector2(start.X, start.Z), _bossPlayer, false, true);
+        if (probe.IsDead)
+            return 0f;
+
+        api.SetUnitLevel(probe, level);
+        float health = probe.MaxHealth;
+        probe.Destroy(false, false);
+
+        if (health > 0f)
+            _creepHealthCache[key] = health;
+
+        return health;
     }
 
     private UnitId BossCopyOf(UnitId unit)
@@ -738,25 +803,38 @@ public partial class MapScript
             _diagBossTowerHits++;
 
         _boss.Pool = Math.Max(0f, _boss.Pool - damage);
-        ZoneState? owner = ZoneOfPlayer(attacker.Player);
 
         if (_boss.Pool > 0f)
         {
             foreach (UnitId other in _boss.Copies)
             {
-                if (other.IsDead)
+                if (other == copy || other.IsDead)
                     continue;
+                api.SetUnitMaxHealth(other, _boss.PoolMax);
                 api.SetUnitHealth(other, _boss.Pool);
             }
             return;
         }
 
+        KillBoss(api, attacker);
+    }
+
+    // The boss stands in four mazes as four copies, and the copies fall together: the loss of any one of them ends the
+    // boss, pays the team that felled that copy, and takes the other three off the board at once.
+    private void KillBoss(IGameAPI api, UnitId killer)
+    {
+        if (!_boss.Alive)
+            return;
+
+        ZoneState? credited = ZoneOfPlayer(killer.Player);
         _boss.Alive = false;
-        _boss.KillerTeam = owner?.Team ?? -1;
-        foreach (UnitId other in _boss.Copies)
+        _boss.Pool = 0f;
+        _boss.KillerTeam = credited?.Team ?? -1;
+
+        foreach (UnitId copy in _boss.Copies)
         {
-            if (!other.IsDead)
-                other.Kill(false, false);
+            if (!copy.IsDead)
+                copy.Kill(false, false);
         }
         _boss.Copies.Clear();
 
