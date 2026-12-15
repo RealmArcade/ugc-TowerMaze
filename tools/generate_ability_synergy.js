@@ -28,7 +28,7 @@ const RECIPE_MARKER = '\r\n\r\nUnlock recipe: ';
 
 // Ability template names normally match their C# enum member. Tithe is the one old display name.
 const ENUM_MEMBER_OVERRIDES = new Map([
-  ['ability/tower_bounty_ledger', 'Ledger'],
+  ['ability/creep_flesh_sculptor_tithe', 'Ledger'],
 ]);
 
 const MAX_VALIDATION_RETRIES = 5000;
@@ -279,7 +279,9 @@ function buildSynergyCSharp(metadata, units, abilityTemplates, recipes, contentS
       const ability = abilityTemplates.get(abilityId);
       const member = ENUM_MEMBER_OVERRIDES.get(abilityId)
         || ability.Name.replace(/[^A-Za-z0-9]/g, '');
-      const isPassive = abilityId.startsWith('ability/creep_');
+      if (creepPassives.has(member) && towerAbilities.has(member))
+        throw new Error('Ability enum member ' + member + ' exists in both CreepPassive and TowerAbility');
+      const isPassive = creepPassives.has(member);
       const enumName = isPassive ? 'CreepPassive' : 'TowerAbility';
       const enumValues = isPassive ? creepPassives : towerAbilities;
       if (!enumValues.has(member))

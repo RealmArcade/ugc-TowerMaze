@@ -69,7 +69,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private const int BossEveryWaves = 5;
 
-    private const float SoldierSwingSeconds = 0.5f;
+    private const float SoldierSwingSeconds = 0.01f;
 
     private const int StrikeTargets = 3;
     private const float StrikeFalloff = 0.55f;
@@ -144,6 +144,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float AiFoodTriedAt;
         public int AiFoodCap = -1;
         public float AiSellAt;
+        public float AiItemRerollAt;
         public int AiSmiteBoss = -1;
         public int AiSmitePercent = 15;
         public int AiSmiteCastBoss = -1;
@@ -164,6 +165,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int AiSells;
         public int AiFallbacks;
         public int AiLootPicks;
+        public int AiEquips;
+        public int AiItemBuys;
+        public int AiItemRerolls;
 
         public float AiLootNextAt;
         public int AiLootDropId = -1;
@@ -210,6 +214,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int Stacks;
         public UnitId LastTarget = UnitId.Invalid;
         public float Timer;
+        public float LastHitAt;
     }
 
     private sealed class SoldierState
@@ -227,6 +232,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public bool SigilEquipped;
         public float SwingTimer;
         public int ShotCount;
+        public int CritCount;
         public float LastProjectileAt;
         public float RampTimer;
 
@@ -269,21 +275,28 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         public int Level = 1;
         public bool IsBoss;
+        public bool Executing;
+        public bool IgnorePassives;
         public float PassiveTimer;
+        public float DotTimer;
         public float CreatedAt;
 
         public float ColorUntil;
         public float ColorNextAt;
         public int Hits;
         public float VeilUntil;
-        public float SlowUntil;
-        public bool Warded;
+        public float CycleOffset;
+        public bool Untargetable;
         public bool SecondWindUsed;
         public bool Splitting;
+        public bool GraveWardUsed;
+        public bool DroppedLoot;
         public float ShieldPool;
         public float BurnUntil;
         public float BurnDps;
+        public UnitId BurnSource = UnitId.Invalid;
         public int PoisonStacks;
+        public UnitId PoisonSource = UnitId.Invalid;
 
         public float PoisonUntil;
         public int ChillStacks;
@@ -292,6 +305,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float LastHitAt;
 
         public int BarkStacks;
+        public float NovaUntil;
+        public float HexUntil;
+        public float MendDebt;
+        public readonly HashSet<UnitId> SeenAttackers = new();
 
         public int RampStep;
         public Vector3 StallAnchor;
@@ -393,6 +410,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         UpdateBoss(api, delta);
         UpdateLives(api, delta);
         UpdateDrops(api);
+        UpdateEmberZones(api);
         UpdateDiagnostics(api, delta);
         bool refresh = _tick > 1f;
         if (refresh)

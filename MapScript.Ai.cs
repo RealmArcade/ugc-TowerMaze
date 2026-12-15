@@ -25,17 +25,13 @@ public partial class MapScript
 
     private const int AiRichRerolls = 6;
 
-    private const float AiRichGold = 300f;
-
     private const float AiRichWood = 80f;
 
     private const int AiSellFloor = 3;
 
     private const int AiMergeFloor = 3;
 
-    private const float AiSwapChance = 0.35f;
-
-    private const float AiMergeChance = 0.5f;
+    private const float AiSwapChance = 0.5f;
 
     private const float AiSmiteReach = 20f;
 
@@ -43,7 +39,11 @@ public partial class MapScript
 
     private const int AiSmiteMaxPercent = 20;
 
-    private const float AiBrokeGold = 20f;
+    private const float AiWeakDraftScore = 10f;
+
+    private const int AiItemTowerFloor = 5;
+
+    private const float AiItemRerollDelay = 10f;
 
     private const float AiShrineSaveSeconds = 240f;
 
@@ -79,8 +79,8 @@ public partial class MapScript
     }
 
     // The ladder runs a seated computer through the same buttons a player has: draft, reroll, buy food, the spell book,
-    // every shrine spell, smite, merge, swap and sell. Each step is attempted every think, so a bot that can afford
-    // something always spends it.
+    // every shrine spell, smite, merge, swap, sell, buy items, equip items and reroll items. Each step is attempted
+    // every think, so a bot that can afford something always spends it.
     private void UpdateAi(IGameAPI api, float delta)
     {
         foreach (ZoneState zone in _zones)
@@ -98,6 +98,7 @@ public partial class MapScript
             zone.AiSpendTimer = AiThinkInterval;
 
             RunAiLoot(api, zone);
+            RunAiEquipItems(api, zone);
             RunAiSmiteChase(api, zone);
 
             if (RunAiSpellBook(api, zone))
@@ -122,14 +123,19 @@ public partial class MapScript
             if (RunAiBuyFood(api, zone, player))
                 continue;
 
-            if (RunAiSell(api, zone, player))
+            if (RunAiMerge(api, zone))
                 continue;
 
-            if (RunAiMerge(api, zone))
+            if (RunAiSell(api, zone, player))
                 continue;
 
             if (RunAiSwap(api, zone))
                 continue;
+
+            if (RunAiRerollItem(api, zone, player))
+                continue;
+
+            RunAiBuyItem(api, zone, player);
         }
     }
 
@@ -601,18 +607,18 @@ public partial class MapScript
             return false;
 
         bool stale = now - zone.AiBlueprintAt >= AiVerifySeconds * 2f;
-        if (FreeFood(api, zone.Index) <= 0)
-            return false;
 
         int soldier = BestSoldierOption(zone, blueprint);
         int score = SoldierFitScore(zone, soldier);
         int rerollCap = player.Wood >= AiRichWood ? AiRichRerolls : AiMaxRerolls;
-        bool weak = score < 12;
+        bool weak = score < AiWeakDraftScore;
         bool rich = player.Wood >= AiRichWood;
         float reroll = RerollWoodCost;
-        // Spare wood rerolls the draft for more options,
-        // but only above any merge savings.
-        float floor = weak ? reroll : reroll + AiWoodReserve(zone);
+        // A weak draft may spend saved food wood for a cheap reroll, but never the wood kept for a merge.
+        // Spare wood rerolls above every reserve.
+        float mergeReserve = TowersOf(zone) >= AiMergeFloor && TryFindMergePair(zone, out _, out _)
+            ? MergeWoodCost : 0f;
+        float floor = weak ? reroll + mergeReserve : reroll + AiWoodReserve(api, zone);
         if ((weak || rich)
             && blueprint.Rerolls < rerollCap
             && player.Wood >= floor)
@@ -624,7 +630,6 @@ public partial class MapScript
             return true;
         }
 
-        zone.AiBlueprintAt = now;
         zone.AiDrafts++;
 
         if (stale)
@@ -660,8 +665,11 @@ public partial class MapScript
 
         float now = api.GameElapsedTime;
 
-        if (zone.AiFoodCap >= 0 && now - zone.AiFoodTriedAt >= AiVerifySeconds)
+        if (zone.AiFoodCap >= 0)
         {
+            if (now - zone.AiFoodTriedAt < AiVerifySeconds)
+                return false;
+
             bool bought = player.GetMaxPopulation() > zone.AiFoodCap;
             zone.AiFoodCap = -1;
             if (!bought)
@@ -696,8 +704,8 @@ public partial class MapScript
         return true;
     }
 
-    // Selling is the way out of a full maze or an empty purse: the tower is destroyed, its food comes back and the
-    // bot can draft again.
+    // Selling is the way out of a full maze or a food-capped board. Blueprints and food grow more expensive, so a
+    // bot does not sell just because its purse is empty; that only loses gold on every cycle.
     private bool RunAiSell(IGameAPI api, ZoneState zone, PlayerId player)
     {
         float now = api.GameElapsedTime;
@@ -707,21 +715,22 @@ public partial class MapScript
         if (TowersOf(zone) <= AiSellFloor)
             return false;
 
-        bool full = !HasFreeSpot(zone);
-        bool starved = FreeFood(api, zone.Index) <= 0
-            && (player.Gold < FoodGoldCost(zone) + BlueprintGoldCost(zone) || player.Wood < FoodWoodCost(zone));
-        bool broke = starved && player.Gold < AiBrokeGold;
-        bool rich = starved && player.Gold >= AiRichGold;
-        if (!full && !broke && !rich)
+        bool noFood = FreeFood(api, zone.Index) <= 0;
+        bool mazeFull = !HasFreeSpot(zone);
+        bool foodCapped = noFood
+            && (AtMaxFood(api, zone.Index) || player.Gold < FoodGoldCost(zone));
+        if (!mazeFull && !foodCapped)
             return false;
-        if (!full && TowersOf(zone) <= AiSellFloor + 1)
+        if (TryFindMergePair(zone, out _, out _))
+            return false;
+        if (player.Gold < BlueprintGoldCost(zone))
             return false;
 
         SoldierState? victim = CheapestTowerOf(zone);
         if (victim == null)
             return false;
 
-        zone.AiSellAt = now + 20f;
+        zone.AiSellAt = now + 120f;
         zone.AiSells++;
         api.CastAbility(victim.Unit, AbilityIds.SellTower, victim.Unit.Position);
         AiActed(zone, api);
@@ -738,8 +747,6 @@ public partial class MapScript
         if (TowersOf(zone) < AiMergeFloor)
             return false;
         if (api.GetPlayer(zone.Index).Wood < MergeWoodCost)
-            return false;
-        if (api.RandomInt(0, 99) >= (int)(AiMergeChance * 100f))
             return false;
 
         if (!TryFindMergePair(zone, out SoldierState? source, out SoldierState? target))
@@ -778,9 +785,14 @@ public partial class MapScript
         return false;
     }
 
-    // Wood the bot keeps back so it can pay for a merge it already has the towers for.
-    private float AiWoodReserve(ZoneState zone) =>
-        TowersOf(zone) >= AiMergeFloor && TryFindMergePair(zone, out _, out _) ? MergeWoodCost : 0f;
+    // Wood the bot keeps back for the next food purchase and for a merge it already has the towers for.
+    private float AiWoodReserve(IGameAPI api, ZoneState zone)
+    {
+        float reserve = AtMaxFood(api, zone.Index) ? 0f : FoodWoodCost(zone);
+        if (TowersOf(zone) >= AiMergeFloor && TryFindMergePair(zone, out _, out _))
+            reserve += MergeWoodCost;
+        return reserve;
+    }
 
     private bool RunAiSwap(IGameAPI api, ZoneState zone)
     {
@@ -789,7 +801,7 @@ public partial class MapScript
             return false;
         if (TowersOf(zone) < 2)
             return false;
-        if (api.GetPlayer(zone.Index).Wood < SwapWoodCost + AiWoodReserve(zone))
+        if (api.GetPlayer(zone.Index).Wood < SwapWoodCost + AiWoodReserve(api, zone))
             return false;
         if (api.RandomInt(0, 99) >= (int)(AiSwapChance * 100f))
             return false;
@@ -913,10 +925,284 @@ public partial class MapScript
         return best;
     }
 
+    // Every passive and tower ability unlocks only while all named soldiers of its recipe stand on the board.
+    // A new tower scores for each recipe it completes or moves one missing soldier from complete; a duplicate
+    // scores for the merge it enables instead, because a second copy adds no recipe ingredient.
     private int SoldierFitScore(ZoneState zone, int soldierIndex)
     {
         SoldierDef def = MapContent.Soldiers[soldierIndex];
-        return def.Passives.Length + def.Abilities.Length;
+        var present = new HashSet<string>(StringComparer.Ordinal);
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (IsLiveTower(zone, soldier))
+                present.Add(soldier.Def.Slug);
+        }
+
+        if (present.Contains(def.Slug))
+            return CanMergeSlug(zone, def.Slug) ? 13 : 2;
+
+        int score = 4;
+        var seenPassives = new HashSet<CreepPassive>();
+        var seenAbilities = new HashSet<TowerAbility>();
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (!IsLiveTower(zone, soldier))
+                continue;
+            score += ScoreSoldierEffects(soldier.Def, present, def.Slug, seenPassives, seenAbilities);
+        }
+
+        score += ScoreSoldierEffects(def, present, def.Slug, seenPassives, seenAbilities);
+        return score;
+    }
+
+    private bool CanMergeSlug(ZoneState zone, string slug)
+    {
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (IsLiveTower(zone, soldier) && soldier.Def.Slug == slug && UnitLevel(soldier.Unit) < MaxHeroLevel)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static int ScoreSoldierEffects(SoldierDef def, HashSet<string> present, string candidate,
+        HashSet<CreepPassive> seenPassives, HashSet<TowerAbility> seenAbilities)
+    {
+        int score = 0;
+        foreach (CreepPassive passive in def.Passives)
+        {
+            if (!seenPassives.Add(passive))
+                continue;
+            if (AbilitySynergy.Passives.TryGetValue(passive, out string[]? recipe))
+                score += ScoreRecipe(recipe, present, candidate, 4, 1);
+        }
+
+        foreach (TowerAbility ability in def.Abilities)
+        {
+            if (!seenAbilities.Add(ability))
+                continue;
+            if (AbilitySynergy.Abilities.TryGetValue(ability, out string[]? recipe))
+                score += ScoreRecipe(recipe, present, candidate, 6, 2);
+        }
+
+        return score;
+    }
+
+    private static int ScoreRecipe(string[] recipe, HashSet<string> present, string candidate,
+        int unlockWeight, int partialWeight)
+    {
+        if (recipe.Length < 2 || present.Contains(candidate))
+            return 0;
+
+        bool hasCandidate = false;
+        int missing = 0;
+        foreach (string slug in recipe)
+        {
+            if (slug == candidate)
+            {
+                hasCandidate = true;
+                continue;
+            }
+
+            if (!present.Contains(slug))
+                missing++;
+        }
+
+        if (!hasCandidate)
+            return 0;
+        if (missing == 0)
+            return unlockWeight;
+        if (missing == 1)
+            return partialWeight;
+        return 0;
+    }
+
+    // Equipping follows the engine rule: a tower has no slot at level 1, one at level 3 and three at level 9.
+    // A matching sigil fills the slot first; other carried stat items fill any remaining open slot.
+    private bool RunAiEquipItems(IGameAPI api, ZoneState zone)
+    {
+        UnitId builder = zone.Builder;
+        if (builder.IsDead)
+            return false;
+
+        bool acted = false;
+        for (int pass = 0; pass < BuilderInventorySlots; pass++)
+        {
+            if (!TryAiEquipOne(api, zone, builder))
+                break;
+            acted = true;
+        }
+
+        if (acted)
+            AiActed(zone, api);
+        return acted;
+    }
+
+    private bool TryAiEquipOne(IGameAPI api, ZoneState zone, UnitId builder)
+    {
+        IReadOnlyList<string> items = api.GetUnitItems(builder);
+
+        foreach (string itemId in items)
+        {
+            if (!IsSigil(itemId))
+                continue;
+
+            string slug = itemId[SigilPrefix.Length..];
+            SoldierState? target = null;
+            foreach (SoldierState soldier in _soldiers)
+            {
+                if (!IsLiveTower(zone, soldier) || soldier.Def.Slug != slug)
+                    continue;
+                if (api.UnitHasItem(soldier.Unit, itemId) || FreeTowerInventorySlots(api, soldier) <= 0)
+                    continue;
+                if (target == null || UnitLevel(soldier.Unit) > UnitLevel(target.Unit))
+                    target = soldier;
+            }
+
+            if (target != null && TryAiMoveItem(api, builder, target.Unit, itemId))
+            {
+                zone.AiEquips++;
+                return true;
+            }
+        }
+
+        foreach (string itemId in items)
+        {
+            if (IsSigil(itemId) || MapContent.StatItem(itemId) == null)
+                continue;
+
+            SoldierState? target = null;
+            foreach (SoldierState soldier in _soldiers)
+            {
+                if (!IsLiveTower(zone, soldier) || FreeTowerInventorySlots(api, soldier) <= 0)
+                    continue;
+                if (api.UnitHasItem(soldier.Unit, itemId))
+                    continue;
+                if (target == null || UnitLevel(soldier.Unit) > UnitLevel(target.Unit))
+                    target = soldier;
+            }
+
+            if (target != null && TryAiMoveItem(api, builder, target.Unit, itemId))
+            {
+                zone.AiEquips++;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int FreeTowerInventorySlots(IGameAPI api, SoldierState soldier)
+    {
+        int unlocked = InventorySlotsForLevel(UnitLevel(soldier.Unit));
+        if (unlocked <= 0)
+            return 0;
+        return Math.Max(0, unlocked - api.GetUnitItems(soldier.Unit).Count);
+    }
+
+    private static bool TryAiMoveItem(IGameAPI api, UnitId from, UnitId to, string itemId)
+    {
+        if (from.IsDead || to.IsDead)
+            return false;
+
+        int charges = Math.Max(1, api.GetUnitItemCharges(from, itemId));
+        Vector3 at = to.Position;
+        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), 1, ItemLifetimeSeconds);
+        if (!loot.IsValid)
+            return false;
+
+        if (!api.CollectLootItem(loot.Value, to))
+        {
+            if (!loot.IsDespawned)
+                api.RemoveLootItem(loot.Value);
+            return false;
+        }
+
+        if (charges <= 1)
+            api.RemoveItemFromUnit(from, itemId);
+        else
+            api.SetUnitItemCharges(from, itemId, charges - 1);
+        return true;
+    }
+
+    private bool HasSigilTarget(IGameAPI api, ZoneState zone, string itemId)
+    {
+        string slug = itemId[SigilPrefix.Length..];
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (!IsLiveTower(zone, soldier) || soldier.Def.Slug != slug)
+                continue;
+            if (!api.UnitHasItem(soldier.Unit, itemId))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool HasOpenTowerSlot(IGameAPI api, ZoneState zone)
+    {
+        foreach (SoldierState soldier in _soldiers)
+        {
+            if (IsLiveTower(zone, soldier) && FreeTowerInventorySlots(api, soldier) > 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    // A sigil with no matching tower only takes up a builder slot. Re-roll it for a small wood cost when
+    // wood is not needed for a merge. Other items wait for a tower slot or a merge to open.
+    private bool RunAiRerollItem(IGameAPI api, ZoneState zone, PlayerId player)
+    {
+        UnitId builder = zone.Builder;
+        if (builder.IsDead || zone.SpellBookOpen)
+            return false;
+
+        float now = api.GameElapsedTime;
+        if (now < zone.AiItemRerollAt)
+            return false;
+        if (player.Wood < ItemRerollWoodCost + AiWoodReserve(api, zone))
+            return false;
+
+        IReadOnlyList<string> items = api.GetUnitItems(builder);
+        for (int index = 0; index < items.Count; index++)
+        {
+            string itemId = items[index];
+            if (!IsSigil(itemId) || HasSigilTarget(api, zone, itemId))
+                continue;
+            if (api.GetUnitItemCharges(builder, itemId) > 1)
+                continue;
+
+            zone.AiItemRerollAt = now + AiItemRerollDelay;
+            zone.AiItemRerolls++;
+            HandleRerollItem(api, builder, index);
+            AiActed(zone, api);
+            return true;
+        }
+
+        return false;
+    }
+
+    // Save past the next blueprint and food cost before buying an item. The purchase is the builder's own
+    // card; the next think equips the item on a tower with an open slot.
+    private bool RunAiBuyItem(IGameAPI api, ZoneState zone, PlayerId player)
+    {
+        UnitId builder = zone.Builder;
+        if (zone.SpellBookOpen || builder.IsDead)
+            return false;
+        if (BuilderInventoryFull(api, builder) || !HasOpenTowerSlot(api, zone))
+            return false;
+
+        if (TowersOf(zone) < AiItemTowerFloor && !AtMaxFood(api, zone.Index))
+            return false;
+        if (player.Gold < PurchaseItemGoldCost(zone) + BlueprintGoldCost(zone))
+            return false;
+
+        zone.AiItemBuys++;
+        api.CastAbility(builder, AbilityIds.PurchaseRandomItem, builder.Position);
+        AiActed(zone, api);
+        return true;
     }
 
     private bool TryPickBuildSpot(IGameAPI api, ZoneState zone, out Vector2 spot)

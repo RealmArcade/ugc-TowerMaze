@@ -7,6 +7,28 @@ namespace Realm.Maps;
 
 public partial class MapScript
 {
+    private const float EmberSeconds = 3f;
+    private const float EmberTickSeconds = 0.5f;
+    private const float EmberRadius = 6f;
+    private const float EmberTickDamage = 10f;
+    private const float EmberTickSpellPower = 5f;
+    private const float VeilSeconds = 9f;
+    private const float SpurSeconds = 8f;
+
+    private static readonly string[] UnmakeBuffs = { "tm_heavy", "tm_shred", "tm_dread", "tm_spur" };
+
+    private sealed class EmberZone
+    {
+        public Vector3 Point;
+        public float Until;
+        public float NextTick;
+        public UnitId Caster = UnitId.Invalid;
+        public int Owner;
+        public float DamagePerTick;
+    }
+
+    private readonly List<EmberZone> _emberZones = new();
+
     private void OnSpellCast(IGameAPI api, UnitId caster, string spellId, Vector3 point, UnitId target)
     {
         if (caster.TemplateID == BuildingIds.Blueprint)
@@ -144,12 +166,15 @@ public partial class MapScript
         {
             case AbilityIds.ShrineEmberfall:
             {
-                float damage = 60f + (api.GetUnitSpellPower(zone.Builder) * 30f);
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
+                _emberZones.Add(new EmberZone
                 {
-                    if (IsHitTarget(unit, zone.Index))
-                        api.DealTypedDamage(zone.Builder, unit, damage, "fire");
-                }
+                    Point = point,
+                    Until = now + EmberSeconds,
+                    NextTick = now,
+                    Caster = zone.Builder,
+                    Owner = zone.Index,
+                    DamagePerTick = EmberTickDamage + (api.GetUnitSpellPower(zone.Builder) * EmberTickSpellPower),
+                });
                 api.SpawnVisualEffect("vfx/burst_ember", point, 4f);
                 break;
             }
@@ -190,38 +215,41 @@ public partial class MapScript
             {
                 foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
                 {
-                    if (!IsHitTarget(unit, zone.Index))
+                    if (!IsEnemyCreep(unit, zone.Index))
                         continue;
-                    api.RemoveBuff(unit, "tm_banner");
-                    api.RemoveBuff(unit, "tm_heavy");
-                    api.RemoveBuff(unit, "tm_slow");
+                    foreach (string buff in UnmakeBuffs)
+                        api.RemoveBuff(unit, buff);
                     api.SetUnitInvulnerable(unit, false);
+                    CreepState? creep = CreepOf(unit);
+                    if (creep == null)
+                        continue;
+                    creep.VeilUntil = 0f;
+                    creep.ShieldPool = 0f;
+                    EndUntargetableWindow(creep, now);
                 }
                 break;
             }
             case AbilityIds.ShrineLengthenTheRoad:
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
+                foreach (CreepState creep in _creeps)
                 {
-                    CreepState? creep = CreepOf(unit);
-                    if (creep == null || creep.IsBoss || !HasRoad(creep.Zone))
+                    if (creep.Unit.IsDead || creep.IsBoss || creep.Zone != here.Zone || !HasRoad(creep.Zone))
                         continue;
                     int back = Math.Max(0, creep.Waypoint - 4);
                     creep.Waypoint = back;
-                    api.TeleportUnit(unit, StepPoint(creep.Zone, back));
-                    api.IssueMoveOrder(unit, StepPoint(creep.Zone, back + 1));
+                    api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, back));
+                    api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, back + 1));
                 }
                 break;
             }
             case AbilityIds.ShrineVeil:
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 25f))
+                foreach (CreepState creep in _creeps)
                 {
-                    CreepState? creep = CreepOf(unit);
-                    if (creep == null || creep.Owner != zone.Index)
+                    if (creep.Unit.IsDead || creep.Owner != zone.Index || creep.Zone != here.Zone)
                         continue;
-                    api.SetUnitInvulnerable(unit, true);
-                    creep.VeilUntil = now + 9f;
+                    api.SetUnitInvulnerable(creep.Unit, true);
+                    creep.VeilUntil = now + VeilSeconds;
                 }
                 break;
             }
@@ -231,15 +259,59 @@ public partial class MapScript
                 break;
             case AbilityIds.ShrineSpur:
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 20f))
+                foreach (CreepState creep in _creeps)
                 {
-                    CreepState? creep = CreepOf(unit);
-                    if (creep == null || creep.Owner != zone.Index)
+                    if (creep.Unit.IsDead || creep.Owner != zone.Index || creep.Zone != here.Zone)
                         continue;
-                    api.AddBuff(unit, "tm_spur", 8f);
+                    api.AddBuff(creep.Unit, "tm_spur", SpurSeconds);
                 }
                 break;
             }
+        }
+    }
+
+    private void UpdateEmberZones(IGameAPI api)
+    {
+        if (_emberZones.Count == 0)
+            return;
+
+        float now = api.GameElapsedTime;
+        for (int index = _emberZones.Count - 1; index >= 0; index--)
+        {
+            EmberZone ember = _emberZones[index];
+            if (now >= ember.Until)
+            {
+                _emberZones.RemoveAt(index);
+                continue;
+            }
+
+            if (now < ember.NextTick)
+                continue;
+
+            ember.NextTick = now + EmberTickSeconds;
+            if (ember.Caster.IsDead)
+                continue;
+
+            foreach (UnitId unit in api.GetUnitsInRadius(ember.Point, EmberRadius))
+            {
+                if (IsHitTarget(unit, ember.Owner))
+                    TypedDamage(api, ember.Caster, unit, ember.DamagePerTick, "magic");
+            }
+        }
+    }
+
+    private void EndUntargetableWindow(CreepState creep, float now)
+    {
+        creep.Untargetable = false;
+        foreach (CreepPassive passive in PassivesOf(creep))
+        {
+            if (passive is not (CreepPassive.SkinShed or CreepPassive.Fade))
+                continue;
+
+            float cycle = UntargetableCycleOf(creep, passive);
+            float phase = PositiveMod(now + creep.CycleOffset, cycle);
+            if (phase < UntargetableSeconds)
+                creep.CycleOffset += (UntargetableSeconds - phase) + 0.01f;
         }
     }
 

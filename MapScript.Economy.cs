@@ -266,6 +266,7 @@ public partial class MapScript
         foreach (string itemId in api.GetUnitItems(target.Unit))
             inherited.Add((itemId, Math.Max(1, api.GetUnitItemCharges(target.Unit, itemId))));
 
+        ClearSoldierAuraProvider(api, target);
         api.KillUnit(target.Unit, false, false);
         _soldiers.Remove(target);
         RefreshOwnerAbilityStates(api, source.Owner);
@@ -366,6 +367,7 @@ public partial class MapScript
         int level = UnitLevel(soldier.Unit);
         Vector3 at = soldier.Unit.Position;
 
+        ClearSoldierAuraProvider(api, soldier);
         _soldiers.Remove(soldier);
         api.DestroyUnit(soldier.Unit, false, false);
         RefreshOwnerAbilityStates(api, zone.Index);
@@ -537,7 +539,36 @@ public partial class MapScript
 
         SoldierState? soldier = SoldierOf(unit);
         bool sigil = soldier != null && soldier.SigilEquipped;
-        float desired = baseRange * (sigil ? SigilStatMultiplier : 1f) + bonusRange;
+        float rangeMultiplier = 1f;
+        if (soldier != null)
+        {
+            float rangeLoss = 0f;
+            foreach (SoldierState ally in _soldiers)
+            {
+                if (ally.Unit.IsDead || !ally.Active || !IsAllied(ally.Owner, soldier.Owner))
+                    continue;
+                if (!SoldierAbilityUnlocked(ally, TowerAbility.Frenzy))
+                    continue;
+                if (Vector3.DistanceSquared(ally.Unit.Position, soldier.Unit.Position) > TowerAuraRadius * TowerAuraRadius)
+                    continue;
+                rangeLoss += FrenzyRangeLoss;
+            }
+
+            foreach (CreepState creep in _creeps)
+            {
+                if (creep.Unit.IsDead || IsAllied(creep.Owner, soldier.Owner))
+                    continue;
+                if (!HasPassive(creep, CreepPassive.Spotter))
+                    continue;
+                if (Vector3.DistanceSquared(creep.Unit.Position, soldier.Unit.Position) > SpotterRadius * SpotterRadius)
+                    continue;
+                rangeLoss += SpotterRangeLoss;
+            }
+
+            rangeMultiplier = Math.Max(0.1f, 1f - rangeLoss);
+        }
+
+        float desired = (baseRange * (sigil ? SigilStatMultiplier : 1f) + bonusRange) * rangeMultiplier;
         if (MathF.Abs(unit.Range - desired) > 0.01f)
             api.SetUnitRange(unit, desired);
     }

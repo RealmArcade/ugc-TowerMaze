@@ -114,6 +114,12 @@ public partial class MapScript
         _waveResting = false;
         _wave++;
 
+        foreach (CreepState creep in _creeps)
+        {
+            creep.SecondWindUsed = false;
+            creep.GraveWardUsed = false;
+        }
+
         foreach (ZoneState zone in _zones)
         {
             if (zone.Eliminated)
@@ -264,7 +270,7 @@ public partial class MapScript
         if (now < creep.HeldUntil)
             return true;
 
-        return creep.Unit.HasBuff("tm_slow") || creep.Unit.HasBuff("tm_heavy");
+        return creep.Unit.HasBuff("tm_heavy");
     }
 
     private void HoldCreep(IGameAPI api, UnitId unit, float seconds)
@@ -359,6 +365,7 @@ public partial class MapScript
 
             if (creep.Unit.IsDead)
             {
+                ClearCreepProviderAuras(api, creep);
                 _creeps.Remove(creep);
                 continue;
             }
@@ -367,6 +374,7 @@ public partial class MapScript
             string kind = creep.Unit.GetCustomData("tm_kind");
             if (creep.IsBoss ? kind != "boss" : kind != "creep")
             {
+                ClearCreepProviderAuras(api, creep);
                 _creeps.Remove(creep);
                 continue;
             }
@@ -374,6 +382,7 @@ public partial class MapScript
             ZoneState? home = ZoneByIndex(creep.Owner);
             if (home != null && home.Eliminated)
             {
+                ClearCreepProviderAuras(api, creep);
                 _creeps.Remove(creep);
                 if (!creep.IsBoss)
                     creep.Unit.Destroy(false, false);
@@ -384,6 +393,7 @@ public partial class MapScript
             {
                 if (home == null || home.Eliminated)
                 {
+                    ClearCreepProviderAuras(api, creep);
                     _creeps.Remove(creep);
                     if (!creep.IsBoss)
                         creep.Unit.Destroy(false, false);
@@ -411,8 +421,23 @@ public partial class MapScript
                 creep.VeilUntil = 0f;
             }
 
+            if (creep.HexUntil > 0f && now >= creep.HexUntil)
+            {
+                api.RemoveStatModifiers(creep.Unit, "tm_hex");
+                creep.HexUntil = 0f;
+            }
+
+            if (creep.NovaUntil > 0f && now >= creep.NovaUntil)
+            {
+                api.RemoveStatModifiers(creep.Unit, "tm_nova");
+                creep.NovaUntil = 0f;
+            }
+
             if (!creep.IsBoss)
                 ApplyCreepPassive(api, creep, now);
+            ApplyCreepDots(api, creep, now);
+            if (!_creeps.Contains(creep))
+                continue;
 
             Vector3 position = creep.Unit.Position;
             RecoverStalledCreep(api, creep, delta, now, position);
@@ -448,6 +473,7 @@ public partial class MapScript
                 return;
             }
 
+            ClearCreepProviderAuras(api, creep);
             _creeps.Remove(creep);
             creep.Unit.Destroy(false, false);
             return;
@@ -587,7 +613,10 @@ public partial class MapScript
 
             foreach (SoldierState soldier in _soldiers)
             {
-                if (soldier.Owner == zone.Index && !soldier.Unit.IsDead)
+                if (soldier.Owner != zone.Index)
+                    continue;
+                ClearSoldierAuraProvider(api, soldier);
+                if (!soldier.Unit.IsDead)
                     soldier.Unit.Destroy(false, false);
             }
 
@@ -596,7 +625,10 @@ public partial class MapScript
 
             foreach (CreepState creep in _creeps)
             {
-                if (creep.Zone == zone.Zone && !creep.Unit.IsDead)
+                if (creep.Zone != zone.Zone)
+                    continue;
+                ClearCreepProviderAuras(api, creep);
+                if (!creep.Unit.IsDead)
                     creep.Unit.Destroy(false, false);
             }
 

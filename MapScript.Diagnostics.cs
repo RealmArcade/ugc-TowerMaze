@@ -193,6 +193,9 @@ public partial class MapScript
         text.Append(" aiSell=").Append(zone.AiSells);
         text.Append(" aiFallback=").Append(zone.AiFallbacks);
         text.Append(" aiLoot=").Append(zone.AiLootPicks);
+        text.Append(" aiEquip=").Append(zone.AiEquips);
+        text.Append(" aiItemBuy=").Append(zone.AiItemBuys);
+        text.Append(" aiItemReroll=").Append(zone.AiItemRerolls);
         text.Append(" aiDrops=").Append(drops);
         text.Append(" aiShrine=");
         bool firstShrine = true;
@@ -268,6 +271,9 @@ public partial class MapScript
         int swaps = 0;
         int sells = 0;
         int fallbacks = 0;
+        int equips = 0;
+        int itemBuys = 0;
+        int itemRerolls = 0;
         float wait = 0f;
         foreach (ZoneState zone in _zones)
         {
@@ -283,6 +289,9 @@ public partial class MapScript
             swaps += zone.AiSwaps;
             sells += zone.AiSells;
             fallbacks += zone.AiFallbacks;
+            equips += zone.AiEquips;
+            itemBuys += zone.AiItemBuys;
+            itemRerolls += zone.AiItemRerolls;
             wait = MathF.Max(wait, AiIdleSeconds(api, zone));
         }
 
@@ -296,6 +305,9 @@ public partial class MapScript
         text.Append(" aiSwap=").Append(swaps);
         text.Append(" aiSell=").Append(sells);
         text.Append(" aiFallback=").Append(fallbacks);
+        text.Append(" aiEquip=").Append(equips);
+        text.Append(" aiItemBuy=").Append(itemBuys);
+        text.Append(" aiItemReroll=").Append(itemRerolls);
         text.Append(" aiWait=").Append(Number(wait));
         return text.ToString();
     }
