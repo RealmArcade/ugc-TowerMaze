@@ -48,9 +48,11 @@ public partial class MapScript
 
     private const float OathArmorPerSecond = 1.5f;
 
-    private const float AttuneArmorPerSecond = 1f;
-    private const float AttuneResistPerSecond = 1f;
-    private const float AttuneHealthPerSecond = 0.02f;
+    private const float AttuneArmorPerSecond = 0.5f;
+    private const float AttuneResistPerSecond = 0.5f;
+    private const float AttuneHealthPerSecond = 0.01f;
+    private const float StampedeAuraBonus = 0.06f;
+    private const float TailwindAuraBonus = 0.12f;
 
     private const float SkinShedBaseCycle = 7f;
     private const float SkinShedCyclePerLevel = 0.5f;
@@ -279,9 +281,6 @@ public partial class MapScript
             if (candidate == body || !IsHitTarget(candidate, owner))
                 continue;
 
-            if (woundedOnly && candidate.Health >= candidate.MaxHealth * VerdictWoundedShare)
-                continue;
-
             float distance = Vector3.DistanceSquared(origin, candidate.Position);
             if (distance >= bestDistance)
                 continue;
@@ -301,8 +300,6 @@ public partial class MapScript
             if (struck >= CrewTargetsPerSwing)
                 return;
             if (candidate == primary || candidate == body || !IsHitTarget(candidate, soldier.Owner))
-                continue;
-            if (woundedOnly && candidate.Health >= candidate.MaxHealth * VerdictWoundedShare)
                 continue;
 
             TypedDamage(api, body, candidate, Math.Max(1f, baseDamage * CrewFalloff), attackType);
@@ -343,9 +340,6 @@ public partial class MapScript
         foreach (UnitId victim in api.GetUnitsInRadius(center, outer))
         {
             if (victim == primary || victim == body || !IsHitTarget(victim, soldier.Owner))
-                continue;
-            if (SoldierAbilityUnlocked(soldier, TowerAbility.Verdict)
-                && victim.Health >= victim.MaxHealth * VerdictWoundedShare)
                 continue;
 
             float distance = Vector3.Distance(center, victim.Position);
