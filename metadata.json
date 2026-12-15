@@ -8258,7 +8258,7 @@
       {
         "TemplateID": "ability/merge_units",
         "Name": "Merge Units",
-        "Description": "Merge this tower with another tower of the same type and level for 100 wood.",
+        "Description": "Merge this tower with another tower of the same type and level",
         "Role": "",
         "AbilityType": "target_spell",
         "TargetType": "ally",
@@ -9380,10 +9380,10 @@
         "Role": "",
         "AbilityType": "instant_spell",
         "TargetType": "none",
-        "IconPath": "gold_treasure_chest.rtex",
+        "IconPath": "supplies_house.rtex",
         "ManaCost": 0,
         "CostGold": 100,
-        "CostWood": 0,
+        "CostWood": 10,
         "CostStone": 0,
         "Cooldown": 0.5,
         "TargetRange": 0,
@@ -10312,7 +10312,7 @@
       {
         "TemplateID": "ability/swap_towers",
         "Name": "Swap Soldiers",
-        "Description": "Exchange the places of this soldier and another of your finished soldiers near the clicked point for 50 wood. One 60 second cooldown covers every soldier you own.",
+        "Description": "Exchange places between two towers. Extremely long cooldown.",
         "Role": "",
         "AbilityType": "target_spell",
         "TargetType": "ally",
@@ -13543,7 +13543,7 @@
       {
         "TemplateID": "item/sigil_grunt_shieldwall",
         "Name": "Grunt Shieldwall Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13576,7 +13576,7 @@
       {
         "TemplateID": "item/sigil_boar_rider",
         "Name": "Boar Rider Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13609,7 +13609,7 @@
       {
         "TemplateID": "item/sigil_ogre_brute",
         "Name": "Ogre Brute Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13642,7 +13642,7 @@
       {
         "TemplateID": "item/sigil_shaman_drummer",
         "Name": "Shaman Drummer Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13675,7 +13675,7 @@
       {
         "TemplateID": "item/sigil_wind_wyvern",
         "Name": "Wind Wyvern Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13708,7 +13708,7 @@
       {
         "TemplateID": "item/sigil_warhounder",
         "Name": "Warhounder Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13741,7 +13741,7 @@
       {
         "TemplateID": "item/sigil_siege_ogre",
         "Name": "Siege Ogre Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13774,7 +13774,7 @@
       {
         "TemplateID": "item/sigil_bonesetter",
         "Name": "Bonesetter Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13807,7 +13807,7 @@
       {
         "TemplateID": "item/sigil_footman_line",
         "Name": "Footman Line Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13840,7 +13840,7 @@
       {
         "TemplateID": "item/sigil_longbow_skirmisher",
         "Name": "Longbow Skirmisher Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13873,7 +13873,7 @@
       {
         "TemplateID": "item/sigil_militia_mob",
         "Name": "Militia Mob Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13906,7 +13906,7 @@
       {
         "TemplateID": "item/sigil_cleric",
         "Name": "Cleric Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13939,7 +13939,7 @@
       {
         "TemplateID": "item/sigil_knight_gallant",
         "Name": "Knight Gallant Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -13972,7 +13972,7 @@
       {
         "TemplateID": "item/sigil_griffin_scout",
         "Name": "Griffin Scout Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14005,7 +14005,7 @@
       {
         "TemplateID": "item/sigil_mage_apprentice",
         "Name": "Mage Apprentice Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14038,7 +14038,7 @@
       {
         "TemplateID": "item/sigil_standard_bearer",
         "Name": "Standard Bearer Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14071,7 +14071,7 @@
       {
         "TemplateID": "item/sigil_nightblade",
         "Name": "Nightblade Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14104,7 +14104,7 @@
       {
         "TemplateID": "item/sigil_thornbark",
         "Name": "Thornbark Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14137,7 +14137,7 @@
       {
         "TemplateID": "item/sigil_skycaller",
         "Name": "Skycaller Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14170,7 +14170,7 @@
       {
         "TemplateID": "item/sigil_moonpriestess",
         "Name": "Moonpriestess Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14203,7 +14203,7 @@
       {
         "TemplateID": "item/sigil_glade_sentinel",
         "Name": "Glade Sentinel Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14236,7 +14236,7 @@
       {
         "TemplateID": "item/sigil_starfall_drifter",
         "Name": "Starfall Drifter Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14269,7 +14269,7 @@
       {
         "TemplateID": "item/sigil_rootbinder",
         "Name": "Rootbinder Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14302,7 +14302,7 @@
       {
         "TemplateID": "item/sigil_imp_swarm",
         "Name": "Imp Swarm Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14335,7 +14335,7 @@
       {
         "TemplateID": "item/sigil_hellhound",
         "Name": "Hellhound Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14368,7 +14368,7 @@
       {
         "TemplateID": "item/sigil_bone_titan",
         "Name": "Bone Titan Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14401,7 +14401,7 @@
       {
         "TemplateID": "item/sigil_shadow_fiend",
         "Name": "Shadow Fiend Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14434,7 +14434,7 @@
       {
         "TemplateID": "item/sigil_void_caller",
         "Name": "Void Caller Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14467,7 +14467,7 @@
       {
         "TemplateID": "item/sigil_flesh_sculptor",
         "Name": "Flesh Sculptor Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,
@@ -14500,7 +14500,7 @@
       {
         "TemplateID": "item/sigil_warlock_of_the_gate",
         "Name": "Warlock of the Gate Sigil",
-        "Description": "3x all stats",
+        "Description": "[color=#ffa500][Unique][/color] 3x all stats",
         "ItemClass": "equipment",
         "CostGold": 0,
         "CostWood": 0,

@@ -53,6 +53,10 @@ public partial class MapScript
         return cost;
     }
 
+    // Wood starts at 10 and rises by 10 for each food already bought.
+    private static float FoodWoodCost(ZoneState zone) =>
+        FoodWoodBaseCost + FoodWoodStep * zone.FoodPurchases;
+
     private void HandleBuyFood(IGameAPI api, UnitId builder)
     {
         ZoneState? zone = ZoneOfCaster(builder);
@@ -67,28 +71,33 @@ public partial class MapScript
         }
 
         PlayerId player = api.GetPlayer(zone.Index);
-        float cost = FoodGoldCost(zone);
-        if (player.Gold < cost)
+        float goldCost = FoodGoldCost(zone);
+        float woodCost = FoodWoodCost(zone);
+        if (player.Gold < goldCost || player.Wood < woodCost)
         {
-            api.SendMessageToPlayer(zone.Index, "The next food costs " + (int)cost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "The next food costs " + (int)goldCost + " gold and "
+                + (int)woodCost + " wood.");
             return;
         }
 
         int foodBefore = player.GetMaxPopulation();
         int foodAfter = Math.Min(MaxFood, foodBefore + FoodSupplyPerBuy);
 
-        api.AdjustPlayerGold(zone.Index, -cost);
+        api.AdjustPlayerGold(zone.Index, -goldCost);
+        api.AdjustPlayerWood(zone.Index, -woodCost);
         zone.FoodPurchases++;
         player.SetMaxPopulation(foodAfter);
 
         // The card states what this player pays for the next food, so it moves with every purchase.
         api.SetAbilityCosts(zone.Builder, AbilityIds.BuyFood,
-            new[] { (int)AbilityResource.Gold }, new[] { FoodGoldCost(zone) });
+            new[] { (int)AbilityResource.Gold, (int)AbilityResource.Wood },
+            new[] { FoodGoldCost(zone), FoodWoodCost(zone) });
         ApplyFoodAbilityState(api, zone, zone.SpellBookOpen);
 
         string nextPrice = foodAfter >= MaxFood
             ? " Food is now at its maximum of " + MaxFood + "."
-            : " The next costs " + (int)FoodGoldCost(zone) + " gold.";
+            : " The next costs " + (int)FoodGoldCost(zone) + " gold and "
+                + (int)FoodWoodCost(zone) + " wood.";
 
         api.SendMessageToPlayer(zone.Index, "Bought " + (foodAfter - foodBefore) + " food: "
             + FreeFood(api, zone.Index) + " free of " + foodAfter + "." + nextPrice);
@@ -233,6 +242,10 @@ public partial class MapScript
 
         Vector3 at = target.Unit.Position;
 
+        var inherited = new List<(string ItemId, int Charges)>();
+        foreach (string itemId in api.GetUnitItems(target.Unit))
+            inherited.Add((itemId, Math.Max(1, api.GetUnitItemCharges(target.Unit, itemId))));
+
         api.KillUnit(target.Unit, false, false);
         _soldiers.Remove(target);
 
@@ -242,6 +255,7 @@ public partial class MapScript
         api.SetUnitExperience(source.Unit, 0);
         api.SetUnitOverheadBadge(source.Unit, mergedLevel, zone.Color);
         ApplyInventorySlots(api, source);
+        TransferMergeItems(api, source.Unit, inherited);
 
         api.SpawnVisualEffect("vfx/cast_draft", at, 3f);
         api.CreateFloatingText("Level " + mergedLevel,
@@ -252,6 +266,26 @@ public partial class MapScript
 
     private static void ApplyInventorySlots(IGameAPI api, SoldierState soldier) =>
         api.SetUnitInventorySlots(soldier.Unit, InventorySlotsForLevel(UnitLevel(soldier.Unit)));
+
+    private static void TransferMergeItems(IGameAPI api, UnitId source, List<(string ItemId, int Charges)> items)
+    {
+        if (items.Count == 0)
+            return;
+
+        Vector3 at = source.Position;
+        foreach ((string itemId, int charges) in items)
+        {
+            if (IsSigil(itemId) && FirstSigilOf(source) != null)
+            {
+                api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, 0f);
+                continue;
+            }
+
+            LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, 0f);
+            if (loot.IsValid && !loot.IsDespawned)
+                api.CollectLootItem(loot.Value, source);
+        }
+    }
 
     private static int InventorySlotsForLevel(int level)
     {
@@ -561,6 +595,18 @@ public partial class MapScript
                 continue;
 
             RejectSigil(api, soldier, itemId);
+        }
+
+        if (matchingItem != null && api.UnitHasItem(unit, matchingItem))
+        {
+            int charges = api.GetUnitItemCharges(unit, matchingItem);
+            if (charges > 1)
+            {
+                api.SetUnitItemCharges(unit, matchingItem, 1);
+                ReturnSigilToBuilder(api, soldier.Owner, matchingItem, charges - 1);
+                api.SendMessageToPlayer(soldier.Owner, "A tower can hold only one sigil: the extra "
+                    + SigilName(matchingItem) + " went back to your builder.");
+            }
         }
 
         bool equipped = matchingItem != null && api.UnitHasItem(unit, matchingItem);

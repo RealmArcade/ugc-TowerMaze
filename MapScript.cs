@@ -40,7 +40,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float TowerGoldPrice = 200f;
     private const float SellRefundShare = 0.75f;
 
-    private const float PurchaseRandomItemGoldCost = 500f;
+    private const float PurchaseRandomItemGoldCost = 1000f;
     private const int BuilderInventorySlots = 6;
 
     private const float SwapWoodCost = 50f;
@@ -53,10 +53,11 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const int CreepOwnerFood = 1000;
     private const float FoodGoldBaseCost = 100f;
 
-    // The next purchase costs (last cost + 25) x 1.25, rounded up to the next 50 gold.
-    private const float FoodCostStep = 25f;
+    private const float FoodCostStep = 50f;
     private const float FoodCostGrow = 1.50f;
     private const float FoodCostRound = 50f;
+    private const float FoodWoodBaseCost = 10f;
+    private const float FoodWoodStep = 10f;
     private const int FoodSupplyPerBuy = 2;
 
     // The map stops food here: the last purchase reaches this cap and then the buy food card is disabled.
@@ -637,7 +638,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
         api.SetUnitInvulnerable(builder, true);
         api.SetUnitCustomData(builder, "tm_owner", zone.Index.ToString());
         api.SetAbilityCosts(builder, AbilityIds.BuyFood,
-            new[] { (int)AbilityResource.Gold }, new[] { FoodGoldCost(zone) });
+            new[] { (int)AbilityResource.Gold, (int)AbilityResource.Wood },
+            new[] { FoodGoldCost(zone), FoodWoodCost(zone) });
 
         api.SetPlayerGold(zone.Index, 400f);
         api.SetPlayerWood(zone.Index, 50f);

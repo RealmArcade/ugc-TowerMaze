@@ -13,9 +13,9 @@ public partial class MapScript
 
     private static readonly DropTier[] CoinTiers =
     {
-        new("item/coin_small", 1),
-        new("item/coin_middle", 5),
-        new("item/coin_large", 25),
+        new("item/coin_small", 10),
+        new("item/coin_middle", 50),
+        new("item/coin_large", 250),
     };
 
     private static readonly DropTier[] WoodTiers =

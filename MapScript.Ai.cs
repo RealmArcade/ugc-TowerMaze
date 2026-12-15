@@ -653,8 +653,8 @@ public partial class MapScript
         return null;
     }
 
-    // The bot buys food as soon as it can pay the gold price, still keep gold for a tower, and has somewhere to
-    // build. The purchase is the avatar's own card; a refused card is retried through the map handler.
+    // The bot buys food as soon as it can pay the gold and wood price, still keep gold for a tower, and has
+    // somewhere to build. The purchase is the avatar's own card; a refused card is retried through the map handler.
     private bool RunAiBuyFood(IGameAPI api, ZoneState zone, PlayerId player)
     {
         if (AtMaxFood(api, zone.Index))
@@ -679,7 +679,7 @@ public partial class MapScript
             return false;
 
         float cost = FoodGoldCost(zone);
-        if (player.Gold < cost + TowerGoldPrice)
+        if (player.Gold < cost + TowerGoldPrice || player.Wood < FoodWoodCost(zone))
             return false;
 
         int free = FreeFood(api, zone.Index);
@@ -710,7 +710,8 @@ public partial class MapScript
             return false;
 
         bool full = !HasFreeSpot(zone);
-        bool starved = FreeFood(api, zone.Index) <= 0 && player.Gold < FoodGoldCost(zone) + TowerGoldPrice;
+        bool starved = FreeFood(api, zone.Index) <= 0
+            && (player.Gold < FoodGoldCost(zone) + TowerGoldPrice || player.Wood < FoodWoodCost(zone));
         bool broke = starved && player.Gold < AiBrokeGold;
         bool rich = starved && player.Gold >= AiRichGold;
         if (!full && !broke && !rich)

@@ -156,7 +156,8 @@
       "mana_gem.rtex": "fbba8e2881ec003fcd245a152c8937d4277617c9a885fc25fecf6344dc8013f0",
       "move_speed.rtex": "9850fd38f5ac49e4a1c7ee7194d8c4554d93d30d73103216812202364c08e5bc",
       "spiked_gauntlet.rtex": "6f5c0003079249e127e472ce2c664cb95c3d3082b20991997296a17f0dd58429",
-      "venomous_blade.rtex": "da69e1833f897b73c43086af176426365796218c38f6ea76d57e9678ac2ae12e"
+      "venomous_blade.rtex": "da69e1833f897b73c43086af176426365796218c38f6ea76d57e9678ac2ae12e",
+      "supplies_house.rtex": "a90a72c39bd8334e6c2b013eff915f7ed857c991adbb84e248c2ea685d1a4183"
     },
     "Item": {
       "crystal_bolt_projectile.rmesh": "0cdc19d84fd32470ea8a235f68d7693b2a7c114979f62ad1a9c31a77500d40b9",
