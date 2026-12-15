@@ -197,6 +197,7 @@ public static class AbilityIds
 	public const string BuildBlueprint = "ability/build_blueprint";
 	public const string PurchaseRandomItem = "ability/purchase_random_item";
 	public const string SwapTowers = "ability/swap_towers";
+	public const string RerollItem = "ability/reroll_item";
 }
 
 public static class WeaponIds

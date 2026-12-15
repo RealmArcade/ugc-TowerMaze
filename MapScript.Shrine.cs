@@ -64,6 +64,12 @@ public partial class MapScript
             return;
         }
 
+        if (spellId == AbilityIds.RerollItem)
+        {
+            HandleRerollItem(api, caster, api.GetSpellTargetInventorySlot(caster));
+            return;
+        }
+
         if (spellId == AbilityIds.SpellBook)
         {
             ApplySpellBookState(api, zone, !zone.SpellBookOpen);
@@ -99,6 +105,7 @@ public partial class MapScript
         api.SetAbilityState(builder, AbilityIds.SpellBookClose, false, !open);
         api.SetAbilityState(builder, AbilityIds.BuildBlueprint, false, open);
         api.SetAbilityState(builder, AbilityIds.BuyFood, AtMaxFood(api, zone.Index), open);
+        api.SetAbilityState(builder, AbilityIds.RerollItem, false, open);
         bool purchaseFull = BuilderInventoryFull(api, builder);
         zone.PurchaseFull = purchaseFull;
         api.SetAbilityState(builder, AbilityIds.PurchaseRandomItem, purchaseFull, open);

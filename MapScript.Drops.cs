@@ -155,8 +155,6 @@ public partial class MapScript
 
         if (holder == owner.Builder)
         {
-            api.ShowPlayerFeedbackText(owner.Index, "The builder picked up the " + SigilName(record.ItemId)
-                + ". Drop it from the builder's inventory onto a soldier to hand it over.", new Vector3(0.75f, 0.8f, 1f));
             return;
         }
 

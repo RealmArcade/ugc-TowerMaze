@@ -9090,7 +9090,7 @@
       {
         "TemplateID": "ability/shrine_emberfall",
         "Name": "Emberfall",
-        "Description": "Fire falls on a stretch of road for a few seconds, damaging everything walking it.\n\nCosts 90 shrine mana.",
+        "Description": "Fire falls on a stretch of road for a few seconds, damaging everything walking it.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9116,7 +9116,7 @@
       {
         "TemplateID": "ability/shrine_graveweight",
         "Name": "Graveweight",
-        "Description": "A large area of road turns heavy, and everything in it walks much slower.\n\nCosts 60 shrine mana.",
+        "Description": "A large area of road turns heavy, and everything in it walks much slower.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9142,7 +9142,7 @@
       {
         "TemplateID": "ability/shrine_sunder",
         "Name": "Sunder",
-        "Description": "Creeps in an area lose armour and magic resistance and take more damage while the mark lasts.\n\nCosts 120 shrine mana.",
+        "Description": "Creeps in an area lose armour and magic resistance and take more damage while the mark lasts.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9168,7 +9168,7 @@
       {
         "TemplateID": "ability/shrine_fervor",
         "Name": "Fervor",
-        "Description": "Every tower in a large area attacks much faster for a few seconds.\n\nCosts 150 shrine mana.",
+        "Description": "Every tower in a large area attacks much faster for a few seconds.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9194,7 +9194,7 @@
       {
         "TemplateID": "ability/shrine_spur",
         "Name": "Spur",
-        "Description": "Your creeps in the enemy's zone move faster and take less damage for a window.\n\nCosts 210 shrine mana.",
+        "Description": "Your creeps in the enemy's zone move faster and take less damage for a window.",
         "Role": "Offence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9220,7 +9220,7 @@
       {
         "TemplateID": "ability/shrine_chains_of_the_deep",
         "Name": "Chains of the Deep",
-        "Description": "Pins a small group of creeps in place.\n\nCosts 30 shrine mana.",
+        "Description": "Pins a small group of creeps in place.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9246,7 +9246,7 @@
       {
         "TemplateID": "ability/shrine_unmake",
         "Name": "Unmake",
-        "Description": "Strips the buffs and shields a creep carries and ends its untargetable windows.\n\nCosts 180 shrine mana.",
+        "Description": "Strips the buffs and shields a creep carries and ends its untargetable windows.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9272,7 +9272,7 @@
       {
         "TemplateID": "ability/shrine_lengthen_the_road",
         "Name": "Lengthen the Road",
-        "Description": "Pushes every creep in your zone back down the road.\n\nCosts 270 shrine mana.",
+        "Description": "Pushes every creep in your zone back down the road.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9298,7 +9298,7 @@
       {
         "TemplateID": "ability/shrine_veil",
         "Name": "Veil",
-        "Description": "Your creeps in the enemy's zone cannot be targeted for a few seconds.\n\nCosts 240 shrine mana.",
+        "Description": "Your creeps in the enemy's zone cannot be targeted for a few seconds.",
         "Role": "Offence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -9324,7 +9324,7 @@
       {
         "TemplateID": "ability/shrine_hold_the_gate",
         "Name": "Hold the Gate",
-        "Description": "For a few seconds, creeps that reach the exit are stopped at it and cannot leak.\n\nCosts 300 shrine mana.",
+        "Description": "For a few seconds, creeps that reach the exit are stopped at it and cannot leak.",
         "Role": "Defence",
         "AbilityType": "target_spell",
         "TargetType": "none",
@@ -10292,7 +10292,7 @@
         "TargetType": "none",
         "IconPath": "gold_treasure_chest.rtex",
         "ManaCost": 0,
-        "CostGold": 100,
+        "CostGold": 1000,
         "CostWood": 0,
         "CostStone": 0,
         "Cooldown": 0.5,
@@ -10332,6 +10332,32 @@
         "Effects": null,
         "GridX": 2,
         "GridY": 2,
+        "Hotkey": null,
+        "Attribution_ImportedFromMap": null
+      },
+      {
+        "TemplateID": "ability/reroll_item",
+        "Name": "Re-roll item",
+        "Description": "Re-rolls the sigil in the chosen inventory slot into a different random sigil. Costs 5 wood.",
+        "Role": "",
+        "AbilityType": "target_spell",
+        "TargetType": "item",
+        "IconPath": "reroll_dice.rtex",
+        "ManaCost": 0,
+        "CostGold": 0,
+        "CostWood": 5,
+        "CostStone": 0,
+        "Cooldown": 0.5,
+        "TargetRange": 0,
+        "VisualEffect": "vfx/cast_draft",
+        "ProjectileId": null,
+        "CastSound": "inventory_swap_slide.raud",
+        "PlacementTemplateId": null,
+        "AutoCast": null,
+        "AreaOfEffectRadius": 0,
+        "Effects": null,
+        "GridX": 0,
+        "GridY": 0,
         "Hotkey": null,
         "Attribution_ImportedFromMap": null
       }

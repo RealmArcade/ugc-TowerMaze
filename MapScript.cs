@@ -40,11 +40,12 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float TowerGoldPrice = 200f;
     private const float SellRefundShare = 0.75f;
 
-    private const float PurchaseRandomItemGoldCost = 100f;
+    private const float PurchaseRandomItemGoldCost = 500f;
     private const int BuilderInventorySlots = 6;
 
     private const float SwapWoodCost = 50f;
     private const float MergeWoodCost = 100f;
+    private const float ItemRerollWoodCost = 5f;
     private const float RerollWoodBaseCost = 5f;
     private const float RerollWoodStep = 5f;
 
@@ -54,7 +55,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     // The next purchase costs (last cost + 25) x 1.25, rounded up to the next 50 gold.
     private const float FoodCostStep = 25f;
-    private const float FoodCostGrow = 1.25f;
+    private const float FoodCostGrow = 1.50f;
     private const float FoodCostRound = 50f;
     private const int FoodSupplyPerBuy = 2;
 
@@ -356,6 +357,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.BuyFood);
         api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.PurchaseRandomItem);
+        api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.RerollItem);
 
         RegisterStatKeys();
     }

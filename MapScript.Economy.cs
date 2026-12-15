@@ -229,12 +229,48 @@ public partial class MapScript
     private static void ApplyInventorySlots(IGameAPI api, SoldierState soldier) =>
         api.SetUnitInventorySlots(soldier.Unit, InventorySlotsForLevel(UnitLevel(soldier.Unit)));
 
-    private static int InventorySlotsForLevel(int level) => level switch
+    private static int InventorySlotsForLevel(int level)
     {
-        >= MaxHeroLevel => 6,
-        >= 3 => 2,
-        _ => 1,
-    };
+        if (level == 1)
+        {
+            return 0;
+        }
+
+        if (level >= MaxHeroLevel)
+        {
+            return 3;
+        }
+
+        return 1;
+    }
+
+
+    // The engine reads zero unlocked slots as "use the match rule" (six), so a level 1 tower gets one engine slot
+    // and any item put on it is sent back to the builder at once.
+    private void ReturnLockedTowerItems(IGameAPI api, SoldierState soldier)
+    {
+        if (UnitLevel(soldier.Unit) > 1 || soldier.Unit.GetItems().Count == 0)
+            return;
+
+        var items = new List<string>(soldier.Unit.GetItems());
+        foreach (string itemId in items)
+        {
+            int charges = Math.Max(1, api.GetUnitItemCharges(soldier.Unit, itemId));
+            if (!api.RemoveItemFromUnit(soldier.Unit, itemId))
+                continue;
+
+            if (ZoneByIndex(soldier.Owner) is { } zone && zone.Builder.IsValid && !zone.Builder.IsDead)
+            {
+                Vector3 at = zone.Builder.Position;
+                LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, 0f);
+                if (loot.IsValid)
+                    api.CollectLootItem(loot.Value, zone.Builder);
+            }
+
+            api.SendMessageToPlayer(soldier.Owner, "A level 1 tower cannot hold items: " + SigilName(itemId)
+                + " went back to the builder.");
+        }
+    }
 
     private void HandleSellTower(IGameAPI api, UnitId towerUnit)
     {
@@ -261,5 +297,78 @@ public partial class MapScript
         api.SendMessageToPlayer(zone.Index, "Sold " + soldier.Def.Name + " (level " + level + ", "
             + towers + (towers == 1 ? " tower" : " towers") + " paid): refunded " + (int)refund
             + " gold and freed 1 food.");
+    }
+
+    private void HandleRerollItem(IGameAPI api, UnitId builder, int slotIndex)
+    {
+        ZoneState? zone = ZoneOfCaster(builder);
+        if (zone == null || zone.Eliminated)
+            return;
+
+        IReadOnlyList<string> items = api.GetUnitItems(builder);
+        if (slotIndex < 0 || slotIndex >= items.Count)
+        {
+            api.SendMessageToPlayer(zone.Index, "Re-roll Item needs a sigil in one of the builder's inventory slots.");
+            return;
+        }
+
+        string currentItem = items[slotIndex];
+        if (!currentItem.StartsWith("item/sigil_", StringComparison.Ordinal))
+        {
+            api.SendMessageToPlayer(zone.Index, "Only a sigil can be re-rolled.");
+            return;
+        }
+
+        PlayerId player = api.GetPlayer(zone.Index);
+        if (player.Wood < ItemRerollWoodCost)
+        {
+            api.SendMessageToPlayer(zone.Index, "Re-rolling an item costs " + (int)ItemRerollWoodCost
+                + " wood. You have " + (int)player.Wood + ".");
+            return;
+        }
+
+        var options = new List<string>(MapContent.Soldiers.Length);
+        foreach (SoldierDef soldier in MapContent.Soldiers)
+        {
+            string itemId = "item/sigil_" + soldier.Slug;
+            if (itemId == currentItem || api.UnitHasItem(builder, itemId))
+                continue;
+            options.Add(itemId);
+        }
+
+        if (options.Count == 0)
+        {
+            api.SendMessageToPlayer(zone.Index, "No other sigil is left to roll.");
+            return;
+        }
+
+        string newItem = options[api.RandomInt(0, options.Count - 1)];
+        if (!api.RemoveItemFromUnit(builder, currentItem))
+        {
+            api.SendMessageToPlayer(zone.Index, "The sigil could not be re-rolled.");
+            return;
+        }
+
+        if (!GiveBuilderItem(api, builder, newItem))
+        {
+            GiveBuilderItem(api, builder, currentItem);
+            api.SendMessageToPlayer(zone.Index, "The builder cannot carry another item.");
+            return;
+        }
+
+        api.AdjustPlayerWood(zone.Index, -ItemRerollWoodCost);
+        api.SpawnVisualEffect("vfx/cast_draft", builder.Position, 2f);
+        api.SendMessageToPlayer(zone.Index, "Re-rolled " + SigilName(currentItem) + " into "
+            + SigilName(newItem) + " for " + (int)ItemRerollWoodCost + " wood.");
+    }
+
+    private static bool GiveBuilderItem(IGameAPI api, UnitId builder, string itemId)
+    {
+        Vector3 at = builder.Position;
+        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), 1, 0f);
+        bool picked = loot.IsValid && api.CollectLootItem(loot.Value, builder);
+        if (!picked && loot.IsValid && !loot.IsDespawned)
+            api.RemoveLootItem(loot.Value);
+        return picked || api.UnitHasItem(builder, itemId);
     }
 }

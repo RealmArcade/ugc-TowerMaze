@@ -98,6 +98,8 @@ public partial class MapScript
             if (!soldier.Active)
                 continue;
 
+            ReturnLockedTowerItems(api, soldier);
+
             if (auraTick && soldier.RecipeTier > 0 && soldier.Def.IsSupportAura)
                 ApplySoldierAura(api, soldier);
 
