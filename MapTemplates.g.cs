@@ -201,11 +201,6 @@ public static class AbilityIds
 public static class WeaponIds
 {
 	public const string Arrow = "weapon/arrow";
-	public const string Bolt = "weapon/bolt";
-	public const string Cannonball = "weapon/cannonball";
-	public const string Orb = "weapon/orb";
-	public const string Glaive = "weapon/glaive";
-	public const string Shock = "weapon/shock";
 	public const string TowerGruntShieldwall = "weapon/tower_grunt_shieldwall";
 	public const string TowerBoarRider = "weapon/tower_boar_rider";
 	public const string TowerOgreBrute = "weapon/tower_ogre_brute";

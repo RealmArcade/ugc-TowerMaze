@@ -113,6 +113,7 @@ public partial class MapScript
         int tier = 0;
         int offSpot = 0;
         float offDistance = 0f;
+        string offKind = string.Empty;
         foreach (SoldierState soldier in _soldiers)
         {
             if (soldier.Owner != zone.Index || soldier.Unit.IsDead)
@@ -125,6 +126,9 @@ public partial class MapScript
             {
                 offSpot++;
                 offDistance = Math.Max(offDistance, offset);
+                if (offKind.Length == 0)
+                    offKind = soldier.Unit.TemplateID + ":" + (soldier.Unit.GetCustomData("tm_kind") ?? "?") + ":a"
+                        + (soldier.Active ? 1 : 0) + "@" + (int)soldier.Unit.Position.X + "," + (int)soldier.Unit.Position.Z;
             }
         }
 
@@ -159,6 +163,7 @@ public partial class MapScript
         text.Append(" soldiers=").Append(soldiers);
         text.Append(" offSpot=").Append(offSpot);
         text.Append(" offDist=").Append(Number(offDistance));
+        text.Append(" offKind=").Append(offKind.Length == 0 ? "-" : offKind);
         text.Append(" blueprints=").Append(blueprints);
         text.Append(" creeps=").Append(creeps);
         text.Append(" leaks=").Append(zone.Leaks);

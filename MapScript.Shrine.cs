@@ -83,7 +83,6 @@ public partial class MapScript
     {
         UnitId builder = zone.Builder;
         zone.SpellBookOpen = open;
-        api.SetUnitCommandsFrozen(builder, open);
 
         foreach (string spell in MapContent.ShrineSpells)
             api.SetAbilityState(builder, spell, false, !open);

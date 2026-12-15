@@ -325,6 +325,14 @@ public partial class MapScript
                 continue;
             }
 
+            // The engine reuses entity ids: this id may now stand for a tower or a preview, not a creep.
+            string kind = creep.Unit.GetCustomData("tm_kind");
+            if (creep.IsBoss ? kind != "boss" : kind != "creep")
+            {
+                _creeps.Remove(creep);
+                continue;
+            }
+
             ZoneState? home = ZoneByIndex(creep.Owner);
             if (home != null && home.Eliminated)
             {
@@ -690,7 +698,7 @@ public partial class MapScript
         for (int index = _boss.Copies.Count - 1; index >= 0; index--)
         {
             UnitId copy = _boss.Copies[index];
-            if (copy.IsDead)
+            if (copy.IsDead || copy.GetCustomData("tm_kind") != "boss")
                 _boss.Copies.RemoveAt(index);
         }
 

@@ -316,6 +316,9 @@ public partial class MapScript
     {
         zone.TargetZone = enemy;
 
+        if (zone.Preview.IsValid && !zone.Preview.IsDead && zone.Preview.GetCustomData("tm_kind") == "preview")
+            api.DestroyUnit(zone.Preview, false, false);
+
         UnitId preview = SpawnPreview(api, zone, soldier.Def, soldier.Pad);
         if (preview.IsValid && !preview.IsDead)
             zone.Preview = preview;
@@ -332,6 +335,12 @@ public partial class MapScript
         UnitId preview = zone.Preview;
         if (!preview.IsValid || preview.IsDead)
             return;
+
+        if (preview.GetCustomData("tm_kind") != "preview")
+        {
+            zone.Preview = UnitId.Invalid;
+            return;
+        }
 
         ZoneRoad road = _roads[zone.Zone];
         if (road.Steps.Length == 0)
@@ -359,6 +368,10 @@ public partial class MapScript
         {
             _previewReturnAt.Remove(preview);
             if (preview.IsDead)
+                continue;
+
+            // The entity id may have been handed to a tower or a creep after the preview died.
+            if (preview.GetCustomData("tm_kind") != "preview")
                 continue;
 
             SoldierState? soldier = PreviewOwnerOf(preview);

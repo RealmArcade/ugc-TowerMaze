@@ -45,8 +45,8 @@ public partial class MapScript
             "Your builder avatar carries a spell book of ten spells and one smite. They all draw on one mana bar, "
             + "so the real choice is which moment you spend it on. Defence lands in your zone, the two offence "
             + "spells only in your opponent's zone, and smite only executes a boss. The spell book opens its own "
-            + "page of cards, and holds the avatar still until the close spell book card puts the page away and "
-            + "gives the move orders back.");
+            + "page of cards until the close spell book card puts the page away. The avatar can still move while "
+            + "the book is open.");
 
         api.AddInstructionsSection("Soldier swap",
             "Every soldier carries one swap card: cast it on another of your finished soldiers to exchange their "

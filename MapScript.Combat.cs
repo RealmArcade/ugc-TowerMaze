@@ -148,7 +148,7 @@ public partial class MapScript
         if (now - soldier.LastProjectileAt >= ProjectileSpacing)
         {
             soldier.LastProjectileAt = now;
-            api.SpawnProjectileFromUnit(soldier.Def.Projectile, body, target.Position, ProjectileSpeed);
+            api.SpawnProjectileFromUnitToUnit(soldier.Def.Projectile, body, target, ProjectileSpeed);
             _diagProjectiles++;
         }
 

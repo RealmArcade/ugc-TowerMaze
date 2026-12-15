@@ -21,8 +21,6 @@ public partial class MapScript
 
     private const float AiPileRadius = 4f;
 
-    private const float AiFervorRadius = 7f;
-
     private const int AiMaxRerolls = 2;
 
     private const int AiRichRerolls = 6;
@@ -91,6 +89,16 @@ public partial class MapScript
             if (RunAiSpell(api, zone))
                 continue;
 
+            // A bot that can always afford another tower would never reach its merge or swap card, so now and then
+            // one of those comes first.
+            if (api.RandomInt(0, 99) < 15)
+            {
+                if (RunAiMerge(api, zone))
+                    continue;
+                if (RunAiSwap(api, zone))
+                    continue;
+            }
+
             if (RunAiDraft(api, zone))
                 continue;
 
@@ -110,8 +118,8 @@ public partial class MapScript
 
     private static void AiActed(ZoneState zone, IGameAPI api) => zone.AiLastActionAt = api.GameElapsedTime;
 
-    // The spell book holds the avatar still while it is open, so the bot opens it, casts the one spell it picked, then
-    // closes it again. The cast is checked against the ability cooldown the host reports.
+    // The spell book swaps the builder's cards for the shrine spells while it is open, so the bot opens it, casts the
+    // one spell it picked, then closes it again. The cast is checked against the ability cooldown the host reports.
     private bool RunAiSpellBook(IGameAPI api, ZoneState zone)
     {
         UnitId builder = zone.Builder;
@@ -222,11 +230,14 @@ public partial class MapScript
             Consider(api, builder, candidates, AbilityIds.ShrineUnmake, defence);
 
             Consider(api, builder, candidates, AbilityIds.ShrineLengthenTheRoad, defence);
-            if (SoldiersNear(zone, defence) >= 1)
-                Consider(api, builder, candidates, AbilityIds.ShrineFervor, defence);
-            if (atExit)
-                Consider(api, builder, candidates, AbilityIds.ShrineHoldTheGate, defence);
+            Consider(api, builder, candidates, AbilityIds.ShrineFervor, defence);
+
+            _ = atExit;
         }
+
+        // The gate stops every leak for a while, so any enemy creep in the maze is reason enough to raise it.
+        if (TryFindPile(api, zone, defence: true, out Vector3 gate, out int gateCrowd, out _) && gateCrowd >= 1)
+            Consider(api, builder, candidates, AbilityIds.ShrineHoldTheGate, gate);
 
         if (TryFindPile(api, zone, defence: false, out Vector3 attack, out int wave, out bool waveAtExit)
             && wave >= AiSpellMinTargets)
@@ -239,38 +250,52 @@ public partial class MapScript
         if (candidates.Count == 0)
             return false;
 
+        // A smite is free and rare, so it goes first whenever a boss is in reach.
+        if (candidates[0].Spell == AbilityIds.ShrineSmite)
+            return OpenSpellBook(api, zone, candidates[0]);
+
         // Every bot learns a different part of the spell book first, so the seats together cover all ten cards
         // instead of all buying the same cheap ones. A card this bot has never cast still comes before a known one.
         int share = zone.Zone % 3;
         var mine = new List<AiCast>(4);
-        var others = new List<AiCast>(4);
         foreach (AiCast candidate in candidates)
         {
-            if (candidate.Spell == AbilityIds.ShrineSmite)
-                continue;
-
             string name = ShrineName(candidate.Spell);
             if (zone.AiSpellUse.ContainsKey(name))
                 continue;
 
             if (ShrineCardIndex(candidate.Spell) % 3 == share)
                 mine.Add(candidate);
-            else
-                others.Add(candidate);
         }
 
-        bool smiteReady = candidates[0].Spell == AbilityIds.ShrineSmite;
+        List<AiCast> pool = mine;
+        if (pool.Count == 0)
+        {
+            // Nothing of its own to learn right now: hold the mana for it, and only fall back to a card it already
+            // knows once it has waited long enough.
+            bool saving = HasUnseenShrine(zone)
+                && api.GameElapsedTime - zone.AiLastSpellAt < AiShrineSaveSeconds;
+            if (saving)
+                return false;
 
-        // With a card of its own still uncast, the bot keeps its mana for it. After a long wait it spends anyway so
-        // it can never go quiet.
-        if (!smiteReady && mine.Count == 0 && HasUnseenShrine(zone)
-            && api.GameElapsedTime - zone.AiLastSpellAt < AiShrineSaveSeconds)
-            return false;
+            foreach (AiCast candidate in candidates)
+            {
+                if (zone.AiSpellUse.ContainsKey(ShrineName(candidate.Spell)))
+                    pool.Add(candidate);
+            }
 
-        List<AiCast> pool = mine.Count > 0 ? mine : others.Count > 0 ? others : candidates;
-        zone.AiPending = pool[api.RandomInt(0, pool.Count - 1)];
+            if (pool.Count == 0)
+                pool = candidates;
+        }
+
+        return OpenSpellBook(api, zone, pool[api.RandomInt(0, pool.Count - 1)]);
+    }
+
+    private bool OpenSpellBook(IGameAPI api, ZoneState zone, AiCast cast)
+    {
+        zone.AiPending = cast;
         zone.AiBookUntil = api.GameElapsedTime + AiBookSeconds;
-        api.CastAbility(builder, AbilityIds.SpellBook, builder.Position);
+        api.CastAbility(zone.Builder, AbilityIds.SpellBook, zone.Builder.Position);
         AiActed(zone, api);
         return true;
     }
@@ -673,20 +698,6 @@ public partial class MapScript
             return false;
 
         return defence ? !IsAllied(creep.Owner, zone.Index) : creep.Owner == zone.Index;
-    }
-
-    private int SoldiersNear(ZoneState zone, Vector3 point)
-    {
-        int count = 0;
-        foreach (SoldierState soldier in _soldiers)
-        {
-            if (!IsLiveTower(zone, soldier))
-                continue;
-            if (Vector3.DistanceSquared(soldier.Unit.Position, point) <= AiFervorRadius * AiFervorRadius)
-                count++;
-        }
-
-        return count;
     }
 
     private int BestSoldierOption(ZoneState zone, BlueprintState blueprint)
