@@ -15,38 +15,53 @@ public partial class MapScript
 
     private void UpdateSpawning(IGameAPI api, float delta)
     {
+        if (_zones.Count == 0)
+            return;
+
+        if (_waveResting)
+        {
+            _waveRestTimer -= delta;
+            if (_waveRestTimer > 0f)
+                return;
+            BeginWave(api);
+            return;
+        }
+
+        bool anyActive = false;
+        bool allDone = true;
         foreach (ZoneState zone in _zones)
         {
             if (zone.Eliminated)
                 continue;
 
-            if (zone.Resting)
-            {
-                zone.RestTimer -= delta;
-                if (zone.RestTimer > 0f)
-                    continue;
-                BeginWave(api, zone);
+            anyActive = true;
+            if (zone.WaveFinished)
                 continue;
-            }
 
             zone.SpawnTimer -= delta;
             if (zone.SpawnTimer > 0f)
+            {
+                allDone = false;
                 continue;
+            }
 
-            AdvanceWave(api, zone);
+            if (AdvanceWave(api, zone))
+                zone.WaveFinished = true;
+            else
+                allDone = false;
         }
+
+        if (anyActive && allDone)
+            EndWave(api);
     }
 
-    private void AdvanceWave(IGameAPI api, ZoneState zone)
+    private bool AdvanceWave(IGameAPI api, ZoneState zone)
     {
         ZoneRoad road = _roads[zone.Zone];
         while (true)
         {
             if (zone.SpawnPlatform >= road.Platforms.Length)
-            {
-                EndWave(api, zone);
-                return;
-            }
+                return true;
 
             Vector2[] platform = road.Platforms[zone.SpawnPlatform];
             if (zone.SpawnPad >= platform.Length)
@@ -56,13 +71,10 @@ public partial class MapScript
                 zone.SpawnCopy = 0;
 
                 if (zone.SpawnPlatform >= road.Platforms.Length)
-                {
-                    EndWave(api, zone);
-                    return;
-                }
+                    return true;
 
                 zone.SpawnTimer = PlatformDelay;
-                return;
+                return false;
             }
 
             SoldierState? soldier = SoldierOnPad(zone, platform[zone.SpawnPad]);
@@ -77,7 +89,7 @@ public partial class MapScript
             SendClone(api, zone, soldier);
             zone.SpawnCopy++;
             zone.SpawnTimer = SlotDelay;
-            return;
+            return false;
         }
     }
 
@@ -97,41 +109,56 @@ public partial class MapScript
         return null;
     }
 
-    private void BeginWave(IGameAPI api, ZoneState zone)
+    private void BeginWave(IGameAPI api)
     {
-        zone.Resting = false;
-        zone.Waves++;
-        zone.LeakedThisWave = false;
-        zone.SpawnPlatform = 0;
-        zone.SpawnPad = 0;
-        zone.SpawnCopy = 0;
-        zone.SpawnTimer = 0f;
+        _waveResting = false;
+        _wave++;
 
-        float gold = GoldPerWave * zone.Waves * (1f + StreakGoldBonus * zone.Streak);
-        api.AdjustPlayerGold(zone.Index, gold);
-        api.AdjustPlayerWood(zone.Index, WoodPerWave);
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated)
+                continue;
+
+            zone.WaveFinished = false;
+            zone.LeakedThisWave = false;
+            zone.SpawnPlatform = 0;
+            zone.SpawnPad = 0;
+            zone.SpawnCopy = 0;
+            zone.SpawnTimer = 0f;
+
+            float gold = GoldPerWave * _wave * (1f + StreakGoldBonus * zone.Streak);
+            api.AdjustPlayerGold(zone.Index, gold);
+            api.AdjustPlayerWood(zone.Index, WoodPerWave);
+        }
 
         RecomputeAllTiers(api);
+        api.BroadcastMessage("Wave " + _wave + " begins.");
 
-        if (zone.Waves % BossEveryWaves == 0)
-            SpawnBoss(api, zone);
+        if (_wave % BossEveryWaves == 0)
+            SpawnBoss(api);
     }
 
-    private void EndWave(IGameAPI api, ZoneState zone)
+    private void EndWave(IGameAPI api)
     {
-        zone.Resting = true;
-        zone.RestTimer = RestBetweenWaves;
+        _waveResting = true;
+        _waveRestTimer = RestBetweenWaves;
 
-        if (!zone.LeakedThisWave)
-            zone.Streak++;
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated)
+                continue;
 
-        PlayerId player = api.GetPlayer(zone.Index);
-        float goldInterest = player.Gold * InterestRate;
-        float woodInterest = player.Wood * InterestRate;
-        if (goldInterest > 0f)
-            api.AdjustPlayerGold(zone.Index, goldInterest);
-        if (woodInterest > 0f)
-            api.AdjustPlayerWood(zone.Index, woodInterest);
+            if (!zone.LeakedThisWave)
+                zone.Streak++;
+
+            PlayerId player = api.GetPlayer(zone.Index);
+            float goldInterest = player.Gold * InterestRate;
+            float woodInterest = player.Wood * InterestRate;
+            if (goldInterest > 0f)
+                api.AdjustPlayerGold(zone.Index, goldInterest);
+            if (woodInterest > 0f)
+                api.AdjustPlayerWood(zone.Index, woodInterest);
+        }
     }
 
     private void SendClone(IGameAPI api, ZoneState zone, SoldierState soldier)
@@ -603,7 +630,7 @@ public partial class MapScript
         }
     }
 
-    private void SpawnBoss(IGameAPI api, ZoneState zone)
+    private void SpawnBoss(IGameAPI api)
     {
         if (_bossPlayer < 0 || !api.GetPlayer(_bossPlayer).IsActive)
             return;
@@ -635,8 +662,19 @@ public partial class MapScript
 
         int soldierIndex = drafted[api.RandomInt(0, drafted.Count - 1)];
 
-        float pool = Math.Max(NextWaveHealth(api, zone.Zone), BossMinHealth);
+        int probeZone = _zones[0].Zone;
+        foreach (ZoneState active in _zones)
+        {
+            if (active.Eliminated)
+                continue;
+            probeZone = active.Zone;
+            if (HasRoad(active.Zone))
+                break;
+        }
 
+        float pool = Math.Max(NextWaveHealth(api, probeZone), BossMinHealth);
+
+        _boss.Serial++;
         _boss.Alive = true;
         _boss.Pool = pool;
         _boss.PoolMax = pool;
@@ -805,7 +843,7 @@ public partial class MapScript
         _boss.LastDamageAt = api.GameElapsedTime;
         _diagBossHits++;
         _diagBossDamage += damage;
-        if (ZoneOfPlayer(attacker.Player) is { } credited)
+        if (ZoneOfKiller(api, attacker) is { } credited)
             credited.BossDamage += damage;
         if (SoldierSent(attacker))
             _diagBossTowerHits++;
@@ -834,7 +872,7 @@ public partial class MapScript
         if (!_boss.Alive)
             return;
 
-        ZoneState? credited = ZoneOfPlayer(killer.Player);
+        ZoneState? credited = ZoneOfKiller(api, killer);
         _boss.Alive = false;
         _boss.Pool = 0f;
         _boss.KillerTeam = credited?.Team ?? -1;

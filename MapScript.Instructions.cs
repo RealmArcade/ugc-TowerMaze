@@ -14,7 +14,8 @@ public partial class MapScript
             "Use the build command to raise a blueprint anywhere the ground allows one. Its card shows the first "
             + "three soldiers of a shuffled list of all thirty. Picking one raises that soldier on the spot - it "
             + "stands up immediately, no site and no waiting. That single pick is the whole draft: one soldier, "
-            + "one choice. Each reroll shows the next three names on the list for 100 gold.");
+            + "one choice. A blueprint costs no wood to place. Each reroll shows the next three names on the list "
+            + "for 5 wood, and every reroll on the same blueprint costs 5 wood more than the last.");
 
         api.AddInstructionsSection("Your soldier",
             "A drafted soldier does two jobs with the same stats. It stands where you raised it, forever, and "
@@ -25,10 +26,12 @@ public partial class MapScript
 
         api.AddInstructionsSection("Food, wood, gold",
             "Food is the supply in your header: every blueprint and every tower holds one of it, and you start with two. It never arrives "
-            + "on its own - your builder's buy food card is the only way to get more. The first purchase costs 100 wood, "
-            + "each later one costs the last price plus 25 and then a quarter more, rounded up to the next 50 wood, and "
-            + "every purchase is two more food, up to a maximum of 24, where the buy food card turns off. Gold pays "
-            + "for rerolls of an open draft and for the towers you raise: each reroll costs 100 gold, and each tower costs 40 gold.");
+            + "on its own - your builder's buy food card is the only way to get more. The first purchase costs 100 gold, "
+            + "each later one costs the last price plus 25 and then a quarter more, rounded up to the next 50 gold, and "
+            + "every purchase is two more food, up to a maximum of 24, where the buy food card turns off. Gold also pays "
+            + "for the towers you raise: each tower costs 40 gold. The builder can also spend 100 gold on a random item: "
+            + "it goes into the builder's inventory, and the purchase is refused when the inventory is full. Wood pays "
+            + "for rerolls, swaps and merges: a reroll starts at 5 wood, a swap costs 50 wood, and a merge costs 100 wood.");
 
         api.AddInstructionsSection("Traits and recipes",
             "Every soldier you draft adds its faction to your board permanently. Each soldier's ability stays off "
@@ -50,14 +53,14 @@ public partial class MapScript
 
         api.AddInstructionsSection("Soldier swap",
             "Every soldier carries one swap card: cast it on another of your finished soldiers to exchange their "
-            + "places. One cast starts a 60 second clock that covers every soldier you own, so pick the pair worth "
-            + "moving.");
+            + "places for 50 wood. One cast starts a 60 second clock that covers every soldier you own, so pick the pair "
+            + "worth moving.");
 
         api.AddInstructionsSection("Tower merge",
             "Every finished tower carries one merge card. Cast it on another of your finished towers of the same type "
             + "and level: that tower is consumed, its population comes back, and the tower you cast from rises to three "
             + "times that level. 1x + 1x makes 3x, and 3x + 3x makes 9x, which is the highest level. Merging costs "
-            + "nothing, and a tower never gains experience: only a merge raises its level. Each level raises the tower's "
+            + "100 wood, and a tower never gains experience: only a merge raises its level. Each level raises the tower's "
             + "stats and the clone it sends each wave, but never the number of clones. 1x holds one inventory slot, 3x "
             + "holds two, and 9x holds all six.");
 

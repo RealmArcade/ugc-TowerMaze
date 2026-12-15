@@ -47,12 +47,12 @@ public partial class MapScript
         foreach (ZoneState zone in Ranked((left, right) =>
         {
             int order = right.Lives.CompareTo(left.Lives);
-            return order != 0 ? order : right.Waves.CompareTo(left.Waves);
+            return order != 0 ? order : left.Zone.CompareTo(right.Zone);
         }))
         {
             string value = zone.Eliminated
-                ? "overrun | wave " + zone.Waves
-                : zone.Lives + " lives | wave " + zone.Waves + " | streak " + zone.Streak;
+                ? "overrun"
+                : zone.Lives + " lives | streak " + zone.Streak;
             api.AddLeaderboardBoardRow(StandingsBoard, -1, string.Empty, RowLabel(api, zone), value);
         }
 

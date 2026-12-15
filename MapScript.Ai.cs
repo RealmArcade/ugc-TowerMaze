@@ -27,6 +27,8 @@ public partial class MapScript
 
     private const float AiRichGold = 300f;
 
+    private const float AiRichWood = 80f;
+
     private const int AiSellFloor = 3;
 
     private const int AiMergeFloor = 3;
@@ -37,9 +39,21 @@ public partial class MapScript
 
     private const float AiSmiteReach = 20f;
 
+    private const int AiSmiteMinPercent = 5;
+
+    private const int AiSmiteMaxPercent = 20;
+
     private const float AiBrokeGold = 20f;
 
     private const float AiShrineSaveSeconds = 240f;
+
+    private const float AiLootInterval = 30f;
+
+    private const float AiLootReach = 2.5f;
+
+    private const float AiLootRetarget = 4f;
+
+    private const float AiLootGiveUp = 8f;
 
     private static readonly string[] ShrineCards =
     {
@@ -83,6 +97,9 @@ public partial class MapScript
                 continue;
             zone.AiSpendTimer = AiThinkInterval;
 
+            RunAiLoot(api, zone);
+            RunAiSmiteChase(api, zone);
+
             if (RunAiSpellBook(api, zone))
                 continue;
 
@@ -118,6 +135,128 @@ public partial class MapScript
 
     private static void AiActed(ZoneState zone, IGameAPI api) => zone.AiLastActionAt = api.GameElapsedTime;
 
+    // Every thirty seconds a bot looks for loot lying in its maze. Its builder walks to one random item at a time
+    // and picks it up on arrival; it repeats until no loot is left. The navmesh finds the path; the road is ignored.
+    private void RunAiLoot(IGameAPI api, ZoneState zone)
+    {
+        UnitId builder = zone.Builder;
+        if (builder.IsDead)
+            return;
+
+        float now = api.GameElapsedTime;
+        bool active = zone.AiLootDropId >= 0;
+        if (!active && now < zone.AiLootNextAt)
+            return;
+
+        Vector3 here = builder.Position;
+        var spot = new Vector2(here.X, here.Z);
+
+        // Collect every drop the builder has reached. The handler removes the drop from the list, so walk it backwards.
+        for (int index = _dropIds.Count - 1; index >= 0; index--)
+        {
+            if (!_drops.TryGetValue(_dropIds[index], out DropRecord? record))
+                continue;
+            if (record.Owner != zone.Index || record.Loot.IsDespawned)
+                continue;
+            if (Vector2.Distance(record.Spot, spot) > AiLootReach)
+                continue;
+
+            if (!api.CollectLootItem(record.Loot.Value, builder))
+                continue;
+
+            zone.AiLootPicks++;
+            if (zone.AiLootDropId == record.Loot.Value)
+            {
+                zone.AiLootDropId = -1;
+                zone.AiLootMoveAt = 0f;
+                zone.AiLootRetried = false;
+            }
+
+            AiActed(zone, api);
+        }
+
+        if (active && zone.AiLootDropId >= 0)
+        {
+            bool kept = _drops.TryGetValue(zone.AiLootDropId, out DropRecord? current)
+                && current.Owner == zone.Index && !current.Loot.IsDespawned;
+            if (!kept)
+            {
+                zone.AiLootDropId = -1;
+                zone.AiLootMoveAt = 0f;
+                zone.AiLootRetried = false;
+            }
+            else if (zone.AiLootMoveAt > 0f)
+            {
+                float waited = now - zone.AiLootMoveAt;
+                if (waited >= AiLootGiveUp)
+                {
+                    // The builder cannot get there: leave this item for the next call and take another one.
+                    zone.AiLootSkipId = zone.AiLootDropId;
+                    zone.AiLootSkipUntil = now + AiLootInterval;
+                    zone.AiLootDropId = -1;
+                    zone.AiLootMoveAt = 0f;
+                    zone.AiLootRetried = false;
+                }
+                else if (waited < AiLootRetarget || zone.AiLootRetried)
+                {
+                    return;
+                }
+                else
+                {
+                    zone.AiLootRetried = true;
+                    api.IssueMoveOrder(builder, new Vector3(current!.Spot.X, 0f, current.Spot.Y));
+                    return;
+                }
+            }
+        }
+
+        var candidates = new List<DropRecord>(8);
+        for (int index = 0; index < _dropIds.Count; index++)
+        {
+            if (!_drops.TryGetValue(_dropIds[index], out DropRecord? record))
+                continue;
+            if (record.Owner != zone.Index || record.Loot.IsDespawned)
+                continue;
+            if (record.Loot.Value == zone.AiLootSkipId && now < zone.AiLootSkipUntil)
+                continue;
+
+            candidates.Add(record);
+        }
+
+        if (candidates.Count == 0)
+        {
+            // Nothing left to collect: look again on the next thirty second call.
+            zone.AiLootDropId = -1;
+            zone.AiLootMoveAt = 0f;
+            zone.AiLootRetried = false;
+            zone.AiLootNextAt = now + AiLootInterval;
+            return;
+        }
+
+        DropRecord? target = null;
+        for (int index = 0; index < candidates.Count; index++)
+        {
+            if (candidates[index].Loot.Value == zone.AiLootDropId)
+            {
+                target = candidates[index];
+                break;
+            }
+        }
+
+        if (target == null)
+        {
+            target = candidates[api.RandomInt(0, candidates.Count - 1)];
+            zone.AiLootDropId = target.Loot.Value;
+            if (!active)
+                zone.AiLootNextAt = now + AiLootInterval;
+        }
+
+        zone.AiLootMoveAt = now;
+        zone.AiLootRetried = false;
+        api.IssueMoveOrder(builder, new Vector3(target.Spot.X, 0f, target.Spot.Y));
+        AiActed(zone, api);
+    }
+
     // The spell book swaps the builder's cards for the shrine spells while it is open, so the bot opens it, casts the
     // one spell it picked, then closes it again. The cast is checked against the ability cooldown the host reports.
     private bool RunAiSpellBook(IGameAPI api, ZoneState zone)
@@ -152,7 +291,10 @@ public partial class MapScript
             if (pending.Spell == AbilityIds.ShrineSmite)
             {
                 zone.AiSmites++;
-                zone.AiSmiteAt = now + 45f;
+                zone.AiSmiteCastBoss = zone.AiSmiteBoss;
+                zone.AiSmitePoolPct = _boss.Alive && _boss.PoolMax > 0f
+                    ? (int)MathF.Ceiling(_boss.Pool / _boss.PoolMax * 100f)
+                    : -1;
             }
             else
             {
@@ -359,10 +501,15 @@ public partial class MapScript
         if (!_boss.Alive || _boss.PoolMax <= 0f)
             return false;
 
-        // A smite only executes below a sixth of the pool, but the card is worth trying once whenever a boss walks
-        // near the avatar: a bot that never presses it never learns that it exists.
-        bool execute = _boss.Pool <= _boss.PoolMax * 0.15f;
-        if (!execute && api.GameElapsedTime < zone.AiSmiteAt)
+        // Each bot rolls its own health share for every boss, between 5% and 20%, and holds the smite until the
+        // shared boss pool falls to that share.
+        if (zone.AiSmiteBoss != _boss.Serial)
+        {
+            zone.AiSmiteBoss = _boss.Serial;
+            zone.AiSmitePercent = api.RandomInt(AiSmiteMinPercent, AiSmiteMaxPercent);
+        }
+
+        if (!SmiteArmed(zone))
             return false;
 
         UnitId builder = zone.Builder;
@@ -382,6 +529,42 @@ public partial class MapScript
         }
 
         return false;
+    }
+
+    // True once the shared boss pool has fallen to the health share this bot rolled for the current boss and the
+    // bot has not spent its smite on that boss yet.
+    private bool SmiteArmed(ZoneState zone)
+    {
+        if (!_boss.Alive || _boss.PoolMax <= 0f || _boss.Serial <= 0)
+            return false;
+        if (zone.AiSmiteBoss != _boss.Serial || zone.AiSmiteCastBoss == _boss.Serial)
+            return false;
+
+        return _boss.Pool <= _boss.PoolMax * zone.AiSmitePercent / 100f;
+    }
+
+    // While the smite is armed the builder flies at the boss copy in its own maze, so the smite is in reach at the
+    // boss health the bot picked.
+    private void RunAiSmiteChase(IGameAPI api, ZoneState zone)
+    {
+        if (!SmiteArmed(zone))
+            return;
+
+        UnitId builder = zone.Builder;
+        if (builder.IsDead)
+            return;
+
+        foreach (CreepState creep in _creeps)
+        {
+            if (!creep.IsBoss || creep.Zone != zone.Zone || creep.Unit.IsDead)
+                continue;
+            if (Vector3.Distance(creep.Unit.Position, builder.Position) <= AiSmiteReach * 0.75f)
+                return;
+
+            api.IssueMoveOrder(builder, new Vector3(creep.Unit.Position.X, 0f, creep.Unit.Position.Z));
+            AiActed(zone, api);
+            return;
+        }
     }
 
     // One open draft at a time: take the blueprint the bot placed (or the one the engine's own opponent left), then
@@ -422,15 +605,20 @@ public partial class MapScript
             return false;
 
         int soldier = BestSoldierOption(zone, blueprint);
-        int rerollCap = player.Gold >= AiRichGold ? AiRichRerolls : AiMaxRerolls;
-        bool poor = SoldierFitScore(zone, soldier) <= 0;
-        bool rich = player.Gold >= AiRichGold;
-        if ((poor || rich)
+        int score = SoldierFitScore(zone, soldier);
+        int rerollCap = player.Wood >= AiRichWood ? AiRichRerolls : AiMaxRerolls;
+        bool weak = score < 12;
+        bool rich = player.Wood >= AiRichWood;
+        float reroll = RerollWoodCost(blueprint);
+        // A draft that completes no recipe is worth a cheap reroll even from saved wood; spare wood rerolls too,
+        // but only above any merge savings.
+        float floor = weak ? reroll : reroll + AiWoodReserve(zone);
+        if ((weak || rich)
             && blueprint.Rerolls < rerollCap
             && blueprint.Cursor < blueprint.Deck.Count
-            && player.Gold >= RerollGoldCost + TowerGoldPrice)
+            && player.Gold >= TowerGoldPrice
+            && player.Wood >= floor)
         {
-            blueprint.Rerolls++;
             zone.AiRerolls++;
             zone.AiBlueprintAt = now;
             api.CastAbility(blueprint.Unit, AbilityIds.RerollTowers, blueprint.Unit.Position);
@@ -465,8 +653,8 @@ public partial class MapScript
         return null;
     }
 
-    // Wood has one sink in this map, so the bot buys food as soon as it can pay and has somewhere to build. The
-    // purchase is the avatar's own card; a refused card is retried through the map handler.
+    // The bot buys food as soon as it can pay the gold price, still keep gold for a tower, and has somewhere to
+    // build. The purchase is the avatar's own card; a refused card is retried through the map handler.
     private bool RunAiBuyFood(IGameAPI api, ZoneState zone, PlayerId player)
     {
         if (AtMaxFood(api, zone.Index))
@@ -490,8 +678,8 @@ public partial class MapScript
         if (zone.SpellBookOpen || zone.Builder.IsDead)
             return false;
 
-        float cost = FoodWoodCost(zone);
-        if (player.Wood < cost)
+        float cost = FoodGoldCost(zone);
+        if (player.Gold < cost + TowerGoldPrice)
             return false;
 
         int free = FreeFood(api, zone.Index);
@@ -499,7 +687,7 @@ public partial class MapScript
         if (!room)
             return false;
 
-        if (free >= 2 && player.Wood < cost * 2f)
+        if (free >= 2 && player.Gold < cost * 2f)
             return false;
 
         zone.AiFoodCap = player.GetMaxPopulation();
@@ -522,7 +710,7 @@ public partial class MapScript
             return false;
 
         bool full = !HasFreeSpot(zone);
-        bool starved = FreeFood(api, zone.Index) <= 0 && player.Wood < FoodWoodCost(zone);
+        bool starved = FreeFood(api, zone.Index) <= 0 && player.Gold < FoodGoldCost(zone) + TowerGoldPrice;
         bool broke = starved && player.Gold < AiBrokeGold;
         bool rich = starved && player.Gold >= AiRichGold;
         if (!full && !broke && !rich)
@@ -550,11 +738,24 @@ public partial class MapScript
 
         if (TowersOf(zone) < AiMergeFloor)
             return false;
+        if (api.GetPlayer(zone.Index).Wood < MergeWoodCost)
+            return false;
         if (api.RandomInt(0, 99) >= (int)(AiMergeChance * 100f))
             return false;
 
-        SoldierState? source = null;
-        SoldierState? target = null;
+        if (!TryFindMergePair(zone, out SoldierState? source, out SoldierState? target))
+            return false;
+
+        zone.AiMerges++;
+        HandleMergeUnits(api, source!.Unit, target!.Unit);
+        AiActed(zone, api);
+        return true;
+    }
+
+    private bool TryFindMergePair(ZoneState zone, out SoldierState? source, out SoldierState? target)
+    {
+        source = null;
+        target = null;
         foreach (SoldierState first in _soldiers)
         {
             if (!IsLiveTower(zone, first) || UnitLevel(first.Unit) >= MaxHeroLevel)
@@ -571,21 +772,16 @@ public partial class MapScript
 
                 source = first;
                 target = second;
-                break;
+                return true;
             }
-
-            if (source != null)
-                break;
         }
 
-        if (source == null || target == null)
-            return false;
-
-        zone.AiMerges++;
-        HandleMergeUnits(api, source.Unit, target.Unit);
-        AiActed(zone, api);
-        return true;
+        return false;
     }
+
+    // Wood the bot keeps back so it can pay for a merge it already has the towers for.
+    private float AiWoodReserve(ZoneState zone) =>
+        TowersOf(zone) >= AiMergeFloor && TryFindMergePair(zone, out _, out _) ? MergeWoodCost : 0f;
 
     private bool RunAiSwap(IGameAPI api, ZoneState zone)
     {
@@ -593,6 +789,8 @@ public partial class MapScript
         if (now < zone.SwapReadyAt || now < zone.AiSwapAt)
             return false;
         if (TowersOf(zone) < 2)
+            return false;
+        if (api.GetPlayer(zone.Index).Wood < SwapWoodCost + AiWoodReserve(zone))
             return false;
         if (api.RandomInt(0, 99) >= (int)(AiSwapChance * 100f))
             return false;

@@ -146,6 +146,13 @@ public partial class MapScript
                 creeps++;
         }
 
+        int drops = 0;
+        foreach (DropRecord record in _drops.Values)
+        {
+            if (record.Owner == zone.Index && !record.Loot.IsDespawned)
+                drops++;
+        }
+
         var text = new StringBuilder(192);
         text.Append("zone=").Append(zone.Zone);
         text.Append(" seat=").Append(zone.Index);
@@ -159,7 +166,7 @@ public partial class MapScript
         text.Append(" free=").Append(FreeFood(api, zone.Index));
         text.Append(" cap=").Append(player.GetMaxPopulation());
         text.Append(" pop=").Append(player.GetCurrentPopulation());
-        text.Append(" waves=").Append(zone.Waves);
+        text.Append(" waves=").Append(_wave);
         text.Append(" soldiers=").Append(soldiers);
         text.Append(" offSpot=").Append(offSpot);
         text.Append(" offDist=").Append(Number(offDistance));
@@ -171,7 +178,7 @@ public partial class MapScript
         text.Append(" streak=").Append(zone.Streak);
         text.Append(" tier=").Append(tier);
         text.Append(" levels=").Append(levels);
-        text.Append(" resting=").Append(zone.Resting ? 1 : 0);
+        text.Append(" resting=").Append(_waveResting ? 1 : 0);
         text.Append(" start=").Append(zone.StartSoldier);
         text.Append(" builder=").Append(zone.Builder.IsValid && !zone.Builder.IsDead ? 1 : 0);
         text.Append(" mana=").Append((int)(zone.Builder.IsDead ? 0f : zone.Builder.Mana));
@@ -180,11 +187,16 @@ public partial class MapScript
         text.Append(" aiFood=").Append(zone.AiFoodBuys);
         text.Append(" aiSpell=").Append(zone.AiSpells);
         text.Append(" aiSmite=").Append(zone.AiSmites);
+        bool smiteBoss = _boss.Alive && _boss.Serial > 0 && zone.AiSmiteBoss == _boss.Serial;
+        text.Append(" aiSmitePct=").Append(smiteBoss ? zone.AiSmitePercent : -1);
+        text.Append(" aiSmitePoolPct=").Append(smiteBoss && zone.AiSmiteCastBoss == _boss.Serial ? zone.AiSmitePoolPct : -1);
         text.Append(" aiMiss=").Append(zone.AiMisses);
         text.Append(" aiMerge=").Append(zone.AiMerges);
         text.Append(" aiSwap=").Append(zone.AiSwaps);
         text.Append(" aiSell=").Append(zone.AiSells);
         text.Append(" aiFallback=").Append(zone.AiFallbacks);
+        text.Append(" aiLoot=").Append(zone.AiLootPicks);
+        text.Append(" aiDrops=").Append(drops);
         text.Append(" aiShrine=");
         bool firstShrine = true;
         foreach (KeyValuePair<string, int> used in zone.AiSpellUse)

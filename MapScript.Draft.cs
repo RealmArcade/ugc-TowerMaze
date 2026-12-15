@@ -127,6 +127,8 @@ public partial class MapScript
             api.SetAbilityState(blueprint.Unit, MapContent.SoldierCards[index], false, !blueprint.Options.Contains(index));
 
         api.SetAbilityState(blueprint.Unit, AbilityIds.RerollTowers, false, blueprint.Cursor >= blueprint.Deck.Count);
+        api.SetAbilityCosts(blueprint.Unit, AbilityIds.RerollTowers,
+            new[] { (int)AbilityResource.Wood }, new[] { RerollWoodCost(blueprint) });
         if (blueprint.Options.Count > 0)
             SendSoldierDraftMessage(api, zone, blueprint);
     }
@@ -252,15 +254,22 @@ public partial class MapScript
         if (zone == null)
             return;
 
-        if (api.GetPlayer(zone.Index).Gold < RerollGoldCost)
+        PlayerId player = api.GetPlayer(zone.Index);
+        float cost = RerollWoodCost(blueprint);
+        if (player.Wood < cost)
         {
-            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)RerollGoldCost + " gold.");
+            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)cost + " wood. You have " + (int)player.Wood + ".");
             return;
         }
 
-        api.AdjustPlayerGold(zone.Index, -RerollGoldCost);
+        api.AdjustPlayerWood(zone.Index, -cost);
+        blueprint.Rerolls++;
         AddSoldierOptions(api, blueprint, zone, DraftOptionCount);
     }
+
+    // Rerolls grow by 5 wood on each use of the same blueprint.
+    private static float RerollWoodCost(BlueprintState blueprint) =>
+        RerollWoodBaseCost + (RerollWoodStep * blueprint.Rerolls);
 
     private void HandleSwapSoldiers(IGameAPI api, UnitId caster, UnitId target)
     {
@@ -294,6 +303,14 @@ public partial class MapScript
             return;
         }
 
+        PlayerId player = api.GetPlayer(zone.Index);
+        if (player.Wood < SwapWoodCost)
+        {
+            api.SendMessageToPlayer(zone.Index, "A swap costs " + (int)SwapWoodCost + " wood. You have " + (int)player.Wood + ".");
+            return;
+        }
+
+        api.AdjustPlayerWood(zone.Index, -SwapWoodCost);
         api.SwapUnitPositions(source.Unit, other.Unit);
 
         api.IssueHoldPositionOrder(source.Unit);

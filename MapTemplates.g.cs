@@ -195,6 +195,7 @@ public static class AbilityIds
 	public const string BuildWarlockOfTheGate = "ability/build_warlock_of_the_gate";
 	public const string RerollTowers = "ability/reroll_towers";
 	public const string BuildBlueprint = "ability/build_blueprint";
+	public const string PurchaseRandomItem = "ability/purchase_random_item";
 	public const string SwapTowers = "ability/swap_towers";
 }
 

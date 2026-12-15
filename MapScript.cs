@@ -30,21 +30,29 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float FirstWaveDelay = 12f;
     private const float GoldPerWave = 25f;
     private const float WoodPerWave = 25f;
-    private const float StreakGoldBonus = 0.1f;
+    private const float StreakGoldBonus = 0.05f;
     private const float InterestRate = 0.01f;
     private const float LeakGold = 5f;
     private const float LeakWood = 5f;
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
-    private const float TowerGoldPrice = 40f;
+    private const float TowerGoldPrice = 200f;
     private const float SellRefundShare = 0.75f;
+
+    private const float PurchaseRandomItemGoldCost = 100f;
+    private const int BuilderInventorySlots = 6;
+
+    private const float SwapWoodCost = 50f;
+    private const float MergeWoodCost = 100f;
+    private const float RerollWoodBaseCost = 5f;
+    private const float RerollWoodStep = 5f;
 
     private const int StartingFood = 2;
     private const int CreepOwnerFood = 1000;
-    private const float FoodWoodBaseCost = 100f;
+    private const float FoodGoldBaseCost = 100f;
 
-    // The next purchase costs (last cost + 25) x 1.25, rounded up to the next 50 wood.
+    // The next purchase costs (last cost + 25) x 1.25, rounded up to the next 50 gold.
     private const float FoodCostStep = 25f;
     private const float FoodCostGrow = 1.25f;
     private const float FoodCostRound = 50f;
@@ -54,7 +62,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const int MaxFood = 24;
     private const int DraftOptionCount = 3;
 
-    private const float RerollGoldCost = 100f;
     private const int BossEveryWaves = 5;
 
     private const float SoldierSwingSeconds = 0.5f;
@@ -119,7 +126,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int Streak;
 
         public bool LeakedThisWave;
-        public int Waves;
+        public bool WaveFinished;
 
         public int FoodPurchases;
 
@@ -130,7 +137,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float AiFoodTriedAt;
         public int AiFoodCap = -1;
         public float AiSellAt;
-        public float AiSmiteAt;
+        public int AiSmiteBoss = -1;
+        public int AiSmitePercent = 15;
+        public int AiSmiteCastBoss = -1;
+        public int AiSmitePoolPct = -1;
         public float AiLastSpellAt;
         public float AiMergeAt;
         public float AiSwapAt;
@@ -146,6 +156,14 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int AiSwaps;
         public int AiSells;
         public int AiFallbacks;
+        public int AiLootPicks;
+
+        public float AiLootNextAt;
+        public int AiLootDropId = -1;
+        public float AiLootMoveAt;
+        public bool AiLootRetried;
+        public int AiLootSkipId = -1;
+        public float AiLootSkipUntil;
 
         public readonly Dictionary<string, int> AiSpellUse = new();
 
@@ -156,6 +174,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float SwapReadyAt;
 
         public bool SpellBookOpen;
+        public bool PurchaseFull;
         public int SpawnPlatform;
         public int SpawnPad;
         public int SpawnCopy;
@@ -166,8 +185,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public ZoneState? TargetZone;
         public int TargetLedger = -1;
         public float SpawnTimer;
-        public float RestTimer;
-        public bool Resting = true;
         public int Leaks;
         public float LastLeakAt;
         public float HoldGateUntil;
@@ -276,6 +293,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private sealed class BossState
     {
+        public int Serial;
         public bool Alive;
         public float Pool;
         public float PoolMax;
@@ -314,6 +332,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private int _bossPlayer = -1;
     private bool _started;
     private float _tick;
+    private int _wave;
+    private bool _waveResting = true;
+    private float _waveRestTimer;
 
     public void Initialize(IGameAPI api)
     {
@@ -334,6 +355,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         api.AddUnitTypeAbility(BuildingIds.Blueprint, AbilityIds.BuildBlueprint);
 
         api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.BuyFood);
+        api.AddUnitTypeAbility(UnitIds.BuilderAvatar, AbilityIds.PurchaseRandomItem);
 
         RegisterStatKeys();
     }
@@ -364,6 +386,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         {
             _tick = 0f;
             RefreshLeaderboard(api);
+            RefreshPurchaseAbilities(api);
         }
     }
 
@@ -605,13 +628,14 @@ public partial class MapScript : IWasmModule, ILobbyScript
         UnitId builder = api.SpawnUnitForPlayer(UnitIds.BuilderAvatar, new Vector2(anchor.X, anchor.Z), zone.Index, false, true);
         zone.Builder = builder;
         api.SetUnitMana(builder, 0f);
+        api.SetUnitInventorySlots(builder, BuilderInventorySlots);
         ApplySpellBookState(api, zone, false);
         api.SetUnitInvulnerable(builder, true);
         api.SetUnitCustomData(builder, "tm_owner", zone.Index.ToString());
         api.SetAbilityCosts(builder, AbilityIds.BuyFood,
-            new[] { (int)AbilityResource.Wood }, new[] { FoodWoodCost(zone) });
+            new[] { (int)AbilityResource.Gold }, new[] { FoodGoldCost(zone) });
 
-        api.SetPlayerGold(zone.Index, 150f);
+        api.SetPlayerGold(zone.Index, 400f);
         api.SetPlayerWood(zone.Index, 50f);
     }
 
@@ -861,6 +885,32 @@ public partial class MapScript : IWasmModule, ILobbyScript
                 return _zones[index];
         }
         return null;
+    }
+
+    private ZoneState? ZoneOfKiller(IGameAPI api, UnitId killer)
+    {
+        int player = killer.IsValid ? killer.Player : -1;
+        if (player < 0)
+            return null;
+
+        if (ZoneOfPlayer(player) is { } own)
+            return own;
+
+        ZoneState? fallback = null;
+        foreach (ZoneState zone in _zones)
+        {
+            bool allied = api.ArePlayersAllied(player, zone.Index)
+                || (zone.Proxy >= 0 && api.ArePlayersAllied(player, zone.Proxy));
+            if (!allied)
+                continue;
+
+            if (!zone.Eliminated)
+                return zone;
+
+            fallback ??= zone;
+        }
+
+        return fallback;
     }
 
     private Vector3 SeatColorAt(IGameAPI api, int seat)

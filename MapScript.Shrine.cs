@@ -58,6 +58,12 @@ public partial class MapScript
             return;
         }
 
+        if (spellId == AbilityIds.PurchaseRandomItem)
+        {
+            HandlePurchaseRandomItem(api, caster);
+            return;
+        }
+
         if (spellId == AbilityIds.SpellBook)
         {
             ApplySpellBookState(api, zone, !zone.SpellBookOpen);
@@ -83,6 +89,7 @@ public partial class MapScript
     {
         UnitId builder = zone.Builder;
         zone.SpellBookOpen = open;
+        api.SetUnitStandardCommandsHidden(builder, open);
 
         foreach (string spell in MapContent.ShrineSpells)
             api.SetAbilityState(builder, spell, false, !open);
@@ -92,6 +99,9 @@ public partial class MapScript
         api.SetAbilityState(builder, AbilityIds.SpellBookClose, false, !open);
         api.SetAbilityState(builder, AbilityIds.BuildBlueprint, false, open);
         api.SetAbilityState(builder, AbilityIds.BuyFood, AtMaxFood(api, zone.Index), open);
+        bool purchaseFull = BuilderInventoryFull(api, builder);
+        zone.PurchaseFull = purchaseFull;
+        api.SetAbilityState(builder, AbilityIds.PurchaseRandomItem, purchaseFull, open);
     }
 
     private void CastShrineSpell(IGameAPI api, ZoneState zone, string spellId, Vector3 point)

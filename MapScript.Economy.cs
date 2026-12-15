@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Realm.MapAPI;
 
@@ -21,10 +22,10 @@ public partial class MapScript
         api.SetAbilityState(zone.Builder, AbilityIds.BuyFood, AtMaxFood(api, zone.Index), bookOpen);
 
     // The price is a chain, so it is walked from the first purchase: each step adds 25, takes a quarter more, and
-    // rounds up to the next 50 wood.
-    private static float FoodWoodCost(ZoneState zone)
+    // rounds up to the next 50 gold.
+    private static float FoodGoldCost(ZoneState zone)
     {
-        float cost = FoodWoodBaseCost;
+        float cost = FoodGoldBaseCost;
         for (int purchase = 0; purchase < zone.FoodPurchases; purchase++)
         {
             cost = MathF.Ceiling((cost + FoodCostStep) * FoodCostGrow / FoodCostRound) * FoodCostRound;
@@ -47,31 +48,118 @@ public partial class MapScript
         }
 
         PlayerId player = api.GetPlayer(zone.Index);
-        float cost = FoodWoodCost(zone);
-        if (player.Wood < cost)
+        float cost = FoodGoldCost(zone);
+        if (player.Gold < cost)
         {
-            api.SendMessageToPlayer(zone.Index, "The next food costs " + (int)cost + " wood.");
+            api.SendMessageToPlayer(zone.Index, "The next food costs " + (int)cost + " gold.");
             return;
         }
 
         int foodBefore = player.GetMaxPopulation();
         int foodAfter = Math.Min(MaxFood, foodBefore + FoodSupplyPerBuy);
 
-        api.AdjustPlayerWood(zone.Index, -cost);
+        api.AdjustPlayerGold(zone.Index, -cost);
         zone.FoodPurchases++;
         player.SetMaxPopulation(foodAfter);
 
         // The card states what this player pays for the next food, so it moves with every purchase.
         api.SetAbilityCosts(zone.Builder, AbilityIds.BuyFood,
-            new[] { (int)AbilityResource.Wood }, new[] { FoodWoodCost(zone) });
+            new[] { (int)AbilityResource.Gold }, new[] { FoodGoldCost(zone) });
         ApplyFoodAbilityState(api, zone, zone.SpellBookOpen);
 
         string nextPrice = foodAfter >= MaxFood
             ? " Food is now at its maximum of " + MaxFood + "."
-            : " The next costs " + (int)FoodWoodCost(zone) + " wood.";
+            : " The next costs " + (int)FoodGoldCost(zone) + " gold.";
 
         api.SendMessageToPlayer(zone.Index, "Bought " + (foodAfter - foodBefore) + " food: "
             + FreeFood(api, zone.Index) + " free of " + foodAfter + "." + nextPrice);
+    }
+
+    private static bool BuilderInventoryFull(IGameAPI api, UnitId builder) =>
+        api.GetUnitItems(builder).Count >= BuilderInventorySlots;
+
+    private void RefreshPurchaseAbilities(IGameAPI api)
+    {
+        foreach (ZoneState zone in _zones)
+        {
+            if (zone.Eliminated || !zone.Builder.IsValid || zone.Builder.IsDead)
+                continue;
+            RefreshPurchaseAbilityState(api, zone);
+        }
+    }
+
+    private static void RefreshPurchaseAbilityState(IGameAPI api, ZoneState zone)
+    {
+        bool full = BuilderInventoryFull(api, zone.Builder);
+        if (zone.PurchaseFull == full)
+            return;
+
+        zone.PurchaseFull = full;
+        api.SetAbilityState(zone.Builder, AbilityIds.PurchaseRandomItem, full, zone.SpellBookOpen);
+    }
+
+    // The purchase pool is the map's thirty sigils, one for each soldier.
+    private static string? PickPurchaseItem(IGameAPI api, UnitId builder)
+    {
+        var options = new List<string>(MapContent.Soldiers.Length);
+        foreach (SoldierDef soldier in MapContent.Soldiers)
+        {
+            string itemId = "item/sigil_" + soldier.Slug;
+            if (!api.UnitHasItem(builder, itemId))
+                options.Add(itemId);
+        }
+
+        if (options.Count == 0)
+            return null;
+
+        return options[api.RandomInt(0, options.Count - 1)];
+    }
+
+    private void HandlePurchaseRandomItem(IGameAPI api, UnitId builder)
+    {
+        ZoneState? zone = ZoneOfCaster(builder);
+        if (zone == null || zone.Eliminated)
+            return;
+
+        if (BuilderInventoryFull(api, builder))
+        {
+            RefreshPurchaseAbilityState(api, zone);
+            api.SendMessageToPlayer(zone.Index, "The builder's inventory is full.");
+            return;
+        }
+
+        PlayerId player = api.GetPlayer(zone.Index);
+        if (player.Gold < PurchaseRandomItemGoldCost)
+        {
+            api.SendMessageToPlayer(zone.Index, "A random item costs " + (int)PurchaseRandomItemGoldCost
+                + " gold. You have " + (int)player.Gold + ".");
+            return;
+        }
+
+        string? itemId = PickPurchaseItem(api, builder);
+        if (itemId == null)
+        {
+            api.SendMessageToPlayer(zone.Index, "No random item is left to buy.");
+            return;
+        }
+
+        // The item is picked up from the ground, not granted directly: a direct grant binds the item to the builder
+        // and keeps it from being dropped onto a soldier.
+        Vector3 at = builder.Position;
+        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), 1, 0f);
+        bool picked = loot.IsValid && api.CollectLootItem(loot.Value, builder);
+        if (!picked && loot.IsValid && !loot.IsDespawned)
+            api.RemoveLootItem(loot.Value);
+        if (!picked && !api.UnitHasItem(builder, itemId))
+        {
+            RefreshPurchaseAbilityState(api, zone);
+            api.SendMessageToPlayer(zone.Index, "The builder cannot carry another item.");
+            return;
+        }
+
+        api.AdjustPlayerGold(zone.Index, -PurchaseRandomItemGoldCost);
+        RefreshPurchaseAbilityState(api, zone);
+        api.SendMessageToPlayer(zone.Index, "Bought a random item: " + SigilName(itemId) + ".");
     }
 
     private void HandleMergeUnits(IGameAPI api, UnitId towerUnit, UnitId targetUnit)
@@ -109,6 +197,15 @@ public partial class MapScript
             api.SendMessageToPlayer(zone.Index, "A merge needs two towers of the same level.");
             return;
         }
+
+        PlayerId player = api.GetPlayer(zone.Index);
+        if (player.Wood < MergeWoodCost)
+        {
+            api.SendMessageToPlayer(zone.Index, "A merge costs " + (int)MergeWoodCost + " wood. You have " + (int)player.Wood + ".");
+            return;
+        }
+
+        api.AdjustPlayerWood(zone.Index, -MergeWoodCost);
 
         Vector3 at = target.Unit.Position;
 
