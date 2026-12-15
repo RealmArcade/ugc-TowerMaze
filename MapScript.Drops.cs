@@ -53,10 +53,10 @@ public partial class MapScript
         if (api.RandomFloat(0f, 1f) < WoodDropChance)
             PlaceDrop(api, owner, spot, PickTier(api, WoodTiers));
 
-        if (api.RandomFloat(0f, 1f) < SigilDropChance)
+        if (api.RandomFloat(0f, 1f) < ItemDropChance)
         {
-            string sigilId = PickSigil(api);
-            TrackDrop(owner, api.SpawnLootItem(sigilId, spot, 1, SigilLifetimeSeconds), spot, sigilId, 0, false);
+            string itemId = PickDropItem(api);
+            TrackDrop(owner, api.SpawnLootItem(itemId, spot, 1, ItemLifetimeSeconds), spot, itemId, 0, false);
         }
     }
 
@@ -97,10 +97,10 @@ public partial class MapScript
         return tiers[0];
     }
 
-    private static string PickSigil(IGameAPI api)
+    private static string PickDropItem(IGameAPI api)
     {
-        int index = api.RandomInt(0, MapContent.Soldiers.Length - 1);
-        return "item/sigil_" + MapContent.Soldiers[index].Slug;
+        List<string> items = PoolItems();
+        return items[api.RandomInt(0, items.Count - 1)];
     }
 
     private void UpdateDrops(IGameAPI api)
@@ -152,6 +152,9 @@ public partial class MapScript
             CreditOwner(api, owner, record, holder.Position);
             return;
         }
+
+        if (!IsSigil(record.ItemId))
+            return;
 
         if (holder == owner.Builder)
         {
@@ -213,7 +216,7 @@ public partial class MapScript
             return;
 
         Vector3 at = owner.Builder.Position;
-        api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), 1, SigilLifetimeSeconds);
+        api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), 1, ItemLifetimeSeconds);
     }
 
     private static string? FirstSigilOf(UnitId unit)

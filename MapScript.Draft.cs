@@ -8,7 +8,7 @@ namespace Realm.Maps;
 
 public partial class MapScript
 {
-    private BlueprintState? EnsureBlueprint(IGameAPI api, UnitId unit)
+    private BlueprintState? EnsureBlueprint(IGameAPI api, UnitId unit, bool charge = false)
     {
         if (BlueprintOf(unit) is { } existing)
             return existing;
@@ -34,6 +34,20 @@ public partial class MapScript
             return null;
         }
 
+        if (charge)
+        {
+            PlayerId player = api.GetPlayer(zone.Index);
+            if (player.Gold < TowerGoldPrice)
+            {
+                api.SendMessageToPlayer(zone.Index, "A blueprint costs " + (int)TowerGoldPrice
+                    + " gold. You have " + (int)player.Gold + ".");
+                api.DestroyUnit(unit, false, false);
+                return null;
+            }
+
+            api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
+        }
+
         var blueprint = new BlueprintState { Unit = unit, Owner = zone.Index };
         _blueprints.Add(blueprint);
 
@@ -52,17 +66,21 @@ public partial class MapScript
         api.SetAbilityState(unit, AbilityIds.RerollTowers, false, true);
         api.SetAbilityState(unit, AbilityIds.BuildBlueprint, false, true);
 
-        ShuffleSoldierDeck(api);
-        blueprint.Deck.AddRange(_soldierDeck);
-        ShuffleSoldierDeck(api);
-        RevealSoldierGroup(api, blueprint, DraftOptionCount);
+        RollSoldierOptions(api, blueprint, zone, false);
         return blueprint;
     }
 
+    // A blueprint the engine places for the build_blueprint card arrives here untracked; the map charges its
+    // 200 gold price. A blueprint the map spawns itself (starting draft, bot) is already tracked before this runs.
     private void OnBlueprintCreated(IGameAPI api, UnitId unit)
     {
-        if (unit.TemplateID == BuildingIds.Blueprint)
-            EnsureBlueprint(api, unit);
+        if (unit.TemplateID != BuildingIds.Blueprint)
+            return;
+
+        if (BlueprintOf(unit) != null)
+            return;
+
+        EnsureBlueprint(api, unit, charge: true);
     }
 
     private void OnSoldierSiteFinished(IGameAPI api, UnitId unit)
@@ -103,32 +121,37 @@ public partial class MapScript
         }
     }
 
-    private void ShuffleSoldierDeck(IGameAPI api)
+    private void RollSoldierOptions(IGameAPI api, BlueprintState blueprint, ZoneState zone, bool excludeCurrent)
     {
-        api.Shuffle(_soldierDeck);
-    }
+        var excluded = new HashSet<int>();
+        if (excludeCurrent)
+        {
+            foreach (int option in blueprint.Options)
+                excluded.Add(option);
+        }
 
-    private void RevealSoldierGroup(IGameAPI api, BlueprintState blueprint, int count)
-    {
-        ZoneState? zone = ZoneByIndex(blueprint.Owner);
-        if (zone == null)
-            return;
+        var candidates = new List<int>(MapContent.Soldiers.Length);
+        for (int index = 0; index < MapContent.Soldiers.Length; index++)
+        {
+            if (!excluded.Contains(index))
+                candidates.Add(index);
+        }
 
         blueprint.Options.Clear();
-        AddSoldierOptions(api, blueprint, zone, count);
-    }
-
-    private void AddSoldierOptions(IGameAPI api, BlueprintState blueprint, ZoneState zone, int count)
-    {
-        for (int taken = 0; taken < count && blueprint.Cursor < blueprint.Deck.Count; taken++)
-            blueprint.Options.Add(blueprint.Deck[blueprint.Cursor++]);
+        int count = Math.Min(DraftOptionCount, candidates.Count);
+        for (int taken = 0; taken < count; taken++)
+        {
+            int pick = api.RandomInt(0, candidates.Count - 1);
+            blueprint.Options.Add(candidates[pick]);
+            candidates.RemoveAt(pick);
+        }
 
         for (int index = 0; index < MapContent.SoldierCards.Length; index++)
             api.SetAbilityState(blueprint.Unit, MapContent.SoldierCards[index], false, !blueprint.Options.Contains(index));
 
-        api.SetAbilityState(blueprint.Unit, AbilityIds.RerollTowers, false, blueprint.Cursor >= blueprint.Deck.Count);
+        api.SetAbilityState(blueprint.Unit, AbilityIds.RerollTowers, false, blueprint.Options.Count < DraftOptionCount);
         api.SetAbilityCosts(blueprint.Unit, AbilityIds.RerollTowers,
-            new[] { (int)AbilityResource.Wood }, new[] { RerollWoodCost(blueprint) });
+            new[] { (int)AbilityResource.Wood }, new[] { RerollWoodCost });
         if (blueprint.Options.Count > 0)
             SendSoldierDraftMessage(api, zone, blueprint);
     }
@@ -167,9 +190,6 @@ public partial class MapScript
             line.Append(def.Name).Append(" (").Append(def.Faction).Append(')');
         }
 
-        line.Append(" - food ").Append(FreeFood(api, zone.Index))
-            .Append(", gold ").Append((int)api.GetPlayer(zone.Index).Gold)
-            .Append(" (a tower costs ").Append((int)TowerGoldPrice).Append("), traits ");
         line.Append(zone.Traits[(int)Faction.Orc]).Append(" Orc / ")
             .Append(zone.Traits[(int)Faction.Human]).Append(" Human / ")
             .Append(zone.Traits[(int)Faction.Elf]).Append(" Elf / ")
@@ -192,14 +212,6 @@ public partial class MapScript
 
         SoldierDef def = MapContent.Soldiers[soldierIndex];
 
-        PlayerId player = api.GetPlayer(zone.Index);
-        if (player.Gold < TowerGoldPrice)
-        {
-            api.SendMessageToPlayer(zone.Index, def.Name + " costs " + (int)TowerGoldPrice
-                + " gold. You have " + (int)player.Gold + ".");
-            return;
-        }
-
         Vector2 pad = new(blueprintUnit.Position.X, blueprintUnit.Position.Z);
         bool hadPreview = blueprint.Preview.IsValid && !blueprint.Preview.IsDead;
 
@@ -212,7 +224,6 @@ public partial class MapScript
 
         blueprint.Options.Clear();
         blueprint.SoldierIndex = soldierIndex;
-        api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
 
         _blueprints.Remove(blueprint);
         HideCards(api, blueprintUnit, MapContent.SoldierCards);
@@ -248,28 +259,24 @@ public partial class MapScript
     private void HandleSoldierReroll(IGameAPI api, UnitId blueprintUnit)
     {
         BlueprintState? blueprint = BlueprintOf(blueprintUnit);
-        if (blueprint == null || blueprint.Cursor >= blueprint.Deck.Count)
+        if (blueprint == null || blueprint.Options.Count == 0)
             return;
         ZoneState? zone = ZoneByIndex(blueprint.Owner);
         if (zone == null)
             return;
 
         PlayerId player = api.GetPlayer(zone.Index);
-        float cost = RerollWoodCost(blueprint);
-        if (player.Wood < cost)
+        if (player.Wood < RerollWoodCost)
         {
-            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)cost + " wood. You have " + (int)player.Wood + ".");
+            api.SendMessageToPlayer(zone.Index, "A reroll costs " + (int)RerollWoodCost
+                + " wood. You have " + (int)player.Wood + ".");
             return;
         }
 
-        api.AdjustPlayerWood(zone.Index, -cost);
+        api.AdjustPlayerWood(zone.Index, -RerollWoodCost);
         blueprint.Rerolls++;
-        AddSoldierOptions(api, blueprint, zone, DraftOptionCount);
+        RollSoldierOptions(api, blueprint, zone, true);
     }
-
-    // Rerolls grow by 5 wood on each use of the same blueprint.
-    private static float RerollWoodCost(BlueprintState blueprint) =>
-        RerollWoodBaseCost + (RerollWoodStep * blueprint.Rerolls);
 
     private void HandleSwapSoldiers(IGameAPI api, UnitId caster, UnitId target)
     {

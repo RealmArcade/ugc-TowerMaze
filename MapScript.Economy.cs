@@ -15,15 +15,7 @@ public partial class MapScript
 
     private static readonly string[] SigilBonusStats =
     {
-        "Strength", "Agility", "Vitality", "Intelligence", "Wisdom", "Fortune",
-        "MaxHp", "HpRegen", "MaxMana", "ManaRegen",
-        "Armor", "MagicResistance",
-        "Attack", "MovementSpeed", "AttackSpeed", "SpellPower", "Tenacity",
-        "CooldownReduction", "LifeSteal", "Evasion", "ProcRateMultiplier",
-        "CritChance", "CritMultiplier",
-        "FlatArmorPenetration", "PercentArmorPenetration",
-        "FlatMagicPenetration", "PercentMagicPenetration",
-        "HealingMultiplier", "KnockbackResistance",
+        "Strength", "Agility", "Vitality", "Intelligence", "Wisdom", "Fortune"
     };
 
     private static int FreeFood(IGameAPI api, int playerIndex)
@@ -126,7 +118,7 @@ public partial class MapScript
         api.SetAbilityState(zone.Builder, AbilityIds.PurchaseRandomItem, full, zone.SpellBookOpen);
     }
 
-    // The pool holds every equippable item: the thirty sigils and the twenty RPG stat items.
+    // The pool holds every equippable item: the thirty sigils and the thirty RPG stat items.
     private static List<string> PoolItems()
     {
         var items = new List<string>(MapContent.Soldiers.Length + MapContent.StatItems.Length);
@@ -164,7 +156,7 @@ public partial class MapScript
         PlayerId player = api.GetPlayer(zone.Index);
         if (player.Gold < PurchaseRandomItemGoldCost)
         {
-            api.SendMessageToPlayer(zone.Index, "A random item costs " + (int)PurchaseRandomItemGoldCost
+            api.SendMessageToPlayer(zone.Index, "An item costs " + (int)PurchaseRandomItemGoldCost
                 + " gold. You have " + (int)player.Gold + ".");
             return;
         }
@@ -303,8 +295,7 @@ public partial class MapScript
     }
 
 
-    // The engine reads zero unlocked slots as "use the match rule" (six), so a level 1 tower gets one engine slot
-    // and any item put on it is sent back to the builder at once.
+    // A level 1 tower has zero unlocked slots, so any item put on it is sent back to the builder at once.
     private void ReturnLockedTowerItems(IGameAPI api, SoldierState soldier)
     {
         if (UnitLevel(soldier.Unit) > 1 || soldier.Unit.GetItems().Count == 0)
@@ -565,7 +556,7 @@ public partial class MapScript
             return;
 
         Vector3 at = zone.Builder.Position;
-        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, SigilLifetimeSeconds);
+        LootItemId loot = api.SpawnLootItem(itemId, new Vector2(at.X, at.Z), charges, ItemLifetimeSeconds);
         if (loot.IsValid && !loot.IsDespawned)
             api.CollectLootItem(loot.Value, zone.Builder);
     }

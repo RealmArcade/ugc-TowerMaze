@@ -40,14 +40,13 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float TowerGoldPrice = 200f;
     private const float SellRefundShare = 0.75f;
 
-    private const float PurchaseRandomItemGoldCost = 1000f;
+    private const float PurchaseRandomItemGoldCost = 500f;
     private const int BuilderInventorySlots = 6;
 
     private const float SwapWoodCost = 50f;
     private const float MergeWoodCost = 100f;
     private const float ItemRerollWoodCost = 5f;
-    private const float RerollWoodBaseCost = 5f;
-    private const float RerollWoodStep = 5f;
+    private const float RerollWoodCost = 10f;
 
     private const int StartingFood = 2;
     private const int CreepOwnerFood = 1000;
@@ -99,10 +98,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
     private const float CoinDropChance = 0.05f;
     private const float WoodDropChance = 0.05f;
-    private const float SigilDropChance = 0.01f;
+    private const float ItemDropChance = 0.01f;
     private static readonly float[] DropTierChances = { 0.89f, 0.10f, 0.01f };
     private const float CurrencyLifetimeSeconds = 0f;
-    private const float SigilLifetimeSeconds = 0f;
+    private const float ItemLifetimeSeconds = 0f;
 
     private const int MaxHeroLevel = 9;
     private const int MergeLevelFactor = 3;
@@ -233,9 +232,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public UnitId Unit = UnitId.Invalid;
         public int Owner;
 
-        public readonly List<int> Deck = new();
         public readonly List<int> Options = new();
-        public int Cursor;
 
         public int SoldierIndex = -1;
 
@@ -321,7 +318,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private readonly ZoneRoad[] _roads = new ZoneRoad[ZoneCount];
     private readonly List<SoldierState> _soldiers = new();
     private readonly List<BlueprintState> _blueprints = new();
-    private readonly List<int> _soldierDeck = new();
     private readonly List<CreepState> _creeps = new();
 
     private readonly Dictionary<UnitId, string> _spawnedAs = new();
@@ -398,10 +394,6 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private void StartMatch(IGameAPI api)
     {
         _started = true;
-
-        _soldierDeck.Clear();
-        for (int index = 0; index < MapContent.Soldiers.Length; index++)
-            _soldierDeck.Add(index);
 
         var seated = new List<int>(ZoneCount);
         for (int slot = 1; slot <= ZoneCount; slot++)
@@ -642,7 +634,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
             new[] { FoodGoldCost(zone), FoodWoodCost(zone) });
 
         api.SetPlayerGold(zone.Index, 400f);
-        api.SetPlayerWood(zone.Index, 50f);
+        api.SetPlayerWood(zone.Index, 0f);
     }
 
     private void GrantStartingDrafts(IGameAPI api)

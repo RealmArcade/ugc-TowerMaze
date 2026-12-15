@@ -591,6 +591,7 @@ public partial class MapScript
             if (blueprint == null)
                 return false;
 
+            api.AdjustPlayerGold(zone.Index, -TowerGoldPrice);
             zone.AiBlueprintAt = now;
         }
 
@@ -601,7 +602,7 @@ public partial class MapScript
             return false;
 
         bool stale = now - zone.AiBlueprintAt >= AiVerifySeconds * 2f;
-        if (FreeFood(api, zone.Index) <= 0 || player.Gold < TowerGoldPrice)
+        if (FreeFood(api, zone.Index) <= 0)
             return false;
 
         int soldier = BestSoldierOption(zone, blueprint);
@@ -609,14 +610,12 @@ public partial class MapScript
         int rerollCap = player.Wood >= AiRichWood ? AiRichRerolls : AiMaxRerolls;
         bool weak = score < 12;
         bool rich = player.Wood >= AiRichWood;
-        float reroll = RerollWoodCost(blueprint);
+        float reroll = RerollWoodCost;
         // A draft that completes no recipe is worth a cheap reroll even from saved wood; spare wood rerolls too,
         // but only above any merge savings.
         float floor = weak ? reroll : reroll + AiWoodReserve(zone);
         if ((weak || rich)
             && blueprint.Rerolls < rerollCap
-            && blueprint.Cursor < blueprint.Deck.Count
-            && player.Gold >= TowerGoldPrice
             && player.Wood >= floor)
         {
             zone.AiRerolls++;
