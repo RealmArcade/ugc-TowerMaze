@@ -188,7 +188,9 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_army", zone.Index.ToString());
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         _spawnedAs[unit] = def.UnitId;
+        CopyCarrierItemsToClone(api, unit, soldier);
         MakeHarmless(api, unit);
+        api.SetUnitHealth(unit, unit.MaxHealth);
 
         api.IssueMoveOrder(unit, StepPoint(target, 0));
         zone.Sent++;
@@ -275,9 +277,14 @@ public partial class MapScript
 
     private void HoldCreep(IGameAPI api, UnitId unit, float seconds)
     {
+        if (seconds <= 0f)
+            return;
         api.StunUnit(unit, seconds);
         if (CreepOf(unit) is { } creep)
+        {
             creep.HeldUntil = Math.Max(creep.HeldUntil, api.GameElapsedTime + seconds);
+            creep.ResumeAfterHold = true;
+        }
     }
 
     private void RecomputeTargets()
@@ -431,6 +438,16 @@ public partial class MapScript
             {
                 api.RemoveStatModifiers(creep.Unit, "tm_nova");
                 creep.NovaUntil = 0f;
+            }
+
+            if (creep.ResumeAfterHold && now >= creep.HeldUntil && !creep.Unit.HasBuff("tm_heavy"))
+            {
+                creep.ResumeAfterHold = false;
+                creep.StallAnchor = creep.Unit.Position;
+                creep.StallTime = 0f;
+                creep.StallReordered = false;
+                if (!creep.Unit.IsDead)
+                    api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
             }
 
             if (!creep.IsBoss)

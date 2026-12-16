@@ -434,6 +434,8 @@ public partial class MapScript
             defender.Kills++;
 
         CreditTithe(api, creep, killer);
+        foreach (string itemId in api.GetUnitItems(victim))
+            api.RemoveItemFromUnit(victim, itemId);
         OnCreepDied(api, creep);
         _creeps.Remove(creep);
         _spawnedAs.Remove(victim);

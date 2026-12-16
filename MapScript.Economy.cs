@@ -11,7 +11,6 @@ public partial class MapScript
     private const string StatItemSourcePrefix = "tm_stat_item_";
     private const string SigilBonusSource = "tm_sigil";
     private const float SigilBonusPercent = 2f;
-    private const float SigilStatMultiplier = 3f;
 
     private static readonly string[] SigilBonusStats =
     {
@@ -463,6 +462,43 @@ public partial class MapScript
         return false;
     }
 
+    private void CopyCarrierItemsToClone(IGameAPI api, UnitId clone, SoldierState soldier)
+    {
+        if (!clone.IsValid || clone.IsDead || !soldier.Unit.IsValid || soldier.Unit.IsDead)
+            return;
+
+        int level = UnitLevel(soldier.Unit);
+        api.SetUnitInventorySlots(clone, InventorySlotsForLevel(level));
+        var carried = new List<string>(api.GetUnitItems(soldier.Unit));
+        foreach (string itemId in carried)
+        {
+            int charges = Math.Max(1, api.GetUnitItemCharges(soldier.Unit, itemId));
+            // AddItemToUnitWithCharges binds the copy to the clone (soulbound), so it cannot be dropped on death.
+            api.AddItemToUnitWithCharges(clone, itemId, charges);
+        }
+
+        foreach (string itemId in carried)
+        {
+            StatItemDef? def = MapContent.StatItem(itemId);
+            if (def == null)
+                continue;
+
+            foreach (StatGrant grant in def.Grants)
+            {
+                if (grant.Stat == "Range")
+                    continue;
+                api.AddStatModifier(clone, grant.Stat, grant.IsPercentage, grant.Amount, StatItemSource(itemId));
+            }
+        }
+
+        string? matchingSigil = MatchingSigilForUnit(soldier.Unit.TemplateID);
+        if (matchingSigil != null && api.UnitHasItem(clone, matchingSigil))
+        {
+            foreach (string stat in SigilBonusStats)
+                api.AddStatModifier(clone, stat, true, SigilBonusPercent, SigilBonusSource);
+        }
+    }
+
     private void UpdateCarrierStatItems(IGameAPI api, UnitId unit)
     {
         if (!unit.IsValid || unit.IsDead)
@@ -538,7 +574,6 @@ public partial class MapScript
             return;
 
         SoldierState? soldier = SoldierOf(unit);
-        bool sigil = soldier != null && soldier.SigilEquipped;
         float rangeMultiplier = 1f;
         if (soldier != null)
         {
@@ -568,7 +603,7 @@ public partial class MapScript
             rangeMultiplier = Math.Max(0.1f, 1f - rangeLoss);
         }
 
-        float desired = (baseRange * (sigil ? SigilStatMultiplier : 1f) + bonusRange) * rangeMultiplier;
+        float desired = (baseRange + bonusRange) * rangeMultiplier;
         if (MathF.Abs(unit.Range - desired) > 0.01f)
             api.SetUnitRange(unit, desired);
     }

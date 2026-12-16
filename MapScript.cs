@@ -318,6 +318,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public float SwingTimer;
 
         public float HeldUntil;
+        public bool ResumeAfterHold;
     }
 
     private sealed class BossState
