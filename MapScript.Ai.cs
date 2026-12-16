@@ -486,16 +486,16 @@ public partial class MapScript
 
     private static int ShrineManaCost(string spell) => spell switch
     {
-        AbilityIds.ShrineChainsOfTheDeep => 30,
-        AbilityIds.ShrineGraveweight => 60,
-        AbilityIds.ShrineEmberfall => 90,
-        AbilityIds.ShrineSunder => 120,
-        AbilityIds.ShrineFervor => 150,
-        AbilityIds.ShrineUnmake => 180,
-        AbilityIds.ShrineSpur => 210,
-        AbilityIds.ShrineVeil => 240,
-        AbilityIds.ShrineLengthenTheRoad => 270,
-        AbilityIds.ShrineHoldTheGate => 300,
+        AbilityIds.ShrineChainsOfTheDeep => 60,
+        AbilityIds.ShrineGraveweight => 120,
+        AbilityIds.ShrineEmberfall => 180,
+        AbilityIds.ShrineSunder => 240,
+        AbilityIds.ShrineFervor => 300,
+        AbilityIds.ShrineUnmake => 360,
+        AbilityIds.ShrineSpur => 420,
+        AbilityIds.ShrineVeil => 480,
+        AbilityIds.ShrineLengthenTheRoad => 540,
+        AbilityIds.ShrineHoldTheGate => 600,
         _ => 0,
     };
 

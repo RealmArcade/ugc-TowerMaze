@@ -28,7 +28,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float PlatformDelay = 2f;
     private const float RestBetweenWaves = 30f;
     private const float GoldPerWave = 25f;
-    private const float WoodPerWave = 15f;
+    private const float WoodPerWave = 20f;
     private const float StreakGoldBonus = 0.01f;
     private const float InterestRate = 0.05f;
     private const float MaxInterest = 250f;
@@ -95,6 +95,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float BossWood = 25f;
 
     private const float BossMinHealth = 500f;
+    private const float BossExecuteShare = 0.15f;
 
     private const string BossPoolSource = "tm_boss_pool";
 
@@ -667,7 +668,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
             new[] { PurchaseItemGoldCost(zone) });
         SetBlueprintCost(api, zone);
 
-        api.SetPlayerGold(zone.Index, 75f);
+        api.SetPlayerGold(zone.Index, 175f);
         api.SetPlayerWood(zone.Index, 0f);
     }
 

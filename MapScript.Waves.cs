@@ -733,7 +733,8 @@ public partial class MapScript
         }
 
         _diagBossSpawns++;
-        api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Soldiers[soldierIndex].Name + " (" + (int)pool + " health, shared by every copy).");
+        int executeAt = (int)MathF.Floor(pool * BossExecuteShare);
+        api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Soldiers[soldierIndex].Name + " (" + (int)pool + " health, shared by every copy). Smite erases it at " + executeAt + " health (15%) or below.");
     }
 
     private void SpawnBossCopy(IGameAPI api, int soldierIndex, int zone, float pool)

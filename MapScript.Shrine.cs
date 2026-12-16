@@ -339,7 +339,7 @@ public partial class MapScript
 
         api.SetAbilityCooldown(caster, AbilityIds.ShrineSmite, SmiteCooldownSeconds);
 
-        if (_boss.Pool <= _boss.PoolMax * 0.15f)
+        if (_boss.Pool <= _boss.PoolMax * BossExecuteShare)
         {
             DamageBoss(api, target, zone.Builder, _boss.Pool);
             api.SpawnVisualEffect("vfx/burst_holy", target.Position, 3f);
