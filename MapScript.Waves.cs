@@ -514,7 +514,6 @@ public partial class MapScript
         ZoneState? owner = ZoneByIndex(creep.Owner);
         if (owner != null && !owner.Eliminated)
         {
-            api.AdjustPlayerGold(creep.Owner, LeakGold);
             api.AdjustPlayerWood(creep.Owner, LeakWood);
         }
 
@@ -734,7 +733,7 @@ public partial class MapScript
 
         _diagBossSpawns++;
         int executeAt = (int)MathF.Floor(pool * BossExecuteShare);
-        api.BroadcastMessage("A boss walks the four mazes: " + MapContent.Soldiers[soldierIndex].Name + " (" + (int)pool + " health, shared by every copy). Smite erases it at " + executeAt + " health (15%) or below.");
+        api.BroadcastMessage("Boss encounter (shared health pool). Smite execute below " + executeAt + " health.");
     }
 
     private void SpawnBossCopy(IGameAPI api, int soldierIndex, int zone, float pool)

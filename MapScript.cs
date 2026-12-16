@@ -20,9 +20,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const string SpawnStep = "Spawn";
     private const string BuilderStep = "BuilderStart";
 
-    private const int StartingLives = 50;
-    private const float LivesRegenSeconds = 60f;
-    private const float LivesRegenFraction = 0.25f;
+    private const int StartingLives = 10;
+    private const float LivesRegenSeconds = 30f;
+    private const float LivesRegenFraction = 0.1f;
     private const float SlotDelay = 0.5f;
 
     private const float PlatformDelay = 2f;
@@ -33,8 +33,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float InterestRate = 0.05f;
     private const float MaxInterest = 250f;
     private const float MaxStreakBonus = 250f;
-    private const float LeakGold = 5f;
-    private const float LeakWood = 5f;
+    private const float LeakWood = 25f;
     private const float SmiteCooldownSeconds = 45f;
     private const float SwapCooldownSeconds = 60f;
 
