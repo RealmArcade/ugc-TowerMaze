@@ -1061,10 +1061,11 @@ public partial class MapScript
                 case CreepPassive.Tailwind:
                 {
                     string auraSource = "tm_speed_" + passive + "_" + unit.Value;
-                    Aura(api, creep.Owner, unit, 3f, "MovementSpeed", true, 0.12f, auraSource);
+                    float bonus = passive == CreepPassive.Stampede ? StampedeAuraBonus : TailwindAuraBonus;
+                    Aura(api, creep.Owner, unit, 3f, "MovementSpeed", true, bonus, auraSource);
                     string selfSource = auraSource + "_self";
                     api.RemoveStatModifiers(unit, selfSource);
-                    api.AddStatModifier(unit, "MovementSpeed", true, 0.12f, selfSource);
+                    api.AddStatModifier(unit, "MovementSpeed", true, bonus, selfSource);
                     break;
                 }
                 case CreepPassive.WarDrum:
