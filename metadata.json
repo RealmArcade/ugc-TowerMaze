@@ -4416,7 +4416,7 @@
         "VisualMode": "Mesh",
         "Scale": 5.561,
         "YOffset": 4.8591,
-        "CollisionCircle": 5.6252,
+        "CollisionCircle": 0,
         "SelectionCircle": 5.6252,
         "Brightness": 0.5,
         "Tint": null,
