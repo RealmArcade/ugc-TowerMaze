@@ -88,7 +88,7 @@ public partial class MapScript
 
             SendClone(api, zone, soldier);
             zone.SpawnCopy++;
-                            zone.SpawnTimer = BalanceTuning.WaveSlotSeconds;
+            zone.SpawnTimer = BalanceTuning.WaveSlotSeconds;
             return false;
         }
     }
@@ -184,6 +184,7 @@ public partial class MapScript
             return;
 
         float now = api.GameElapsedTime;
+        api.SetUnitCollisionCircle(unit, CreepCollisionCircle);
         api.SetUnitColor(unit, zone.Color);
 
         int level = UnitLevel(soldier.Unit);
@@ -201,7 +202,7 @@ public partial class MapScript
         MakeHarmless(api, unit);
         api.SetUnitHealth(unit, unit.MaxHealth);
 
-        api.IssueMoveOrder(unit, StepPoint(target, 0));
+        api.IssueMoveOrder(unit, StepDestination(api, target, 0));
         zone.Sent++;
 
         if (!soldier.SentPreview && zone.TargetZone is { } enemy && enemy.Index == target)
@@ -272,7 +273,7 @@ public partial class MapScript
         if (creep.StallTime >= StallReorderSeconds && !creep.StallReordered)
         {
             creep.StallReordered = true;
-            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
+            api.IssueMoveOrder(creep.Unit, StepDestination(api, creep.Zone, creep.Waypoint));
             _diagUnstickReorders++;
         }
     }
@@ -422,7 +423,7 @@ public partial class MapScript
                 creep.StallAnchor = SpawnPoint(home.Zone);
                 api.TeleportUnit(creep.Unit, creep.StallAnchor);
                 if (!creep.IsBoss)
-                    api.IssueMoveOrder(creep.Unit, StepPoint(home.Zone, 0));
+                    api.IssueMoveOrder(creep.Unit, StepDestination(api, home.Zone, 0));
                 continue;
             }
 
@@ -457,7 +458,7 @@ public partial class MapScript
                 creep.StallTime = 0f;
                 creep.StallReordered = false;
                 if (!creep.Unit.IsDead)
-                    api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
+                    api.IssueMoveOrder(creep.Unit, StepDestination(api, creep.Zone, creep.Waypoint));
             }
 
             if (!creep.IsBoss)
@@ -479,7 +480,7 @@ public partial class MapScript
                 continue;
             }
 
-            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
+            api.IssueMoveOrder(creep.Unit, StepDestination(api, creep.Zone, creep.Waypoint));
         }
     }
 
@@ -496,7 +497,7 @@ public partial class MapScript
                 creep.Zone = zone;
                 creep.Waypoint = 0;
                 api.TeleportUnit(creep.Unit, SpawnPoint(zone));
-                api.IssueMoveOrder(creep.Unit, StepPoint(zone, 0));
+                api.IssueMoveOrder(creep.Unit, StepDestination(api, zone, 0));
                 return;
             }
 
@@ -513,20 +514,7 @@ public partial class MapScript
                 return;
             creep.Waypoint = RoadSteps.Length - 2;
             api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
-            api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, RoadSteps.Length - 1));
-            return;
-        }
-
-        if (creep.IsBoss)
-        {
-            _diagLeaks++;
-            int zone = NextLeakZone(defender);
-            if (zone != creep.Zone)
-                _diagLeakZoneJumps++;
-            creep.Zone = zone;
-            creep.Waypoint = 0;
-            api.TeleportUnit(creep.Unit, SpawnPoint(zone));
-            api.IssueMoveOrder(creep.Unit, StepPoint(zone, 0));
+            api.IssueMoveOrder(creep.Unit, StepDestination(api, creep.Zone, RoadSteps.Length - 1));
             return;
         }
 
@@ -558,7 +546,7 @@ public partial class MapScript
         creep.Zone = nextZone;
         creep.Waypoint = 0;
         api.TeleportUnit(creep.Unit, SpawnPoint(nextZone));
-        api.IssueMoveOrder(creep.Unit, StepPoint(nextZone, 0));
+        api.IssueMoveOrder(creep.Unit, StepDestination(api, nextZone, 0));
     }
 
     private void ApplyLeakDamage(IGameAPI api, ZoneState defender, int damage)
@@ -778,6 +766,7 @@ public partial class MapScript
 
         api.SetUnitName(unit, "Boss: " + creep.Name);
         api.SetUnitScale(unit, BossScale);
+        api.SetUnitCollisionCircle(unit, CreepCollisionCircle);
         MakeHarmless(api, unit);
 
         api.AddStatModifier(unit, "MaxHp", false, pool - unit.MaxHealth, BossPoolSource);
@@ -785,7 +774,7 @@ public partial class MapScript
         api.SetUnitHealth(unit, pool);
         api.SetUnitInvulnerable(unit, false);
         api.SetUnitCustomData(unit, "tm_kind", "boss");
-        api.IssueMoveOrder(unit, StepPoint(zone, 0));
+        api.IssueMoveOrder(unit, StepDestination(api, zone, 0));
 
         _boss.Copies.Add(unit);
         _diagBossCopies++;

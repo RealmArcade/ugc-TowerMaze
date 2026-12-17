@@ -298,13 +298,22 @@ public partial class MapScript
         UnitId target = soldier.Target;
         if (target != UnitId.Invalid && !IsValidStrikeTarget(soldier, target))
             target = UnitId.Invalid;
+        if (target != UnitId.Invalid && BossCopyOf(target) == UnitId.Invalid)
+        {
+            UnitId boss = PickBossStrikeTarget(api, body, owner);
+            if (boss != UnitId.Invalid)
+                target = boss;
+        }
         if (target == UnitId.Invalid)
         {
             target = PickStrikeTarget(api, body, owner, woundedOnly);
-            soldier.Target = target;
             if (target == UnitId.Invalid)
+            {
+                soldier.Target = UnitId.Invalid;
                 return;
+            }
         }
+        soldier.Target = target;
 
         soldier.ShotCount++;
 
@@ -404,6 +413,10 @@ public partial class MapScript
 
     private UnitId PickStrikeTarget(IGameAPI api, UnitId body, int owner, bool woundedOnly)
     {
+        UnitId boss = PickBossStrikeTarget(api, body, owner);
+        if (boss != UnitId.Invalid)
+            return boss;
+
         Vector3 origin = body.Position;
         float reach = StrikeReachOf(body);
         UnitId best = UnitId.Invalid;
@@ -412,6 +425,31 @@ public partial class MapScript
         foreach (UnitId candidate in api.GetUnitsInRadius(origin, reach))
         {
             if (candidate == body || !IsHitTarget(candidate, owner))
+                continue;
+
+            float distance = Vector3.DistanceSquared(origin, candidate.Position);
+            if (distance >= bestDistance)
+                continue;
+
+            bestDistance = distance;
+            best = candidate;
+        }
+
+        return best;
+    }
+
+    private UnitId PickBossStrikeTarget(IGameAPI api, UnitId body, int owner)
+    {
+        Vector3 origin = body.Position;
+        float reach = StrikeReachOf(body);
+        UnitId best = UnitId.Invalid;
+        float bestDistance = float.MaxValue;
+
+        foreach (UnitId candidate in api.GetUnitsInRadius(origin, reach))
+        {
+            if (candidate == body || !IsHitTarget(candidate, owner))
+                continue;
+            if (BossCopyOf(candidate) == UnitId.Invalid)
                 continue;
 
             float distance = Vector3.DistanceSquared(origin, candidate.Position);
@@ -1614,12 +1652,13 @@ public partial class MapScript
             api.SetUnitLevel(child, Math.Max(1, parent.Level));
             float parentScale = parent.Unit.Scale;
             api.SetUnitScale(child, parentScale > 0f ? parentScale * 0.7f : 0.7f);
+            api.SetUnitCollisionCircle(child, CreepCollisionCircle);
             float childHealth = Math.Clamp(parent.Unit.MaxHealth * 0.5f * PassiveScaleOf(parent), 1f, parent.Unit.MaxHealth);
             api.SetUnitMaxHealth(child, childHealth);
             api.SetUnitHealth(child, childHealth);
             api.SetUnitCustomData(child, "tm_kind", "creep");
             MakeHarmless(api, child);
-            api.IssueMoveOrder(child, StepPoint(parent.Zone, parent.Waypoint));
+            api.IssueMoveOrder(child, StepDestination(api, parent.Zone, parent.Waypoint));
             _spawnedAs[child] = child.TemplateID;
             _creeps.Add(new CreepState
             {
@@ -1647,13 +1686,14 @@ public partial class MapScript
         if (risen.IsDead)
             return;
         float now = api.GameElapsedTime;
+        api.SetUnitCollisionCircle(risen, CreepCollisionCircle);
         api.SetUnitColor(risen, SeatColorOf(api, parent.Owner));
         api.SetUnitLevel(risen, Math.Max(1, parent.Level));
         api.SetUnitHealth(risen, Math.Clamp(risen.MaxHealth * 0.5f * PassiveScaleOf(parent), 1f, risen.MaxHealth));
         api.SetUnitCustomData(risen, "tm_kind", "creep");
         _spawnedAs[risen] = risen.TemplateID;
         MakeHarmless(api, risen);
-        api.IssueMoveOrder(risen, StepPoint(parent.Zone, parent.Waypoint));
+        api.IssueMoveOrder(risen, StepDestination(api, parent.Zone, parent.Waypoint));
         _creeps.Add(new CreepState
         {
             Unit = risen,

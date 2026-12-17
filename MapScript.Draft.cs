@@ -368,7 +368,7 @@ public partial class MapScript
 
         int step = Math.Min(PreviewSteps, road.Steps.Length - 1);
         soldier.SentPreview = true;
-        api.IssueMoveOrder(preview, StepPoint(zone.Zone, step));
+        api.IssueMoveOrder(preview, StepDestination(api, zone.Zone, step));
         _previewReturnAt[preview] = api.GameElapsedTime + PreviewLapSeconds;
     }
 
@@ -424,6 +424,7 @@ public partial class MapScript
             return UnitId.Invalid;
 
         _spawnedAs[preview] = def.UnitId;
+        api.SetUnitCollisionCircle(preview, CreepCollisionCircle);
         api.SetUnitColor(preview, zone.Color);
         api.SetUnitCustomData(preview, "tm_kind", "preview");
         api.SetUnitCustomData(preview, "tm_owner", zone.Index.ToString());

@@ -85,8 +85,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float BossIdleSeconds = 60f;
     private const float CreepColorSeconds = 10f;
     private const float CreepColorInterval = 0.5f;
-    private const float BossScale = 2.5f;
-    private const float TowerScale = 1.5f;
+    private const float BossScale = 2.75f;
+    private const float TowerScale = 1.75f;
+    private const float CreepCollisionCircle = 0.9375f;
     private const float BossGold = 100f;
     private const float BossWood = 25f;
 
@@ -816,6 +817,17 @@ public partial class MapScript : IWasmModule, ILobbyScript
         return new Vector3(box.Center.X, 0f, box.Center.Z);
     }
 
+    private Vector3 StepDestination(IGameAPI api, int zone, int step)
+    {
+        if (!HasRoad(zone))
+            return ZoneCenterOf(zone);
+
+        Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, _roads[zone].Steps.Length - 1)];
+        float x = api.RandomFloat(box.Min.X, box.Max.X);
+        float z = api.RandomFloat(box.Min.Z, box.Max.Z);
+        return new Vector3(x, 0f, z);
+    }
+
     private Vector3 SpawnPoint(int zone)
     {
         if (!HasRoad(zone))
@@ -831,8 +843,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
             return false;
 
         Coordinate box = _roads[zone].Steps[Math.Clamp(step, 0, _roads[zone].Steps.Length - 1)];
-        return position.X >= box.Min.X && position.X <= box.Max.X
-            && position.Z >= box.Min.Z && position.Z <= box.Max.Z;
+        float padX = (box.Max.X - box.Min.X) * 0.25f;
+        float padZ = (box.Max.Z - box.Min.Z) * 0.25f;
+        return position.X >= box.Min.X - padX && position.X <= box.Max.X + padX
+            && position.Z >= box.Min.Z - padZ && position.Z <= box.Max.Z + padZ;
     }
 
     private bool HasRoad(int zone) =>
