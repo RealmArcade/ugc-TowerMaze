@@ -240,6 +240,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public readonly Dictionary<TowerAbility, SoldierAbilityState> AbilityStates = new();
         public readonly Dictionary<string, bool> AbilityIconDisabled = new();
 
+        public readonly SoldierTelemetry Telemetry = new();
+
         public bool HadPreview;
 
         public bool SentPreview;
@@ -269,6 +271,9 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int Zone;
         public int Waypoint;
         public int Laps;
+
+        public SoldierTelemetry? Source;
+        public float ObservedDamage;
 
         public int SoldierIndex = -1;
 
@@ -366,6 +371,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private int _wave;
     private bool _waveResting = true;
     private float _waveRestTimer;
+    private float _telemetryWaveStartedAt = -1f;
 
     public void Initialize(IGameAPI api)
     {

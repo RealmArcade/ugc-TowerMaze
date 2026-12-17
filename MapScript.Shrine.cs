@@ -17,6 +17,8 @@ public partial class MapScript
 
     private static readonly string[] UnmakeBuffs = { "tm_heavy", "tm_shred", "tm_dread", "tm_spur" };
 
+    private static float SpellScale(string spellId) => BalanceTuning.SpellEffectScale(spellId);
+
     private sealed class EmberZone
     {
         public Vector3 Point;
@@ -25,6 +27,7 @@ public partial class MapScript
         public UnitId Caster = UnitId.Invalid;
         public int Owner;
         public float DamagePerTick;
+        public float Radius;
     }
 
     private readonly List<EmberZone> _emberZones = new();
@@ -166,54 +169,99 @@ public partial class MapScript
         {
             case AbilityIds.ShrineEmberfall:
             {
+                float scale = SpellScale(spellId);
                 _emberZones.Add(new EmberZone
                 {
                     Point = point,
-                    Until = now + EmberSeconds,
+                    Until = now + EmberSeconds * scale,
                     NextTick = now,
                     Caster = zone.Builder,
                     Owner = zone.Index,
                     DamagePerTick = EmberTickDamage + (api.GetUnitSpellPower(zone.Builder) * EmberTickSpellPower),
+                    Radius = Math.Clamp(EmberRadius * scale, 3f, 120f),
                 });
                 api.SpawnVisualEffect("vfx/burst_ember", point, 4f);
                 break;
             }
             case AbilityIds.ShrineGraveweight:
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
-                {
-                    if (IsHitTarget(unit, zone.Index))
-                        api.AddBuff(unit, "tm_heavy", 8f);
-                }
-                break;
-            case AbilityIds.ShrineSunder:
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 6f))
+            {
+                float scale = SpellScale(spellId);
+                float seconds = 8f * scale;
+                float radius = Math.Clamp(6f * scale, 3f, 120f);
+                float share = Math.Clamp(0.12f * scale, 0f, 0.9f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, radius))
                 {
                     if (!IsHitTarget(unit, zone.Index))
                         continue;
-                    api.AddBuff(unit, "tm_shred", 8f);
-                    api.AddBuff(unit, "tm_dread", 8f);
+                    TypedDamage(api, zone.Builder, unit, unit.MaxHealth * share, "magic");
+                    if (!unit.IsDead && unit.IsValid && IsHitTarget(unit, zone.Index))
+                        api.AddBuff(unit, "tm_heavy", seconds);
                 }
                 break;
+            }
+            case AbilityIds.ShrineSunder:
+            {
+                float scale = SpellScale(spellId);
+                float seconds = 8f * scale;
+                float radius = Math.Clamp(6f * scale, 3f, 120f);
+                float share = Math.Clamp(0.12f * scale, 0f, 0.9f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, radius))
+                {
+                    if (!IsHitTarget(unit, zone.Index))
+                        continue;
+                    TypedDamage(api, zone.Builder, unit, unit.MaxHealth * share, "magic");
+                    if (!unit.IsDead && unit.IsValid && IsHitTarget(unit, zone.Index))
+                    {
+                        api.AddBuff(unit, "tm_shred", seconds);
+                        api.AddBuff(unit, "tm_dread", seconds);
+                    }
+                }
+                break;
+            }
             case AbilityIds.ShrineFervor:
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
+                float scale = SpellScale(spellId);
+                float seconds = 8f * scale;
+                float radius = Math.Clamp(16f * scale, 3f, 300f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, radius))
                 {
                     if (unit.IsDead || unit.GetCustomData("tm_kind") != "tower" || !IsAllied(unit.Player, zone.Index))
                         continue;
-                    api.AddBuff(unit, "tm_fervor", 8f);
+                    api.AddBuff(unit, "tm_fervor", seconds);
+                }
+                int loserZone = PickTargetZone(zone);
+                if (loserZone >= 0)
+                {
+                    foreach (CreepState creep in _creeps)
+                    {
+                        if (creep.Unit.IsDead || creep.Owner != zone.Index || creep.Zone != loserZone)
+                            continue;
+                        api.AddBuff(creep.Unit, "tm_spur", seconds);
+                    }
                 }
                 break;
             }
             case AbilityIds.ShrineChainsOfTheDeep:
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 3f))
+            {
+                float scale = SpellScale(spellId);
+                float radius = Math.Clamp(3f * scale, 2f, 120f);
+                float share = Math.Clamp(0.12f * scale, 0f, 0.9f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, radius))
                 {
-                    if (IsHitTarget(unit, zone.Index))
-                        HoldCreep(api, unit, 2.5f);
+                    if (!IsHitTarget(unit, zone.Index))
+                        continue;
+                    TypedDamage(api, zone.Builder, unit, unit.MaxHealth * share, "magic");
+                    if (!unit.IsDead && unit.IsValid && IsHitTarget(unit, zone.Index))
+                        HoldCreep(api, unit, 2.5f * scale);
                 }
                 break;
+            }
             case AbilityIds.ShrineUnmake:
             {
-                foreach (UnitId unit in api.GetUnitsInRadius(point, 8f))
+                float scale = SpellScale(spellId);
+                float radius = Math.Clamp(8f * scale, 1f, 120f);
+                float share = Math.Clamp(0.15f * scale, 0f, 0.9f);
+                foreach (UnitId unit in api.GetUnitsInRadius(point, radius))
                 {
                     if (!IsEnemyCreep(unit, zone.Index))
                         continue;
@@ -226,44 +274,61 @@ public partial class MapScript
                     creep.VeilUntil = 0f;
                     creep.ShieldPool = 0f;
                     EndUntargetableWindow(creep, now);
+                    TypedDamage(api, zone.Builder, unit, unit.MaxHealth * share, "magic");
                 }
                 break;
             }
             case AbilityIds.ShrineLengthenTheRoad:
             {
-                foreach (CreepState creep in _creeps)
+                float scale = SpellScale(spellId);
+                float share = Math.Clamp(0.25f * scale, 0f, 0.9f);
+                float seconds = 8f * scale;
+                for (int index = _creeps.Count - 1; index >= 0; index--)
                 {
+                    if (index >= _creeps.Count)
+                        continue;
+                    CreepState creep = _creeps[index];
                     if (creep.Unit.IsDead || creep.IsBoss || creep.Zone != here.Zone || !HasRoad(creep.Zone))
                         continue;
-                    int back = Math.Max(0, creep.Waypoint - 4);
-                    creep.Waypoint = back;
-                    api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, back));
-                    api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, back + 1));
+                    if (IsAllied(creep.Owner, zone.Index))
+                        continue;
+                    TypedDamage(api, zone.Builder, creep.Unit, creep.Unit.MaxHealth * share, "magic");
+                    if (creep.Unit.IsDead || !creep.Unit.IsValid || !_creeps.Contains(creep))
+                        continue;
+                    api.AddBuff(creep.Unit, "tm_heavy", seconds);
                 }
                 break;
             }
             case AbilityIds.ShrineVeil:
             {
+                float seconds = VeilSeconds * SpellScale(spellId);
                 foreach (CreepState creep in _creeps)
                 {
                     if (creep.Unit.IsDead || creep.Owner != zone.Index || creep.Zone != here.Zone)
                         continue;
                     api.SetUnitInvulnerable(creep.Unit, true);
-                    creep.VeilUntil = now + VeilSeconds;
+                    creep.VeilUntil = now + seconds;
                 }
                 break;
             }
             case AbilityIds.ShrineHoldTheGate:
-                zone.HoldGateUntil = now + 18f;
+                zone.HoldGateUntil = now + 18f * SpellScale(spellId);
                 api.SendMessageToPlayer(zone.Index, "Hold the Gate: nothing leaks for eighteen seconds.");
                 break;
             case AbilityIds.ShrineSpur:
             {
+                float seconds = SpurSeconds * SpellScale(spellId);
                 foreach (CreepState creep in _creeps)
                 {
                     if (creep.Unit.IsDead || creep.Owner != zone.Index || creep.Zone != here.Zone)
                         continue;
-                    api.AddBuff(creep.Unit, "tm_spur", SpurSeconds);
+                    api.AddBuff(creep.Unit, "tm_spur", seconds);
+                }
+                foreach (UnitId unit in api.GetUnitsInRadius(point, 160f))
+                {
+                    if (unit.IsDead || unit.GetCustomData("tm_kind") != "tower" || !IsAllied(unit.Player, zone.Index))
+                        continue;
+                    api.AddBuff(unit, "tm_fervor", seconds);
                 }
                 break;
             }
@@ -292,7 +357,7 @@ public partial class MapScript
             if (ember.Caster.IsDead)
                 continue;
 
-            foreach (UnitId unit in api.GetUnitsInRadius(ember.Point, EmberRadius))
+            foreach (UnitId unit in api.GetUnitsInRadius(ember.Point, ember.Radius))
             {
                 if (IsHitTarget(unit, ember.Owner))
                     TypedDamage(api, ember.Caster, unit, ember.DamagePerTick, "magic");
@@ -337,9 +402,9 @@ public partial class MapScript
             return;
         }
 
-        api.SetAbilityCooldown(caster, AbilityIds.ShrineSmite, SmiteCooldownSeconds);
+        api.SetAbilityCooldown(caster, AbilityIds.ShrineSmite, BalanceTuning.SpellCooldown(AbilityIds.ShrineSmite));
 
-        if (_boss.Pool <= _boss.PoolMax * BossExecuteShare)
+        if (_boss.Pool <= _boss.PoolMax * BalanceTuning.SmiteExecuteShare)
         {
             DamageBoss(api, target, zone.Builder, _boss.Pool);
             api.SpawnVisualEffect("vfx/burst_holy", target.Position, 3f);

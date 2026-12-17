@@ -111,8 +111,13 @@ public partial class MapScript
 
     private void BeginWave(IGameAPI api)
     {
+        float now = api.GameElapsedTime;
+        if (_wave > 0 && _telemetryWaveStartedAt >= 0f)
+            FinalizeWaveTelemetry(now);
+
         _waveResting = false;
         _wave++;
+        _telemetryWaveStartedAt = now;
 
         foreach (CreepState creep in _creeps)
         {
@@ -211,6 +216,7 @@ public partial class MapScript
             Waypoint = 0,
             SoldierIndex = soldierIndex,
             Level = level,
+            Source = soldier.Telemetry,
             CreatedAt = now,
             ColorUntil = now + CreepColorSeconds,
             ColorNextAt = now + CreepColorInterval,
@@ -502,6 +508,9 @@ public partial class MapScript
 
         if (now < defender.HoldGateUntil)
         {
+            TypedDamage(api, defender.Builder, creep.Unit, creep.Unit.MaxHealth * 0.5f, "magic");
+            if (creep.Unit.IsDead || !creep.Unit.IsValid || !_creeps.Contains(creep))
+                return;
             creep.Waypoint = RoadSteps.Length - 2;
             api.TeleportUnit(creep.Unit, StepPoint(creep.Zone, creep.Waypoint));
             api.IssueMoveOrder(creep.Unit, StepPoint(creep.Zone, RoadSteps.Length - 1));
@@ -520,6 +529,8 @@ public partial class MapScript
             api.IssueMoveOrder(creep.Unit, StepPoint(zone, 0));
             return;
         }
+
+        RecordCreepDurability(creep, true);
 
         int damage = 1 << Math.Min(creep.Laps, 3);
         creep.Laps++;

@@ -90,8 +90,7 @@ public partial class MapScript
     private const float SkinShedMinCycle = 3f;
     private const float FadeCycle = 4f;
     private const float UntargetableSeconds = 1.2f;
-    private const float SpurDamageTakenShare = 0.25f;
-    private const float SunderDamageTakenShare = 0.15f;
+    private const float SpurDamageTakenShare = 0.5f;
 
     private const float NovaSeconds = 3f;
     private const float HexMarkSeconds = 5f;
@@ -121,12 +120,12 @@ public partial class MapScript
     private void RegisterStatKeys()
     {
         IGameAPI api = _api!;
-        api.RegisterBuffModifier("tm_heavy", "MovementSpeed", true, -0.55f);
-        api.RegisterBuffModifier("tm_shred", "Armor", false, -10f);
-        api.RegisterBuffModifier("tm_dread", "MagicResistance", false, -10f);
+        api.RegisterBuffModifier("tm_heavy", "MovementSpeed", true, -0.85f);
+        api.RegisterBuffModifier("tm_shred", "Armor", false, -20f);
+        api.RegisterBuffModifier("tm_dread", "MagicResistance", false, -20f);
         api.RegisterBuffModifier("tm_mark", "Armor", false, -6f);
-        api.RegisterBuffModifier("tm_fervor", "AttackSpeed", true, 0.8f);
-        api.RegisterBuffModifier("tm_spur", "MovementSpeed", true, 0.6f);
+        api.RegisterBuffModifier("tm_fervor", "AttackSpeed", true, 0.15f);
+        api.RegisterBuffModifier("tm_spur", "MovementSpeed", true, 1.2f);
     }
 
     private void UpdateSoldiers(IGameAPI api, float delta)
@@ -267,6 +266,8 @@ public partial class MapScript
 
     private void TypedDamage(IGameAPI api, UnitId attacker, UnitId target, float amount, string damageType)
     {
+        if (amount < 0.5f)
+            return;
         string previous = _activeDamageType;
         _activeDamageType = damageType;
         try
@@ -516,8 +517,12 @@ public partial class MapScript
         if (damage <= 0f)
             return;
 
+        float maxHealth = victim.MaxHealth;
+        float credited = maxHealth > 0f ? MathF.Min(damage, maxHealth) : damage;
+
         if (BossCopyOf(victim) != UnitId.Invalid)
         {
+            CreditTowerDamage(attacker, credited);
             DamageBoss(api, victim, attacker, damage);
             return;
         }
@@ -525,6 +530,8 @@ public partial class MapScript
         CreepState? creep = CreepOf(victim);
         if (creep != null)
         {
+            CreditTowerDamage(attacker, credited);
+            creep.ObservedDamage += credited;
             OnCreepDamaged(api, creep, attacker, damage);
         }
     }
@@ -570,6 +577,7 @@ public partial class MapScript
             defender.Kills++;
 
         CreditTithe(api, creep, killer);
+        RecordCreepDurability(creep, false);
         foreach (string itemId in api.GetUnitItems(victim))
             api.RemoveItemFromUnit(victim, itemId);
         OnCreepDied(api, creep);
@@ -666,27 +674,39 @@ public partial class MapScript
             {
                 int extra = soldier.ShotCount % 2 == 0 ? 2 : 1;
                 StrikeNearby(api, soldier, body, target, targetPos, extra, 0.525f * TowerScaleOf(soldier), 8f, attackType);
+                if (targetAlive)
+                    TypedDamage(api, body, target, Math.Max(4f, body.Damage * 0.15f) * TowerScaleOf(soldier), attackType);
                 break;
             }
             case TowerAbility.Volley:
             {
                 int extra = soldier.ShotCount % 2 == 0 ? 2 : 1;
                 StrikeNearby(api, soldier, body, target, targetPos, extra, 0.6f * TowerScaleOf(soldier), 6f, attackType);
+                if (targetAlive)
+                    TypedDamage(api, body, target, Math.Max(4f, body.Damage * 0.15f) * TowerScaleOf(soldier), attackType);
                 break;
             }
             case TowerAbility.Ricochet:
             {
                 int bounces = soldier.ShotCount % 2 == 0 ? 2 : 1;
                 StrikeNearby(api, soldier, body, target, targetPos, bounces, 0.40f * TowerScaleOf(soldier), 7f, attackType);
+                if (targetAlive)
+                    TypedDamage(api, body, target, Math.Max(4f, body.Damage * 0.12f) * TowerScaleOf(soldier), attackType);
                 break;
             }
             case TowerAbility.Arc:
             {
                 int links = soldier.ShotCount % 2 == 0 ? 2 : 1;
                 StrikeNearby(api, soldier, body, target, targetPos, links, 0.525f * TowerScaleOf(soldier), 6f, attackType);
+                if (targetAlive)
+                    TypedDamage(api, body, target, Math.Max(4f, body.Damage * 0.15f) * TowerScaleOf(soldier), attackType);
                 api.SpawnVisualEffect("vfx/burst_void", targetPos, 0.8f);
                 break;
             }
+            case TowerAbility.Ledger:
+                if (targetAlive)
+                    TypedDamage(api, body, target, Math.Max(2f, body.Damage * 0.08f) * TowerScaleOf(soldier), attackType);
+                break;
             case TowerAbility.Cluster:
             {
                 const int charges = 4;
@@ -728,11 +748,12 @@ public partial class MapScript
                 int nearby = Math.Min(BoneTideMaxCreeps,
                     CountEnemyCreeps(api, targetPos, 4f, soldier.Owner));
                 float radius = Math.Min(6f, 2f + (nearby * 0.2f));
-                float damage2 = 4.5f * nearby * TowerScaleOf(soldier);
+                float scale = TowerScaleOf(soldier);
+                float damage2 = 4.5f * nearby * scale;
                 foreach (UnitId victim in api.GetUnitsInRadius(targetPos, radius))
                 {
                     if (IsHitTarget(victim, soldier.Owner))
-                        TypedDamage(api, body, victim, Math.Max(4f, damage2), MagicDamageType);
+                        TypedDamage(api, body, victim, Math.Max(4f * scale, damage2), MagicDamageType);
                 }
                 break;
             }
@@ -772,8 +793,8 @@ public partial class MapScript
                 bool controlled = creep != null && (creep.ChillStacks > 0
                     || creep.HeldUntil > api.GameElapsedTime
                     || target.HasBuff("tm_heavy"));
-                if (controlled)
-                    TypedDamage(api, body, target, Math.Max(5f, target.MaxHealth * 0.04f) * TowerScaleOf(soldier), MagicDamageType);
+                float share = controlled ? 0.04f : 0.02f;
+                TypedDamage(api, body, target, Math.Max(5f, target.MaxHealth * share) * TowerScaleOf(soldier), MagicDamageType);
                 break;
             }
             case TowerAbility.Ignite:
@@ -903,7 +924,8 @@ public partial class MapScript
                 return;
             if (victim == target || !IsHitTarget(victim, soldier.Owner))
                 continue;
-            TypedDamage(api, body, victim, Math.Max(4f, body.Damage * ratio), attackType);
+            float scale = TowerScaleOf(soldier);
+            TypedDamage(api, body, victim, Math.Max(4f * scale, body.Damage * ratio), attackType);
             struck++;
         }
     }
@@ -1001,9 +1023,14 @@ public partial class MapScript
                     }
                     break;
                 case CreepPassive.ShieldWall:
+                {
+                    float scale = PassiveScaleOf(creep);
+                    float heal = damage * 0.12f * scale;
                     if (CountSameCreepsNear(api, creep, AuraRadius) > 0)
-                        api.HealUnit(unit, damage * 0.35f * PassiveScaleOf(creep));
+                        heal += damage * 0.23f * scale;
+                    api.HealUnit(unit, heal);
                     break;
+                }
                 case CreepPassive.ShieldDiscipline:
                     if (creep.SeenAttackers.Add(attacker))
                         api.HealUnit(unit, damage * 0.2f * PassiveScaleOf(creep));
@@ -1021,7 +1048,7 @@ public partial class MapScript
                 case CreepPassive.Numbers:
                 {
                     int same = CountSameCreepsNear(api, creep, AuraRadius);
-                    api.HealUnit(unit, Math.Min(damage * 0.4f, damage * 0.05f * same) * PassiveScaleOf(creep));
+                    api.HealUnit(unit, Math.Min(damage * 0.4f, damage * 0.05f * (same + 1)) * PassiveScaleOf(creep));
                     break;
                 }
                 case CreepPassive.Plating:
@@ -1061,6 +1088,7 @@ public partial class MapScript
                 case CreepPassive.GateAura:
                     break;
                 case CreepPassive.MendOthers:
+                    api.HealUnit(unit, damage * 0.08f * PassiveScaleOf(creep));
                     break;
                 case CreepPassive.Bloodscent:
                     api.RemoveStatModifiers(unit, "tm_bloodscent");
@@ -1072,8 +1100,6 @@ public partial class MapScript
             }
         }
 
-        if (!unit.IsDead && unit.HasBuff("tm_shred"))
-            api.DealDamage(attacker, unit, damage * SunderDamageTakenShare);
     }
 
     private static void Evade(IGameAPI api, CreepState creep, float chance, float damage)
@@ -1282,16 +1308,26 @@ public partial class MapScript
                     int same = CountSameCreepsNear(api, creep, 3f);
                     api.RemoveStatModifiers(unit, "tm_pack");
                     api.AddStatModifier(unit, "MovementSpeed", true,
-                        Math.Min(0.5f, 0.06f * same) * PassiveScaleOf(creep), "tm_pack");
+                        Math.Min(0.5f, 0.06f * (same + 1)) * PassiveScaleOf(creep), "tm_pack");
                     break;
                 }
                 case CreepPassive.SoulHarvest:
                 {
                     api.RemoveStatModifiers(unit, "tm_harvest");
                     api.AddStatModifier(unit, "MaxHp", true,
-                        Math.Min(1.5f, 0.02f * creep.Exposed) * PassiveScaleOf(creep), "tm_harvest");
+                        Math.Min(1.5f, 0.02f * (creep.Exposed + 1)) * PassiveScaleOf(creep), "tm_harvest");
                     break;
                 }
+                case CreepPassive.Moonwell:
+                    api.HealUnit(unit, (1.5f + 0.3f * creep.Level) * AuraTick * PassiveScaleOf(creep));
+                    break;
+                case CreepPassive.Gravemind:
+                    api.HealUnit(unit, (1f + 0.2f * creep.Level) * AuraTick * PassiveScaleOf(creep));
+                    break;
+                case CreepPassive.Nova:
+                    api.RemoveStatModifiers(unit, "tm_nova_self");
+                    api.AddStatModifier(unit, "MovementSpeed", true, 0.08f * PassiveScaleOf(creep), "tm_nova_self");
+                    break;
             }
         }
     }
@@ -1353,6 +1389,9 @@ public partial class MapScript
                 break;
             case CreepPassive.SoulHarvest:
                 api.RemoveStatModifiers(unit, "tm_harvest");
+                break;
+            case CreepPassive.Nova:
+                api.RemoveStatModifiers(unit, "tm_nova_self");
                 break;
             case CreepPassive.Bloodscent:
                 api.RemoveStatModifiers(unit, "tm_bloodscent");
@@ -1591,6 +1630,7 @@ public partial class MapScript
                 SoldierIndex = parent.SoldierIndex,
                 Army = parent.Army,
                 Level = parent.Level,
+                Source = parent.Source,
                 Splitting = true,
                 CreatedAt = now,
                 ColorUntil = now + CreepColorSeconds,
@@ -1623,6 +1663,7 @@ public partial class MapScript
             SoldierIndex = parent.SoldierIndex,
             Army = parent.Army,
             Level = parent.Level,
+            Source = parent.Source,
             Splitting = parent.Splitting || willSplit,
             GraveWardUsed = true,
             DroppedLoot = parent.DroppedLoot,

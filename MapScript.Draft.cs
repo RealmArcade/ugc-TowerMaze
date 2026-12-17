@@ -236,6 +236,7 @@ public partial class MapScript
             PaidGold = blueprint.GoldPaid,
             HadPreview = hadPreview,
         };
+        soldier.Telemetry.CreatedAt = api.GameElapsedTime;
         _soldiers.Add(soldier);
         _spawnedAs[unit] = def.UnitId;
 

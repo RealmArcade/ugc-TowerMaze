@@ -341,20 +341,7 @@ public partial class MapScript
             api.SetAbilityCooldown(builder, spell, cooldown);
     }
 
-    private static float ShrineCooldown(string spell) => spell switch
-    {
-        AbilityIds.ShrineChainsOfTheDeep => 14f,
-        AbilityIds.ShrineGraveweight => 16f,
-        AbilityIds.ShrineEmberfall => 18f,
-        AbilityIds.ShrineFervor => 18f,
-        AbilityIds.ShrineSpur => 18f,
-        AbilityIds.ShrineSunder => 20f,
-        AbilityIds.ShrineUnmake => 20f,
-        AbilityIds.ShrineVeil => 40f,
-        AbilityIds.ShrineLengthenTheRoad => 45f,
-        AbilityIds.ShrineHoldTheGate => 90f,
-        _ => 0f,
-    };
+    private static float ShrineCooldown(string spell) => BalanceTuning.SpellCooldown(spell);
 
     // Picks one affordable spell with a target on the board, opens the book, and leaves the cast for the next think.
     private bool RunAiSpell(IGameAPI api, ZoneState zone)
@@ -484,20 +471,7 @@ public partial class MapScript
     private static string ShrineName(string spell) =>
         spell.StartsWith("ability/shrine_", StringComparison.Ordinal) ? spell[15..] : spell;
 
-    private static int ShrineManaCost(string spell) => spell switch
-    {
-        AbilityIds.ShrineChainsOfTheDeep => 60,
-        AbilityIds.ShrineGraveweight => 120,
-        AbilityIds.ShrineEmberfall => 180,
-        AbilityIds.ShrineSunder => 240,
-        AbilityIds.ShrineFervor => 300,
-        AbilityIds.ShrineUnmake => 360,
-        AbilityIds.ShrineSpur => 420,
-        AbilityIds.ShrineVeil => 480,
-        AbilityIds.ShrineLengthenTheRoad => 540,
-        AbilityIds.ShrineHoldTheGate => 600,
-        _ => 0,
-    };
+    private static float ShrineManaCost(string spell) => BalanceTuning.SpellManaCost(spell);
 
     private bool TryFindSmiteTarget(IGameAPI api, ZoneState zone, out Vector3 point, out UnitId copy)
     {

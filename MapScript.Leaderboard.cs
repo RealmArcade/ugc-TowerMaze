@@ -11,6 +11,61 @@ public partial class MapScript
     private const string DefenseBoard = "tm_defense";
     private const string EconomyBoard = "tm_economy";
     private const string TierBoard = "tm_tiers";
+    private const string SoldierBoard = "tm_soldier_scores";
+
+    private const int TelemetryWaves = 5;
+
+    private sealed class SoldierTelemetry
+    {
+        public float CreatedAt;
+        public float WaveTowerDamage;
+        public float WaveDurabilitySum;
+        public int WaveDurabilityCount;
+
+        private readonly List<float> _dpsWaves = new();
+        private readonly List<float> _durabilityWaves = new();
+
+        public float Dps { get; private set; }
+        public float Durability { get; private set; }
+
+        public void FinishWave(float duration)
+        {
+            AddSample(_dpsWaves, duration > 0f ? WaveTowerDamage / duration : 0f, out float dps);
+            Dps = dps;
+
+            if (WaveDurabilityCount > 0)
+            {
+                AddSample(_durabilityWaves, WaveDurabilitySum / WaveDurabilityCount, out float durability);
+                Durability = durability;
+            }
+
+            WaveTowerDamage = 0f;
+            WaveDurabilitySum = 0f;
+            WaveDurabilityCount = 0;
+        }
+
+        private static void AddSample(List<float> samples, float value, out float weighted)
+        {
+            samples.Add(value);
+            if (samples.Count > TelemetryWaves)
+                samples.RemoveAt(0);
+            weighted = WeightedAverage(samples);
+        }
+
+        private static float WeightedAverage(List<float> samples)
+        {
+            float total = 0f;
+            float weights = 0f;
+            for (int index = 0; index < samples.Count; index++)
+            {
+                float weight = index + 1;
+                total += samples[index] * weight;
+                weights += weight;
+            }
+
+            return weights > 0f ? total / weights : 0f;
+        }
+    }
 
     private void SetupLeaderboard(IGameAPI api)
     {
@@ -19,6 +74,7 @@ public partial class MapScript
         api.SetLeaderboardBoard(DefenseBoard, "Defense", true);
         api.SetLeaderboardBoard(EconomyBoard, "Economy", true);
         api.SetLeaderboardBoard(TierBoard, "Ability Progress", true);
+        api.SetLeaderboardBoard(SoldierBoard, "Soldier Scores", true);
         RefreshLeaderboard(api);
     }
 
@@ -32,6 +88,7 @@ public partial class MapScript
         api.ClearLeaderboardBoard(DefenseBoard);
         api.ClearLeaderboardBoard(EconomyBoard);
         api.ClearLeaderboardBoard(TierBoard);
+        api.ClearLeaderboardBoard(SoldierBoard);
 
         foreach (ZoneState zone in Ranked((left, right) =>
         {
@@ -78,6 +135,116 @@ public partial class MapScript
         }
 
         RefreshTierBoard(api);
+        RefreshSoldierBoard(api);
+    }
+
+    private void RefreshSoldierBoard(IGameAPI api)
+    {
+        foreach (ZoneState zone in _zones)
+        {
+            string group = RowLabel(api, zone);
+            api.SetLeaderboardBoardGroup(SoldierBoard, zone.Index, group);
+
+            var owned = new List<SoldierState>();
+            foreach (SoldierState soldier in _soldiers)
+            {
+                if (soldier.Owner == zone.Index && !soldier.Unit.IsDead)
+                    owned.Add(soldier);
+            }
+
+            if (owned.Count == 0)
+                continue;
+
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (SoldierState soldier in owned)
+            {
+                string baseLabel = SoldierBaseLabel(soldier);
+                counts.TryGetValue(baseLabel, out int count);
+                counts[baseLabel] = count + 1;
+            }
+
+            var rows = new List<(string Label, SoldierState Soldier)>(owned.Count);
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (SoldierState soldier in owned)
+            {
+                string baseLabel = SoldierBaseLabel(soldier);
+                string label = baseLabel;
+                if (counts[baseLabel] > 1)
+                {
+                    seen.TryGetValue(baseLabel, out int ordinal);
+                    ordinal++;
+                    seen[baseLabel] = ordinal;
+                    label = baseLabel + " #" + ordinal;
+                }
+
+                rows.Add((label, soldier));
+            }
+
+            rows.Sort((left, right) =>
+            {
+                int order = right.Soldier.Telemetry.Dps.CompareTo(left.Soldier.Telemetry.Dps);
+                if (order != 0)
+                    return order;
+                order = right.Soldier.Telemetry.Durability.CompareTo(left.Soldier.Telemetry.Durability);
+                if (order != 0)
+                    return order;
+                return string.CompareOrdinal(left.Label, right.Label);
+            });
+
+            foreach ((string label, SoldierState soldier) in rows)
+            {
+                string value = "DPS " + ScoreText(soldier.Telemetry.Dps)
+                    + " | Durability " + ScoreText(soldier.Telemetry.Durability);
+                api.AddLeaderboardBoardRow(SoldierBoard, zone.Index, group, label, value);
+            }
+        }
+    }
+
+    private static string SoldierBaseLabel(SoldierState soldier) =>
+        soldier.Def.Name + " Lv " + UnitLevel(soldier.Unit);
+
+    private static string ScoreText(float value) =>
+        ((int)MathF.Round(MathF.Max(0f, value))).ToString();
+
+    private void CreditTowerDamage(UnitId attacker, float damage)
+    {
+        if (damage <= 0f)
+            return;
+
+        SoldierState? soldier = SoldierOf(attacker);
+        if (soldier == null || soldier.Unit.IsDead)
+            return;
+
+        soldier.Telemetry.WaveTowerDamage += damage;
+    }
+
+    private static void RecordCreepDurability(CreepState creep, bool leaked)
+    {
+        if (creep.IsBoss || creep.Source == null)
+            return;
+
+        float observed = creep.ObservedDamage;
+        if (leaked)
+            observed += MathF.Max(0f, creep.Unit.Health);
+
+        if (observed > 0f)
+        {
+            creep.Source.WaveDurabilitySum += observed;
+            creep.Source.WaveDurabilityCount++;
+        }
+
+        creep.ObservedDamage = 0f;
+    }
+
+    private void FinalizeWaveTelemetry(float now)
+    {
+        float waveStart = _telemetryWaveStartedAt;
+        foreach (SoldierState soldier in _soldiers)
+        {
+            float start = MathF.Max(waveStart, soldier.Telemetry.CreatedAt);
+            float duration = MathF.Max(1f, now - start);
+            soldier.Telemetry.FinishWave(duration);
+        }
     }
 
     private void RefreshTierBoard(IGameAPI api)

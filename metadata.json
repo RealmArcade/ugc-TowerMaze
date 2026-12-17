@@ -142,8 +142,8 @@
   "Templates": {
     "Units": [
       {
-        "MaxHp": 225.995,
-        "Damage": 3.6499,
+        "MaxHp": 154.42,
+        "Damage": 3.042,
         "Range": 29,
         "Armor": 12.5,
         "Speed": 2.475,
@@ -161,9 +161,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.5085,
+          "StrengthPerLevel": 2.011,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.8572,
+          "VitalityPerLevel": 0.9239,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -279,8 +279,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 202.3428,
-        "Damage": 15.1384,
+        "MaxHp": 189.5818,
+        "Damage": 16.2538,
         "Range": 22,
         "Armor": 1.4,
         "Speed": 3.12,
@@ -298,9 +298,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.9714,
+          "StrengthPerLevel": 2.4078,
           "AgilityPerLevel": 0.4216,
-          "VitalityPerLevel": 0,
+          "VitalityPerLevel": 0.0196,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -416,8 +416,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 294.2274,
-        "Damage": 2.4194,
+        "MaxHp": 239.1295,
+        "Damage": 2.0631,
         "Range": 30,
         "Armor": 1.5,
         "Speed": 2.97,
@@ -435,9 +435,9 @@
         "Wisdom": 1,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.5318,
+          "StrengthPerLevel": 1.8477,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 1.1825,
+          "VitalityPerLevel": 1.097,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -553,8 +553,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 165.94,
-        "Damage": 6.3496,
+        "MaxHp": 151.6776,
+        "Damage": 5.9996,
         "Range": 43,
         "Armor": 3.55,
         "Speed": 5.43,
@@ -572,9 +572,9 @@
         "Wisdom": 8,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.9203,
+          "StrengthPerLevel": 1.1101,
           "AgilityPerLevel": 0.6732,
-          "VitalityPerLevel": 0.2153,
+          "VitalityPerLevel": 0.1786,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -690,8 +690,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 242.117,
-        "Damage": 14.0581,
+        "MaxHp": 217.1279,
+        "Damage": 15.0149,
         "Range": 21,
         "Armor": 3.55,
         "Speed": 1.905,
@@ -709,9 +709,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.5941,
+          "StrengthPerLevel": 1.697,
           "AgilityPerLevel": 0.0715,
-          "VitalityPerLevel": 0,
+          "VitalityPerLevel": 0.01,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -827,8 +827,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 123.4766,
-        "Damage": 5.5269,
+        "MaxHp": 113.9679,
+        "Damage": 5.8564,
         "Range": 31,
         "Armor": 0.55,
         "Speed": 8.49,
@@ -846,9 +846,9 @@
         "Wisdom": 1,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.9323,
+          "StrengthPerLevel": 1.1822,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.5373,
+          "VitalityPerLevel": 0.4455,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -964,8 +964,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 115.393,
-        "Damage": 1.3879,
+        "MaxHp": 92.5892,
+        "Damage": 0.8868,
         "Range": 31,
         "Armor": 6.35,
         "Speed": 3.555,
@@ -983,9 +983,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.1292,
+          "StrengthPerLevel": 0.0626,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 1.4109,
+          "VitalityPerLevel": 1.2297,
           "IntelligencePerLevel": 3,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1102,8 +1102,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 261.4937,
-        "Damage": 28.6907,
+        "MaxHp": 234.3478,
+        "Damage": 26.3976,
         "Range": 32.1,
         "Armor": 2.25,
         "Speed": 3.66,
@@ -1121,9 +1121,9 @@
         "Wisdom": 9,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 3.8732,
+          "StrengthPerLevel": 4.0718,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 1.1601,
+          "VitalityPerLevel": 0.9617,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1240,8 +1240,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 160.485,
-        "Damage": 3.962,
+        "MaxHp": 127.3662,
+        "Damage": 5.7279,
         "Range": 20,
         "Armor": 6.8,
         "Speed": 3.15,
@@ -1259,9 +1259,9 @@
         "Wisdom": 3,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.2547,
+          "StrengthPerLevel": 1.0272,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.5383,
+          "VitalityPerLevel": 0.8987,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1378,8 +1378,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 377.2133,
-        "Damage": 37.4565,
+        "MaxHp": 325.4334,
+        "Damage": 35.6739,
         "Range": 29,
         "Armor": 1.55,
         "Speed": 0.615,
@@ -1397,9 +1397,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 4.1784,
+          "StrengthPerLevel": 3.3365,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.0311,
+          "VitalityPerLevel": 0.0394,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1516,8 +1516,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 345.6438,
-        "Damage": 5.2753,
+        "MaxHp": 296.0558,
+        "Damage": 6.9139,
         "Range": 26,
         "Armor": 1.95,
         "Speed": 2.325,
@@ -1535,9 +1535,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.6735,
+          "StrengthPerLevel": 1.1243,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.3879,
+          "VitalityPerLevel": 0.3736,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 3,
           "FortunePerLevel": 0,
@@ -1654,8 +1654,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 235.8168,
-        "Damage": 12.1631,
+        "MaxHp": 223.0108,
+        "Damage": 12.1457,
         "Range": 24,
         "Armor": 2.7,
         "Speed": 3.315,
@@ -1673,9 +1673,9 @@
         "Wisdom": 10,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.0117,
+          "StrengthPerLevel": 1.1181,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 1.3163,
+          "VitalityPerLevel": 0.8186,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1792,8 +1792,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 238,
-        "Damage": 1.6043,
+        "MaxHp": 146.5745,
+        "Damage": 1.2931,
         "Range": 36,
         "Armor": 10.65,
         "Speed": 2.19,
@@ -1811,9 +1811,9 @@
         "Wisdom": 3,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.034,
+          "StrengthPerLevel": 0.8789,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.419,
+          "VitalityPerLevel": 0.3792,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -1930,8 +1930,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 177.153,
-        "Damage": 10.8217,
+        "MaxHp": 162.0833,
+        "Damage": 10.9716,
         "Range": 25,
         "Armor": 1.4,
         "Speed": 4.05,
@@ -1949,9 +1949,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.4768,
+          "StrengthPerLevel": 0.3952,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.2,
+          "VitalityPerLevel": 0.1765,
           "IntelligencePerLevel": 3,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -2068,8 +2068,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 190.7322,
-        "Damage": 10.99,
+        "MaxHp": 200.4069,
+        "Damage": 11.1121,
         "Range": 25,
         "Armor": 2.85,
         "Speed": 4.38,
@@ -2087,9 +2087,9 @@
         "Wisdom": 4,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.4431,
+          "StrengthPerLevel": 0.3323,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.5503,
+          "VitalityPerLevel": 1.1946,
           "IntelligencePerLevel": 3,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -2206,8 +2206,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 217.4804,
-        "Damage": 9.612,
+        "MaxHp": 190.3319,
+        "Damage": 10.3854,
         "Range": 21,
         "Armor": 4.4,
         "Speed": 3.225,
@@ -2225,9 +2225,9 @@
         "Wisdom": 6,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.7226,
+          "StrengthPerLevel": 1.9277,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.0784,
+          "VitalityPerLevel": 0.1661,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 3,
           "FortunePerLevel": 0,
@@ -2344,8 +2344,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 301.1466,
-        "Damage": 15.8944,
+        "MaxHp": 275.1824,
+        "Damage": 14.7663,
         "Range": 26,
         "Armor": 1.4,
         "Speed": 1.005,
@@ -2363,9 +2363,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.607,
+          "StrengthPerLevel": 0.9402,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.3208,
+          "VitalityPerLevel": 0.3128,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 3,
@@ -2482,8 +2482,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 614.1911,
-        "Damage": 13.9224,
+        "MaxHp": 512.7391,
+        "Damage": 12.7853,
         "Range": 33.82,
         "Armor": 4.95,
         "Speed": 1.05,
@@ -2501,9 +2501,9 @@
         "Wisdom": 5,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.0705,
+          "StrengthPerLevel": 0.9808,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 2.3155,
+          "VitalityPerLevel": 2.0691,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 3,
@@ -2620,8 +2620,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 240.932,
-        "Damage": 5.7967,
+        "MaxHp": 222.086,
+        "Damage": 5.4586,
         "Range": 27,
         "Armor": 2.7,
         "Speed": 1.665,
@@ -2639,9 +2639,9 @@
         "Wisdom": 3,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.723,
+          "StrengthPerLevel": 0.7507,
           "AgilityPerLevel": 0.1703,
-          "VitalityPerLevel": 0.1027,
+          "VitalityPerLevel": 0.1919,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -2758,8 +2758,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 312.9657,
-        "Damage": 71.6341,
+        "MaxHp": 286.2443,
+        "Damage": 71.3111,
         "Range": 28.5,
         "Armor": 1.7,
         "Speed": 2.79,
@@ -2777,9 +2777,9 @@
         "Wisdom": 6,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 3.002,
+          "StrengthPerLevel": 3.4017,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.5409,
+          "VitalityPerLevel": 0.3718,
           "IntelligencePerLevel": 3,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -2896,8 +2896,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 243.1186,
-        "Damage": 9.4074,
+        "MaxHp": 198.5772,
+        "Damage": 8.4373,
         "Range": 29,
         "Armor": 5.4,
         "Speed": 2.25,
@@ -2915,9 +2915,9 @@
         "Wisdom": 6,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.9622,
+          "StrengthPerLevel": 0.9153,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.7836,
+          "VitalityPerLevel": 0.4355,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3034,8 +3034,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 101.0467,
-        "Damage": 12.7061,
+        "MaxHp": 86.0663,
+        "Damage": 12.2056,
         "Range": 37,
         "Armor": 0.15,
         "Speed": 10.545,
@@ -3055,7 +3055,7 @@
         "LevelGrowth": {
           "StrengthPerLevel": 0.7169,
           "AgilityPerLevel": 1.5239,
-          "VitalityPerLevel": 0.0681,
+          "VitalityPerLevel": 0.0657,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3172,8 +3172,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 627.9029,
-        "Damage": 40.3482,
+        "MaxHp": 552.6543,
+        "Damage": 39.7038,
         "Range": 31.1,
         "Armor": 5.55,
         "Speed": 1.02,
@@ -3191,9 +3191,9 @@
         "Wisdom": 10,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 4.217,
+          "StrengthPerLevel": 3.124,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.9686,
+          "VitalityPerLevel": 1.5969,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3310,8 +3310,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 111.4959,
-        "Damage": 15.4742,
+        "MaxHp": 105.0022,
+        "Damage": 14.4169,
         "Range": 35,
         "Armor": 0.15,
         "Speed": 9.075,
@@ -3329,9 +3329,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.5121,
+          "StrengthPerLevel": 1.8013,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.4515,
+          "VitalityPerLevel": 0.4807,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3448,8 +3448,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 280,
-        "Damage": 21.0884,
+        "MaxHp": 253.7907,
+        "Damage": 21.3643,
         "Range": 30,
         "Armor": 2.4,
         "Speed": 1.545,
@@ -3467,9 +3467,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 2.3949,
+          "StrengthPerLevel": 2.8528,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.2593,
+          "VitalityPerLevel": 0.4118,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3587,8 +3587,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 264.0227,
-        "Damage": 16.1,
+        "MaxHp": 201.5209,
+        "Damage": 14.9672,
         "Range": 28,
         "Armor": 1.25,
         "Speed": 3.15,
@@ -3606,9 +3606,9 @@
         "Wisdom": 6,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 0.6218,
+          "StrengthPerLevel": 0.4843,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 2.12,
+          "VitalityPerLevel": 2.0936,
           "IntelligencePerLevel": 3,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3726,8 +3726,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 202.9027,
-        "Damage": 41.1608,
+        "MaxHp": 175.269,
+        "Damage": 40.6566,
         "Range": 23,
         "Armor": 2.25,
         "Speed": 2.955,
@@ -3745,9 +3745,9 @@
         "Wisdom": 2,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 4.1362,
+          "StrengthPerLevel": 3.5159,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.0886,
+          "VitalityPerLevel": 0.2595,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -3865,8 +3865,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 275,
-        "Damage": 43.1392,
+        "MaxHp": 263.916,
+        "Damage": 41.725,
         "Range": 23,
         "Armor": 1.7,
         "Speed": 3.375,
@@ -3884,9 +3884,9 @@
         "Wisdom": 4,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 3.6795,
+          "StrengthPerLevel": 4.2751,
           "AgilityPerLevel": 0.2636,
-          "VitalityPerLevel": 0.368,
+          "VitalityPerLevel": 0.2725,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 0,
@@ -4004,8 +4004,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 180.8187,
-        "Damage": 18.1772,
+        "MaxHp": 141.4574,
+        "Damage": 16.8681,
         "Range": 34,
         "Armor": 5.55,
         "Speed": 2.91,
@@ -4023,9 +4023,9 @@
         "Wisdom": 6,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.6175,
+          "StrengthPerLevel": 1.5386,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 1.2071,
+          "VitalityPerLevel": 0.9168,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 0,
           "FortunePerLevel": 3,
@@ -4143,8 +4143,8 @@
         "Attribution_ImportedFromMap": null
       },
       {
-        "MaxHp": 269.6231,
-        "Damage": 7.3824,
+        "MaxHp": 341.2099,
+        "Damage": 6.9143,
         "Range": 32,
         "Armor": 3.55,
         "Speed": 2.085,
@@ -4162,9 +4162,9 @@
         "Wisdom": 5,
         "Fortune": 1,
         "LevelGrowth": {
-          "StrengthPerLevel": 1.1559,
+          "StrengthPerLevel": 0.9464,
           "AgilityPerLevel": 0,
-          "VitalityPerLevel": 0.3009,
+          "VitalityPerLevel": 0.3203,
           "IntelligencePerLevel": 0,
           "WisdomPerLevel": 3,
           "FortunePerLevel": 0,
