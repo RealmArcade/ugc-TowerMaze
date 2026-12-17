@@ -85,8 +85,8 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const float BossIdleSeconds = 60f;
     private const float CreepColorSeconds = 10f;
     private const float CreepColorInterval = 0.5f;
-    private const float BossScale = 3f;
-    private const float TowerScale = 2f;
+    private const float BossScale = 2.5f;
+    private const float TowerScale = 1.5f;
     private const float BossGold = 100f;
     private const float BossWood = 25f;
 
