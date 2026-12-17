@@ -88,7 +88,7 @@ public partial class MapScript
 
             SendClone(api, zone, soldier);
             zone.SpawnCopy++;
-            zone.SpawnTimer = SlotDelay;
+                            zone.SpawnTimer = BalanceTuning.WaveSlotSeconds;
             return false;
         }
     }
@@ -147,7 +147,7 @@ public partial class MapScript
     private void EndWave(IGameAPI api)
     {
         _waveResting = true;
-        _waveRestTimer = RestBetweenWaves;
+        _waveRestTimer = BalanceTuning.WaveRestSeconds;
 
         foreach (ZoneState zone in _zones)
         {
@@ -189,6 +189,10 @@ public partial class MapScript
         api.SetUnitCustomData(unit, "tm_soldier", soldierIndex.ToString());
         _spawnedAs[unit] = def.UnitId;
         CopyCarrierItemsToClone(api, unit, soldier);
+        if (Math.Abs(BalanceTuning.CreepDurabilityScale - 1f) > 1e-4f)
+            api.SetUnitMaxHealth(unit, unit.MaxHealth * BalanceTuning.CreepDurabilityScale);
+        if (Math.Abs(BalanceTuning.CreepSpeedScale - 1f) > 1e-4f)
+            api.AddStatModifier(unit, "MovementSpeed", true, BalanceTuning.CreepSpeedScale - 1f, "tm_balance_speed");
         MakeHarmless(api, unit);
         api.SetUnitHealth(unit, unit.MaxHealth);
 

@@ -597,7 +597,8 @@ public partial class MapScript
                     continue;
                 if (Vector3.DistanceSquared(creep.Unit.Position, soldier.Unit.Position) > SpotterRadius * SpotterRadius)
                     continue;
-                rangeLoss += SpotterRangeLoss;
+                rangeLoss += SpotterRangeLoss * (creep.SoldierIndex >= 0
+                    ? BalanceTuning.PassiveScale(MapContent.Soldiers[creep.SoldierIndex].Slug) : 1f);
             }
 
             rangeMultiplier = Math.Max(0.1f, 1f - rangeLoss);

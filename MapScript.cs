@@ -23,10 +23,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
     private const int StartingLives = 10;
     private const float LivesRegenSeconds = 30f;
     private const float LivesRegenFraction = 0.1f;
-    private const float SlotDelay = 0.5f;
-
     private const float PlatformDelay = 2f;
-    private const float RestBetweenWaves = 30f;
     private const float GoldPerWave = 25f;
     private const float WoodPerWave = 20f;
     private const float StreakGoldBonus = 0.01f;
@@ -235,6 +232,10 @@ public partial class MapScript : IWasmModule, ILobbyScript
         public int CritCount;
         public float LastProjectileAt;
         public float RampTimer;
+
+        public UnitId Target = UnitId.Invalid;
+        public float ReacquireTimer;
+        public bool ReacquirePending;
 
         public readonly Dictionary<TowerAbility, SoldierAbilityState> AbilityStates = new();
         public readonly Dictionary<string, bool> AbilityIconDisabled = new();
