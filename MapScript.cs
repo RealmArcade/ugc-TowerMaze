@@ -601,7 +601,7 @@ public partial class MapScript : IWasmModule, ILobbyScript
 
         if (seatedTeamCount == 1)
         {
-            message = "Tower Maze needs at least one enemy team. Seat players on two teams or more.";
+            message = "This map suggests adding another player or AI, otherwise you won't have enemies to fight.";
             return true;
         }
 
