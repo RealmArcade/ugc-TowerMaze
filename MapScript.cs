@@ -578,6 +578,33 @@ public partial class MapScript : IWasmModule, ILobbyScript
     {
         SyncLobbyAppearance(api);
         message = string.Empty;
+
+        int firstTeam = -1;
+        int seatedTeamCount = 0;
+        for (int slot = 1; slot <= ZoneCount && slot <= api.SlotCount; slot++)
+        {
+            if (!api.IsOccupied(slot))
+                continue;
+
+            int team = api.GetPlayerTeam(slot);
+            if (firstTeam < 0)
+            {
+                firstTeam = team;
+                seatedTeamCount = 1;
+            }
+            else if (team != firstTeam)
+            {
+                seatedTeamCount++;
+                break;
+            }
+        }
+
+        if (seatedTeamCount == 1)
+        {
+            message = "Tower Maze needs at least one enemy team. Seat players on two teams or more.";
+            return true;
+        }
+
         return false;
     }
 

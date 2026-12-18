@@ -16100,5 +16100,10 @@
       "Attribution_ImportedFromMap": null
     }
   },
-  "gdshader": {}
+  "gdshader": {},
+  "Contributors": [
+    "speige"
+  ],
+  "Attributions": [],
+  "EngineVersion": "0.0.1_Pre-Alpha"
 }
