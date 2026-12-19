@@ -66,7 +66,7 @@
   },
   "MapProperties": {
     "MapName": "Tower Maze",
-    "MapDescription": "Four identical mazes in a ring. Every food places a tower that defends your maze and sends its paired creep down an enemy maze.",
+    "MapDescription": "Four identical mazes in a ring. PvP or vs AI. Build towers to defend your maze and sends creeps down your enemy's maze.",
     "Author": null,
     "DiscordServerInviteLink": null,
     "SuggestedPlayers": "1-4",
@@ -84,7 +84,7 @@
     "CameraBoundsTop": -177.79999,
     "CameraBoundsBottom": 219.79999,
     "SkyboxPath": null,
-    "GrassVisibilityRange": null,
+    "GrassVisibilityRange": 320,
     "LoadingImage": null,
     "LoadingMusic": null,
     "LoadingTitle": null,
@@ -93,42 +93,9 @@
     "HowToPlayObjective": null,
     "Version": "1.0.0",
     "Changelog": null,
-    "PlayerSlots": [
-      {
-        "SlotId": 0,
-        "Name": "Zone 1",
-        "Color": "#4aa3ff",
-        "Faction": "",
-        "StartLocation": "Zone1_BuilderStart",
-        "CustomDecal": null
-      },
-      {
-        "SlotId": 1,
-        "Name": "Zone 2",
-        "Color": "#ff6b6b",
-        "Faction": "",
-        "StartLocation": "Zone2_BuilderStart",
-        "CustomDecal": null
-      },
-      {
-        "SlotId": 2,
-        "Name": "Zone 3",
-        "Color": "#7bd66b",
-        "Faction": "",
-        "StartLocation": "Zone3_BuilderStart",
-        "CustomDecal": null
-      },
-      {
-        "SlotId": 3,
-        "Name": "Zone 4",
-        "Color": "#ffd24a",
-        "Faction": "",
-        "StartLocation": "Zone4_BuilderStart",
-        "CustomDecal": null
-      }
+    "Tags": [
+      "Tower Defense"
     ],
-    "Teams": null,
-    "Tags": null,
     "MapType": null,
     "TestAiPlayerCount": 0,
     "TestRandomizeSlots": true,

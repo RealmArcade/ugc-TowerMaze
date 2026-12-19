@@ -612,8 +612,8 @@
       "MapScript.Shrine.cs": "652fef85e6402e32bfd5e86b242de3c798a817e0b42adef44ec0ea86c531a115",
       "MapScript.slnx": "6b5b77b660653b5cd34350fe244e9f2a3e7e344cf23d7efc339e451480582f3d",
       "MapScript.Synergy.g.cs": "3d6c65634eabb6662e810490370c74833823bb4d772135e93726579ab638e1e1",
-      "MapScript.Waves.cs": "dcd7c5556c31d6d6b235dbebed33db98dc9cf1ad1ffe505c7cab92e18115fe3e",
-      "metadata.json": "35c7e4b57cc249cd78a186436333ecec3b0ce77815a821931917fd6323b044aa",
+      "MapScript.Waves.cs": "ea7f7983beda28905c18e0dccfc6a4564a38c745ecd66b372fff0cd10652218a",
+      "metadata.json": "2b8cd474488dc53084dc4f0e4f5a4859fde926edebe2215443619eb3ece82fe5",
       "NuGet.config": "2211ce92e32f9c93bc98f9172c70cae0d41e5fe750e3a28a245eb754e6c3a389",
       "realm_lldb.py": "f775997cc267bbc60c3654d89be417e1f152e8ec2d4d4cff841e7fdf400edf11",
       "temp_map_workspace.slnx": "a29acf8e4ae490cce5f30e0f0c8b0eac95d3d192da239c846ffae8d926432bcb",
@@ -626,16 +626,17 @@
       "terrain_splat_weights.exr": "b06b042cae5f5e85413e3bbb5966d6ae701e24be9544f08506a13dd078448de9",
       "terrain_water.exr": "17ce80594d969ad6c1c6021de1c7a6323f751fa9db229d00a3279d9dc18f3a3e",
       ".freebuff/.gitignore": "716e5d94120b15cdac1221eec962037a7b68d3dc5fff1840d728021c256fafb3",
-      "thumbnail.webp": "ca97088f0a415eb4369390c42c0c5dfaf2df8070ba0cf822eddf331da0f75814",
+      "thumbnail.webp": "eb817bccfec75a00378e9882a4454317e1a80c88596cc3c46a7dc64a031fd74a",
       "wit/game.g.wit": "81b8bf4e8b44d560e90241eaed34ad483a3ebe61e0762a5f004133b18e9fbfb1",
-      "lib/Realm.Ecs.dll": "063fc03c6e05fc7d817320ab13d946d21da661c9de18d3801b6378ee6fa3e3f5",
-      "lib/Realm.Ecs.pdb": "a7b5d6a0d4915ed8d917b2018c33d855d91b4fbc8bca4cb82d6a80de2e1f5cf2",
+      "lib/Realm.Ecs.dll": "a5b29d09e678c99113b491bf5d08b5e673c1e05b0c9cbd1a61d5471a7647bde8",
+      "lib/Realm.Ecs.pdb": "fcc1068243d9af192fa043c22121b6ead4ec559233694333c41a4e732c496b11",
       "lib/Realm.Ecs.xml": "8640bbfb556498c0958e8548a23c91ddc0c9b6da35df91ff024ef57b4da49c6b",
       "lib/Realm.EditorAPI.xml": "0dccafb1a4aeaec7c3a5175fc120be121f25f5b05b6180d561204e2371809934",
       "lib/Realm.MapAPI.deps.json": "2206cae55888f2f36509938557dd4a4f9cb433fc112aa5f8337434fde3a7ef95",
-      "lib/Realm.MapAPI.dll": "58e87aa280f585958d2edffca5d0a83d5a47fb8210ad33051e0ce7ebd8c3c76b",
-      "lib/Realm.MapAPI.pdb": "35df5b6d6b5319aaba45fb52b2f798a9ab8c27e6e419d5ae61c864d2ab727cf5",
-      "lib/Realm.MapAPI.xml": "e44cebc18f8911a53e77a6ea05dead584b696a40ff29c899b465434c1e3dd14a"
+      "lib/Realm.MapAPI.dll": "1d55e8763878e8f89f7733e3a69a1ac6b8c8424d033052823cbc152743e358c5",
+      "lib/Realm.MapAPI.pdb": "168999b6f330aa8fe22af556e382483753522e22cfdf1c75ef4455dab7f4fbe6",
+      "lib/Realm.MapAPI.xml": "e44cebc18f8911a53e77a6ea05dead584b696a40ff29c899b465434c1e3dd14a",
+      "bin/script/MapScript.wasm": "7852e10be8ac492afad84fbd51a25db78f76e7b7c3372ed9fefcbaee87989070"
     }
   }
 }

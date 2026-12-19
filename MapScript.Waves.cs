@@ -685,9 +685,9 @@ public partial class MapScript
         {
             if (!zone.Eliminated)
             {
-                api.BroadcastMessage("TMPVIC pre zone=" + zone.Zone + " copies=" + _boss.Copies.Count);
+                Console.WriteLine("TMPVIC pre zone=" + zone.Zone + " copies=" + _boss.Copies.Count);
                 api.TriggerPlayerVictory(zone.Index);
-                api.BroadcastMessage("TMPVIC post");
+                Console.WriteLine("TMPVIC post");
             }
         }
     }
